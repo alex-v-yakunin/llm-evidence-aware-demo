@@ -11,12 +11,14 @@ from models.entity import Entity
 from models.lineage import LineageEvent
 from models.provenance import ProvenanceRecord
 from models.relation import Relation
+from models.semantic import CanonicalConcept
 from storage.paths import (
     CHUNKS_PATH,
     ENTITIES_PATH,
     LINEAGE_PATH,
     PROVENANCE_PATH,
     RELATIONS_PATH,
+    SEMANTIC_MODEL_PATH,
     ensure_processed_dir,
 )
 
@@ -59,3 +61,8 @@ def write_provenance(records: Sequence[ProvenanceRecord]) -> None:
 def write_lineage(events: Sequence[LineageEvent]) -> None:
     """Write all lineage events to ``data/processed/lineage.json``."""
     _write_json(LINEAGE_PATH, [e.model_dump() for e in events])
+
+
+def write_semantic_model(concepts: Sequence[CanonicalConcept]) -> None:
+    """Write the semantic concept registry to ``data/processed/semantic_model.json``."""
+    _write_json(SEMANTIC_MODEL_PATH, [c.model_dump() for c in concepts])

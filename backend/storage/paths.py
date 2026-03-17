@@ -32,6 +32,7 @@ ENTITIES_PATH: Path = DATA_PROCESSED_DIR / "entities.json"
 RELATIONS_PATH: Path = DATA_PROCESSED_DIR / "relations.json"
 PROVENANCE_PATH: Path = DATA_PROCESSED_DIR / "provenance.json"
 LINEAGE_PATH: Path = DATA_PROCESSED_DIR / "lineage.json"
+SEMANTIC_MODEL_PATH: Path = DATA_PROCESSED_DIR / "semantic_model.json"
 
 # Visual output directory (used by Phase 14 corpus visualisation)
 DATA_VISUAL_DIR: Path = _REPO_ROOT / "data" / "visual"

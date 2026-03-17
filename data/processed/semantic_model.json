@@ -1,0 +1,179 @@
+[
+  {
+    "concept_id": "StatelessAuthToken",
+    "concept_type": "component",
+    "description": "A cryptographically signed token issued at login that encodes user identity without requiring server-side session storage. In this corpus: JWT, bearer token, stateless token, access token.",
+    "aliases": [
+      "jwt",
+      "bearer token",
+      "stateless token",
+      "access token"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "AuthenticationMechanism",
+    "concept_type": "process",
+    "description": "The protocol or method by which a user's identity is verified before granting access to protected resources.",
+    "aliases": [
+      "authentication",
+      "auth mechanism",
+      "auth"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "OperationalRisk",
+    "concept_type": "risk",
+    "description": "A risk arising from the design or operation of a technical system component that may result in service degradation or security incidents.",
+    "aliases": [
+      "risks",
+      "risk",
+      "known risks",
+      "known risk",
+      "operational risk"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "SupersededDecision",
+    "concept_type": "relation_type",
+    "description": "An architectural decision that has been formally replaced by a newer decision. In this corpus: 'prior approach', 'legacy design', 'original approach'. ADR-003 is the canonical example.",
+    "aliases": [
+      "original approach",
+      "prior approach",
+      "legacy design",
+      "original design"
+    ],
+    "excludes": [
+      "ActiveDecision"
+    ],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "supersedes_relation",
+    "concept_type": "relation_type",
+    "description": "The formal relationship between an active decision and the decision it replaced. In this corpus: 'replaced', 'deprecated', 'superseded'. ADR-007 supersedes ADR-003.",
+    "aliases": [
+      "replaced",
+      "deprecated",
+      "superseded",
+      "replacement",
+      "superseding"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "ActiveDecision",
+    "concept_type": "process",
+    "description": "An architectural decision that is currently in force and has not been superseded. In this corpus: 'newer design', 'current design', 'new design'.",
+    "aliases": [
+      "newer design",
+      "current design",
+      "new design",
+      "current approach"
+    ],
+    "excludes": [
+      "SupersededDecision"
+    ],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "PaymentProcessing",
+    "concept_type": "process",
+    "description": "The end-to-end flow by which a customer's payment is authorised, captured, and settled. Covers both synchronous and asynchronous designs.",
+    "aliases": [
+      "payment processing",
+      "payment",
+      "payments",
+      "payment approach"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "JustificationEvidence",
+    "concept_type": "process",
+    "description": "The documented rationale or incident evidence that motivated an architectural decision. In this corpus: 'justified', 'what justified', 'justification'.",
+    "aliases": [
+      "justified",
+      "what justified",
+      "justification",
+      "justify"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "CDNService",
+    "concept_type": "component",
+    "description": "The Content Delivery Network layer responsible for streaming video content to end users. In this corpus: 'content delivery infrastructure', 'CDN', 'content delivery network', 'CDN service'.",
+    "aliases": [
+      "content delivery infrastructure",
+      "cdn",
+      "content delivery network",
+      "content delivery",
+      "cdn service",
+      "cdn layer"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "paying_active_subscribers",
+    "concept_type": "metric",
+    "description": "Users with an active paid subscription who have streamed content in the last 30 days. This is the capacity-planning metric for the CDN autoscaling policy in ADR-011. EXCLUDES: registered_users, monthly_active_users (ADR-005).",
+    "aliases": [
+      "active subscribers",
+      "subscriber load",
+      "paying subscriber",
+      "paying subscribers",
+      "paying users",
+      "paying active",
+      "subscriber concurrency",
+      "peak subscriber",
+      "subscriber tier"
+    ],
+    "excludes": [
+      "registered_users",
+      "monthly_active_users"
+    ],
+    "excluded_doc_ids": [
+      "ADR-005"
+    ]
+  },
+  {
+    "concept_id": "PeakConcurrencyEvent",
+    "concept_type": "risk",
+    "description": "A time period of abnormally high simultaneous user demand, such as a major live event or new content release. Triggers CDN autoscaling rules.",
+    "aliases": [
+      "peak load",
+      "peak subscriber load",
+      "peak concurrency",
+      "peak demand",
+      "peak traffic",
+      "peak"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  },
+  {
+    "concept_id": "AutoscalingPolicy",
+    "concept_type": "process",
+    "description": "A rule or mechanism that automatically adjusts infrastructure capacity in response to load metrics. CDN autoscaling is defined in ADR-011.",
+    "aliases": [
+      "scale",
+      "autoscaling",
+      "autoscale",
+      "scales",
+      "scaling policy",
+      "scaling"
+    ],
+    "excludes": [],
+    "excluded_doc_ids": []
+  }
+]

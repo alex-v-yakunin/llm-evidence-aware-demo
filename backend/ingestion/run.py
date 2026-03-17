@@ -11,6 +11,7 @@ Steps:
   3. Extract relations from YAML + edges → data/processed/relations.json
   4. Generate provenance records         → data/processed/provenance.json
   5. Build lineage events                → data/processed/lineage.json
+  6. Write semantic concept registry     → data/processed/semantic_model.json
 
 Prints a rich summary table on completion.
 """
@@ -29,12 +30,14 @@ from ingestion.entity_extractor import extract_all_entities
 from ingestion.relation_extractor import extract_all_relations
 from lineage.builder import build_all_lineage
 from provenance.generator import generate_all_provenance
+from semantic.concepts import get_all_concepts
 from storage.paths import (
     CHUNKS_PATH,
     ENTITIES_PATH,
     LINEAGE_PATH,
     PROVENANCE_PATH,
     RELATIONS_PATH,
+    SEMANTIC_MODEL_PATH,
 )
 from storage.writer import (
     write_chunks,
@@ -42,6 +45,7 @@ from storage.writer import (
     write_lineage,
     write_provenance,
     write_relations,
+    write_semantic_model,
 )
 
 console = Console()
@@ -52,7 +56,7 @@ def _step(label: str) -> None:
 
 
 def run() -> None:
-    console.rule("[bold]Phase 3–5 — Ingestion, Provenance & Lineage Pipeline[/bold]")
+    console.rule("[bold]Phase 3–6 — Ingestion, Provenance, Lineage & Semantic Model Pipeline[/bold]")
     start = time.monotonic()
 
     # ------------------------------------------------------------------
@@ -159,6 +163,19 @@ def run() -> None:
         console.print(f"      [dim]{demo_count} demo anchor events (Q1/Q2/Q3)[/dim]")
 
     # ------------------------------------------------------------------
+    # Step 6: Semantic model
+    # ------------------------------------------------------------------
+    _step("Writing semantic concept registry...")
+    t0 = time.monotonic()
+    concepts = get_all_concepts()
+    write_semantic_model(concepts)
+    elapsed = time.monotonic() - t0
+    console.print(
+        f"    [green]✓[/green] {len(concepts)} concepts written to "
+        f"[dim]{SEMANTIC_MODEL_PATH}[/dim] ({elapsed:.2f}s)"
+    )
+
+    # ------------------------------------------------------------------
     # Summary table
     # ------------------------------------------------------------------
     total_elapsed = time.monotonic() - start
@@ -172,6 +189,7 @@ def run() -> None:
     table.add_row("Relations", str(len(relations)), str(RELATIONS_PATH.relative_to(repo_root)))
     table.add_row("Provenance", str(len(provenance_records)), str(PROVENANCE_PATH.relative_to(repo_root)))
     table.add_row("Lineage", str(len(lineage_events)), str(LINEAGE_PATH.relative_to(repo_root)))
+    table.add_row("Semantic concepts", str(len(concepts)), str(SEMANTIC_MODEL_PATH.relative_to(repo_root)))
     console.print(table)
     console.print(f"[bold green]Done[/bold green] in {total_elapsed:.2f}s")
 

@@ -10,6 +10,7 @@ from storage.paths import (
     LINEAGE_PATH,
     PROVENANCE_PATH,
     RELATIONS_PATH,
+    SEMANTIC_MODEL_PATH,
     VISUALIZATION_LABELS_PATH,
     ensure_processed_dir,
 )
@@ -19,6 +20,7 @@ from storage.reader import (
     read_lineage,
     read_provenance,
     read_relations,
+    read_semantic_model,
 )
 from storage.writer import (
     write_chunks,
@@ -26,6 +28,7 @@ from storage.writer import (
     write_lineage,
     write_provenance,
     write_relations,
+    write_semantic_model,
 )
 
 __all__ = [
@@ -38,6 +41,7 @@ __all__ = [
     "LINEAGE_PATH",
     "PROVENANCE_PATH",
     "RELATIONS_PATH",
+    "SEMANTIC_MODEL_PATH",
     "VISUALIZATION_LABELS_PATH",
     "ensure_processed_dir",
     "read_chunks",
@@ -45,9 +49,11 @@ __all__ = [
     "read_lineage",
     "read_provenance",
     "read_relations",
+    "read_semantic_model",
     "write_chunks",
     "write_entities",
     "write_lineage",
     "write_provenance",
     "write_relations",
+    "write_semantic_model",
 ]

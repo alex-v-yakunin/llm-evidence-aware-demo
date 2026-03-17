@@ -5,5 +5,15 @@ from models.entity import Entity
 from models.lineage import LineageEvent
 from models.provenance import AgentRef, ProvenanceRecord
 from models.relation import Relation
+from models.semantic import CanonicalConcept, SemanticInterpretation
 
-__all__ = ["AgentRef", "Chunk", "Entity", "LineageEvent", "ProvenanceRecord", "Relation"]
+__all__ = [
+    "AgentRef",
+    "CanonicalConcept",
+    "Chunk",
+    "Entity",
+    "LineageEvent",
+    "ProvenanceRecord",
+    "Relation",
+    "SemanticInterpretation",
+]

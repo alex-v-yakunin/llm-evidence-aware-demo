@@ -13,12 +13,14 @@ from models.entity import Entity
 from models.lineage import LineageEvent
 from models.provenance import ProvenanceRecord
 from models.relation import Relation
+from models.semantic import CanonicalConcept
 from storage.paths import (
     CHUNKS_PATH,
     ENTITIES_PATH,
     LINEAGE_PATH,
     PROVENANCE_PATH,
     RELATIONS_PATH,
+    SEMANTIC_MODEL_PATH,
 )
 
 
@@ -70,3 +72,14 @@ def read_lineage() -> list[LineageEvent]:
         )
     with LINEAGE_PATH.open(encoding="utf-8") as f:
         return [LineageEvent(**item) for item in json.load(f)]
+
+
+def read_semantic_model() -> list[CanonicalConcept]:
+    """Load the semantic concept registry from ``data/processed/semantic_model.json``."""
+    if not SEMANTIC_MODEL_PATH.exists():
+        raise FileNotFoundError(
+            f"semantic_model.json not found at {SEMANTIC_MODEL_PATH}. "
+            "Run 'make run-ingestion' first."
+        )
+    with SEMANTIC_MODEL_PATH.open(encoding="utf-8") as f:
+        return [CanonicalConcept(**item) for item in json.load(f)]

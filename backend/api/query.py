@@ -1,9 +1,9 @@
-"""
-Query endpoint — Phase 0 stub.
+"""Query endpoint — Phase 6: real SemanticInterpretation for hybrid_with_semantic_model mode.
 
-Accepts a query and retrieval mode, returns a structured placeholder payload
-that matches the full response schema defined in Phase 11.
-Real orchestration will be wired in Phase 11.
+Accepts a query and retrieval mode, returns a structured payload.
+For ``hybrid_with_semantic_model`` mode the semantic interpretation is now
+produced by the real deterministic interpreter (Phase 6). All other fields
+remain Phase 0 stubs; full orchestration is wired in Phase 11.
 """
 
 import uuid
@@ -11,6 +11,9 @@ from typing import Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
+
+from models.semantic import SemanticInterpretation
+from semantic.interpreter import interpret
 
 router = APIRouter(tags=["query"])
 
@@ -25,14 +28,6 @@ class QueryRequest(BaseModel):
     )
 
 
-class SemanticInterpretationStub(BaseModel):
-    raw_query: str
-    canonical_concepts: list[str]
-    resolved_aliases: dict[str, str]
-    semantic_warnings: list[str]
-    interpretation_notes: str
-
-
 class ClaimStub(BaseModel):
     claim_id: str
     claim_text: str
@@ -44,7 +39,7 @@ class QueryResponse(BaseModel):
     query: str
     mode: RetrievalMode
     trace_id: str
-    semantic_interpretation: SemanticInterpretationStub | None
+    semantic_interpretation: SemanticInterpretation | None
     retrieved_candidates: list[dict]
     selected_context: list[dict]
     answer_text: str
@@ -53,29 +48,26 @@ class QueryResponse(BaseModel):
     provenance_links: list[dict]
     lineage_links: list[dict]
     excluded_relevant_items: list[dict]
-    phase: str = "0"
-    note: str = "Phase 0 stub — orchestration not yet wired."
+    phase: str = "6"
+    note: str = (
+        "Phase 6: semantic interpretation is live for hybrid_with_semantic_model mode. "
+        "Retrieval orchestration wired in Phase 11."
+    )
 
 
 @router.post("/query", response_model=QueryResponse)
 def run_query(request: QueryRequest) -> QueryResponse:
-    """
-    Run a query through the evidence-aware retrieval pipeline.
+    """Run a query through the evidence-aware retrieval pipeline.
 
-    Phase 0: Returns a structured stub payload so the frontend can render
-    all panels without waiting for full backend implementation.
+    Phase 6: ``semantic_interpretation`` is produced by the real deterministic
+    interpreter when mode is ``hybrid_with_semantic_model``. All other response
+    fields remain stubs pending Phase 11.
     """
     trace_id = str(uuid.uuid4())
 
-    semantic_interpretation = None
+    semantic_interpretation: SemanticInterpretation | None = None
     if request.mode == "hybrid_with_semantic_model":
-        semantic_interpretation = SemanticInterpretationStub(
-            raw_query=request.query,
-            canonical_concepts=["[stub] canonical concept A", "[stub] canonical concept B"],
-            resolved_aliases={"[stub alias]": "[stub canonical term]"},
-            semantic_warnings=["[stub] Ambiguous term detected — resolution pending Phase 6"],
-            interpretation_notes="Phase 0 stub — semantic model not yet implemented.",
-        )
+        semantic_interpretation = interpret(request.query)
 
     return QueryResponse(
         query=request.query,
@@ -90,7 +82,7 @@ def run_query(request: QueryRequest) -> QueryResponse:
             {"id": "stub-chunk-001", "text": "[stub] Selected context item 1"},
         ],
         answer_text=(
-            "[Phase 0 stub] No answer generated yet. "
+            "[Phase 6 stub] No answer generated yet. "
             "Orchestration will be implemented in Phase 11."
         ),
         claims=[
