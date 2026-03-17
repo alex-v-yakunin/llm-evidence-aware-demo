@@ -1,0 +1,60 @@
+[project]
+name = "llm-evidence-aware-demo-backend"
+version = "0.1.0"
+description = "Backend for the LLM Evidence-Aware Demo"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
+    "python-dotenv>=1.0.0",
+    "httpx>=0.27.0",
+    # Embeddings and vector index
+    "sentence-transformers>=3.0.0",
+    "numpy>=1.26.0",
+    # UMAP projection (Phase 14)
+    "umap-learn>=0.5.6",
+    # Graph processing (Phase 8)
+    "networkx>=3.3",
+    # Observability (Phase 13)
+    "arize-phoenix>=4.0.0",
+    "opentelemetry-sdk>=1.25.0",
+    "opentelemetry-exporter-otlp>=1.25.0",
+    # Utilities
+    "python-ulid>=2.2.0",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.0",
+    "httpx>=0.27.0",
+    "ruff>=0.4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["../tests/backend"]
+python_files = ["test_*.py"]
+addopts = "-v --tb=short"

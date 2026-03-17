@@ -1,0 +1,37 @@
+"""
+FastAPI application entry point.
+
+Start with:
+    uv run uvicorn main:app --reload --host 0.0.0.0 --port 8000
+"""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from api.health import router as health_router
+from api.query import router as query_router
+
+app = FastAPI(
+    title="LLM Evidence-Aware Demo API",
+    description=(
+        "Backend for the evidence-aware hybrid retrieval demo. "
+        "Supports vector, graph, hybrid, and semantic-model-augmented retrieval modes."
+    ),
+    version="0.1.0",
+)
+
+# Allow the Vite dev server and any localhost origin during development.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(health_router)
+app.include_router(query_router)

@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #0f1117;
+    color: #e8eaf0;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Custom scrollbar for dark demo UI */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #1a1d27;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #3a3d4a;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #6366f1;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply bg-demo-surface border border-demo-border rounded-lg p-4;
+  }
+
+  .panel-title {
+    @apply text-demo-lg font-semibold text-demo-text mb-3;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+  }
+
+  .badge-accent {
+    @apply badge bg-demo-accent/20 text-demo-accent;
+  }
+
+  .badge-green {
+    @apply badge bg-demo-accent-green/20 text-demo-accent-green;
+  }
+
+  .badge-amber {
+    @apply badge bg-demo-accent-amber/20 text-demo-accent-amber;
+  }
+
+  .badge-red {
+    @apply badge bg-demo-accent-red/20 text-demo-accent-red;
+  }
+
+  .badge-cyan {
+    @apply badge bg-demo-accent-cyan/20 text-demo-accent-cyan;
+  }
+
+  .badge-violet {
+    @apply badge bg-demo-accent-violet/20 text-demo-accent-violet;
+  }
+}
