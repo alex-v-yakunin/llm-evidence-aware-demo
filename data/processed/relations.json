@@ -1,0 +1,786 @@
+[
+  {
+    "relation_id": "ADR-001:related_to:INC-001",
+    "source_id": "ADR-001",
+    "relation_type": "related_to",
+    "target_id": "INC-001",
+    "source_field": "related_risks",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-001:related_to:INC-005",
+    "source_id": "ADR-001",
+    "relation_type": "related_to",
+    "target_id": "INC-005",
+    "source_field": "related_risks",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-001:affects:SYS-001",
+    "source_id": "ADR-001",
+    "relation_type": "affects",
+    "target_id": "SYS-001",
+    "source_field": "edges.json",
+    "demo_role": "q1_structural"
+  },
+  {
+    "relation_id": "ADR-001:affects:SYS-003",
+    "source_id": "ADR-001",
+    "relation_type": "affects",
+    "target_id": "SYS-003",
+    "source_field": "edges.json",
+    "demo_role": "q1_structural"
+  },
+  {
+    "relation_id": "ADR-001:affects:SYS-004",
+    "source_id": "ADR-001",
+    "relation_type": "affects",
+    "target_id": "SYS-004",
+    "source_field": "edges.json",
+    "demo_role": "q1_structural"
+  },
+  {
+    "relation_id": "ADR-001:approved_by:COM-SEC",
+    "source_id": "ADR-001",
+    "relation_type": "approved_by",
+    "target_id": "COM-SEC",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-002:affects:SYS-003",
+    "source_id": "ADR-002",
+    "relation_type": "affects",
+    "target_id": "SYS-003",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-002:affects:SYS-004",
+    "source_id": "ADR-002",
+    "relation_type": "affects",
+    "target_id": "SYS-004",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-002:approved_by:COM-ARCH",
+    "source_id": "ADR-002",
+    "relation_type": "approved_by",
+    "target_id": "COM-ARCH",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-003:related_to:INC-002",
+    "source_id": "ADR-003",
+    "relation_type": "related_to",
+    "target_id": "INC-002",
+    "source_field": "related_risks",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-003:affects:SYS-005",
+    "source_id": "ADR-003",
+    "relation_type": "affects",
+    "target_id": "SYS-005",
+    "source_field": "edges.json",
+    "demo_role": "q2_structural"
+  },
+  {
+    "relation_id": "ADR-003:approved_by:COM-FIN",
+    "source_id": "ADR-003",
+    "relation_type": "approved_by",
+    "target_id": "COM-FIN",
+    "source_field": "edges.json",
+    "demo_role": "q2_provenance"
+  },
+  {
+    "relation_id": "ADR-004:affects:SYS-002",
+    "source_id": "ADR-004",
+    "relation_type": "affects",
+    "target_id": "SYS-002",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-004:approved_by:COM-ARCH",
+    "source_id": "ADR-004",
+    "relation_type": "approved_by",
+    "target_id": "COM-ARCH",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-005:affects:SYS-002",
+    "source_id": "ADR-005",
+    "relation_type": "affects",
+    "target_id": "SYS-002",
+    "source_field": "edges.json",
+    "demo_role": "q3_false_positive_structural"
+  },
+  {
+    "relation_id": "ADR-005:approved_by:COM-ARCH",
+    "source_id": "ADR-005",
+    "relation_type": "approved_by",
+    "target_id": "COM-ARCH",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-006:affects:SYS-008",
+    "source_id": "ADR-006",
+    "relation_type": "affects",
+    "target_id": "SYS-008",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-006:affects:SYS-005",
+    "source_id": "ADR-006",
+    "relation_type": "affects",
+    "target_id": "SYS-005",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-006:approved_by:COM-ARCH",
+    "source_id": "ADR-006",
+    "relation_type": "approved_by",
+    "target_id": "COM-ARCH",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-007:supersedes:ADR-003",
+    "source_id": "ADR-007",
+    "relation_type": "supersedes",
+    "target_id": "ADR-003",
+    "source_field": "edges.json",
+    "demo_role": "q2_recovery_edge"
+  },
+  {
+    "relation_id": "ADR-007:related_to:INC-002",
+    "source_id": "ADR-007",
+    "relation_type": "related_to",
+    "target_id": "INC-002",
+    "source_field": "related_risks",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-007:affects:SYS-005",
+    "source_id": "ADR-007",
+    "relation_type": "affects",
+    "target_id": "SYS-005",
+    "source_field": "edges.json",
+    "demo_role": "q2_structural"
+  },
+  {
+    "relation_id": "ADR-007:affects:SYS-006",
+    "source_id": "ADR-007",
+    "relation_type": "affects",
+    "target_id": "SYS-006",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-007:affects:SYS-008",
+    "source_id": "ADR-007",
+    "relation_type": "affects",
+    "target_id": "SYS-008",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-007:approved_by:COM-001",
+    "source_id": "ADR-007",
+    "relation_type": "approved_by",
+    "target_id": "COM-001",
+    "source_field": "edges.json",
+    "demo_role": "q2_lineage"
+  },
+  {
+    "relation_id": "ADR-008:approved_by:COM-ARCH",
+    "source_id": "ADR-008",
+    "relation_type": "approved_by",
+    "target_id": "COM-ARCH",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-009:related_to:INC-005",
+    "source_id": "ADR-009",
+    "relation_type": "related_to",
+    "target_id": "INC-005",
+    "source_field": "related_risks",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-009:affects:SYS-003",
+    "source_id": "ADR-009",
+    "relation_type": "affects",
+    "target_id": "SYS-003",
+    "source_field": "edges.json",
+    "demo_role": "q1_graph_neighbor"
+  },
+  {
+    "relation_id": "ADR-009:affects:SYS-004",
+    "source_id": "ADR-009",
+    "relation_type": "affects",
+    "target_id": "SYS-004",
+    "source_field": "edges.json",
+    "demo_role": "q1_graph_neighbor"
+  },
+  {
+    "relation_id": "ADR-009:approved_by:COM-SEC",
+    "source_id": "ADR-009",
+    "relation_type": "approved_by",
+    "target_id": "COM-SEC",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-010:related_to:INC-003",
+    "source_id": "ADR-010",
+    "relation_type": "related_to",
+    "target_id": "INC-003",
+    "source_field": "related_risks",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-010:affects:SYS-002",
+    "source_id": "ADR-010",
+    "relation_type": "affects",
+    "target_id": "SYS-002",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-010:approved_by:COM-ARCH",
+    "source_id": "ADR-010",
+    "relation_type": "approved_by",
+    "target_id": "COM-ARCH",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-011:related_to:INC-004",
+    "source_id": "ADR-011",
+    "relation_type": "related_to",
+    "target_id": "INC-004",
+    "source_field": "related_risks",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-011:affects:SYS-007",
+    "source_id": "ADR-011",
+    "relation_type": "affects",
+    "target_id": "SYS-007",
+    "source_field": "edges.json",
+    "demo_role": "q3_structural"
+  },
+  {
+    "relation_id": "ADR-011:affects:SYS-009",
+    "source_id": "ADR-011",
+    "relation_type": "affects",
+    "target_id": "SYS-009",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-011:approved_by:COM-ARCH",
+    "source_id": "ADR-011",
+    "relation_type": "approved_by",
+    "target_id": "COM-ARCH",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-012:approved_by:COM-ARCH",
+    "source_id": "ADR-012",
+    "relation_type": "approved_by",
+    "target_id": "COM-ARCH",
+    "source_field": "approved_by",
+    "demo_role": null
+  },
+  {
+    "relation_id": "COM-001:references:INC-002",
+    "source_id": "COM-001",
+    "relation_type": "references",
+    "target_id": "INC-002",
+    "source_field": "edges.json",
+    "demo_role": "q2_lineage"
+  },
+  {
+    "relation_id": "COM-001:references:ADR-003",
+    "source_id": "COM-001",
+    "relation_type": "references",
+    "target_id": "ADR-003",
+    "source_field": "impacted_objects",
+    "demo_role": null
+  },
+  {
+    "relation_id": "COM-001:references:ADR-007",
+    "source_id": "COM-001",
+    "relation_type": "references",
+    "target_id": "ADR-007",
+    "source_field": "impacted_objects",
+    "demo_role": null
+  },
+  {
+    "relation_id": "COM-002:references:ADR-001",
+    "source_id": "COM-002",
+    "relation_type": "references",
+    "target_id": "ADR-001",
+    "source_field": "impacted_objects",
+    "demo_role": null
+  },
+  {
+    "relation_id": "COM-002:references:POL-001",
+    "source_id": "COM-002",
+    "relation_type": "references",
+    "target_id": "POL-001",
+    "source_field": "impacted_objects",
+    "demo_role": null
+  },
+  {
+    "relation_id": "COM-003:references:INC-004",
+    "source_id": "COM-003",
+    "relation_type": "references",
+    "target_id": "INC-004",
+    "source_field": "impacted_objects",
+    "demo_role": null
+  },
+  {
+    "relation_id": "COM-003:references:ADR-011",
+    "source_id": "COM-003",
+    "relation_type": "references",
+    "target_id": "ADR-011",
+    "source_field": "impacted_objects",
+    "demo_role": null
+  },
+  {
+    "relation_id": "COM-003:references:SYS-007",
+    "source_id": "COM-003",
+    "relation_type": "references",
+    "target_id": "SYS-007",
+    "source_field": "impacted_objects",
+    "demo_role": null
+  },
+  {
+    "relation_id": "COM-003:references:SYS-009",
+    "source_id": "COM-003",
+    "relation_type": "references",
+    "target_id": "SYS-009",
+    "source_field": "impacted_objects",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-001:related_to:ADR-001",
+    "source_id": "INC-001",
+    "relation_type": "related_to",
+    "target_id": "ADR-001",
+    "source_field": "edges.json",
+    "demo_role": "q1_structural"
+  },
+  {
+    "relation_id": "INC-001:affects:SYS-001",
+    "source_id": "INC-001",
+    "relation_type": "affects",
+    "target_id": "SYS-001",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-001:affects:SYS-003",
+    "source_id": "INC-001",
+    "relation_type": "affects",
+    "target_id": "SYS-003",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-001:affects:SYS-004",
+    "source_id": "INC-001",
+    "relation_type": "affects",
+    "target_id": "SYS-004",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-002:related_to:ADR-003",
+    "source_id": "INC-002",
+    "relation_type": "related_to",
+    "target_id": "ADR-003",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-002:related_to:ADR-007",
+    "source_id": "INC-002",
+    "relation_type": "related_to",
+    "target_id": "ADR-007",
+    "source_field": "edges.json",
+    "demo_role": "q2_lineage"
+  },
+  {
+    "relation_id": "INC-002:affects:SYS-005",
+    "source_id": "INC-002",
+    "relation_type": "affects",
+    "target_id": "SYS-005",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-002:affects:SYS-006",
+    "source_id": "INC-002",
+    "relation_type": "affects",
+    "target_id": "SYS-006",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-003:related_to:ADR-010",
+    "source_id": "INC-003",
+    "relation_type": "related_to",
+    "target_id": "ADR-010",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-003:affects:SYS-002",
+    "source_id": "INC-003",
+    "relation_type": "affects",
+    "target_id": "SYS-002",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-004:related_to:ADR-011",
+    "source_id": "INC-004",
+    "relation_type": "related_to",
+    "target_id": "ADR-011",
+    "source_field": "edges.json",
+    "demo_role": "q3_lineage"
+  },
+  {
+    "relation_id": "INC-004:affects:SYS-007",
+    "source_id": "INC-004",
+    "relation_type": "affects",
+    "target_id": "SYS-007",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-004:affects:SYS-009",
+    "source_id": "INC-004",
+    "relation_type": "affects",
+    "target_id": "SYS-009",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-005:related_to:ADR-001",
+    "source_id": "INC-005",
+    "relation_type": "related_to",
+    "target_id": "ADR-001",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-005:related_to:ADR-009",
+    "source_id": "INC-005",
+    "relation_type": "related_to",
+    "target_id": "ADR-009",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-005:affects:SYS-003",
+    "source_id": "INC-005",
+    "relation_type": "affects",
+    "target_id": "SYS-003",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-005:affects:SYS-004",
+    "source_id": "INC-005",
+    "relation_type": "affects",
+    "target_id": "SYS-004",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "INC-005:affects:SYS-001",
+    "source_id": "INC-005",
+    "relation_type": "affects",
+    "target_id": "SYS-001",
+    "source_field": "impacted_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-001:related_to:ADR-001",
+    "source_id": "POL-001",
+    "relation_type": "related_to",
+    "target_id": "ADR-001",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-001:related_to:ADR-009",
+    "source_id": "POL-001",
+    "relation_type": "related_to",
+    "target_id": "ADR-009",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-001:constrains:SYS-001",
+    "source_id": "POL-001",
+    "relation_type": "constrains",
+    "target_id": "SYS-001",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-001:constrains:SYS-003",
+    "source_id": "POL-001",
+    "relation_type": "constrains",
+    "target_id": "SYS-003",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-001:constrains:SYS-004",
+    "source_id": "POL-001",
+    "relation_type": "constrains",
+    "target_id": "SYS-004",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-002:related_to:ADR-004",
+    "source_id": "POL-002",
+    "relation_type": "related_to",
+    "target_id": "ADR-004",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-002:constrains:SYS-002",
+    "source_id": "POL-002",
+    "relation_type": "constrains",
+    "target_id": "SYS-002",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-003:related_to:ADR-011",
+    "source_id": "POL-003",
+    "relation_type": "related_to",
+    "target_id": "ADR-011",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-003:constrains:SYS-007",
+    "source_id": "POL-003",
+    "relation_type": "constrains",
+    "target_id": "SYS-007",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-003:constrains:SYS-009",
+    "source_id": "POL-003",
+    "relation_type": "constrains",
+    "target_id": "SYS-009",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-004:related_to:ADR-007",
+    "source_id": "POL-004",
+    "relation_type": "related_to",
+    "target_id": "ADR-007",
+    "source_field": "related_decisions",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-004:constrains:SYS-005",
+    "source_id": "POL-004",
+    "relation_type": "constrains",
+    "target_id": "SYS-005",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "POL-004:constrains:SYS-006",
+    "source_id": "POL-004",
+    "relation_type": "constrains",
+    "target_id": "SYS-006",
+    "source_field": "affected_systems",
+    "demo_role": null
+  },
+  {
+    "relation_id": "SYS-001:depends_on:SYS-003",
+    "source_id": "SYS-001",
+    "relation_type": "depends_on",
+    "target_id": "SYS-003",
+    "source_field": "edges.json",
+    "demo_role": "q1_structural"
+  },
+  {
+    "relation_id": "SYS-001:depends_on:SYS-004",
+    "source_id": "SYS-001",
+    "relation_type": "depends_on",
+    "target_id": "SYS-004",
+    "source_field": "edges.json",
+    "demo_role": "q1_structural"
+  },
+  {
+    "relation_id": "SYS-002:depends_on:SYS-001",
+    "source_id": "SYS-002",
+    "relation_type": "depends_on",
+    "target_id": "SYS-001",
+    "source_field": "dependencies",
+    "demo_role": null
+  },
+  {
+    "relation_id": "SYS-003:depends_on:SYS-001",
+    "source_id": "SYS-003",
+    "relation_type": "depends_on",
+    "target_id": "SYS-001",
+    "source_field": "dependencies",
+    "demo_role": null
+  },
+  {
+    "relation_id": "SYS-004:depends_on:SYS-001",
+    "source_id": "SYS-004",
+    "relation_type": "depends_on",
+    "target_id": "SYS-001",
+    "source_field": "dependencies",
+    "demo_role": null
+  },
+  {
+    "relation_id": "SYS-005:depends_on:SYS-006",
+    "source_id": "SYS-005",
+    "relation_type": "depends_on",
+    "target_id": "SYS-006",
+    "source_field": "edges.json",
+    "demo_role": "q2_structural"
+  },
+  {
+    "relation_id": "SYS-006:depends_on:SYS-005",
+    "source_id": "SYS-006",
+    "relation_type": "depends_on",
+    "target_id": "SYS-005",
+    "source_field": "dependencies",
+    "demo_role": null
+  },
+  {
+    "relation_id": "SYS-007:depends_on:SYS-009",
+    "source_id": "SYS-007",
+    "relation_type": "depends_on",
+    "target_id": "SYS-009",
+    "source_field": "edges.json",
+    "demo_role": "q3_structural"
+  },
+  {
+    "relation_id": "SYS-008:depends_on:SYS-005",
+    "source_id": "SYS-008",
+    "relation_type": "depends_on",
+    "target_id": "SYS-005",
+    "source_field": "dependencies",
+    "demo_role": null
+  },
+  {
+    "relation_id": "SYS-009:depends_on:SYS-007",
+    "source_id": "SYS-009",
+    "relation_type": "depends_on",
+    "target_id": "SYS-007",
+    "source_field": "dependencies",
+    "demo_role": null
+  },
+  {
+    "relation_id": "ADR-001:mentions:INC-001",
+    "source_id": "ADR-001",
+    "relation_type": "mentions",
+    "target_id": "INC-001",
+    "source_field": "edges.json",
+    "demo_role": "q1_recovery_edge"
+  },
+  {
+    "relation_id": "ADR-001:justified_by:POL-001",
+    "source_id": "ADR-001",
+    "relation_type": "justified_by",
+    "target_id": "POL-001",
+    "source_field": "edges.json",
+    "demo_role": "q1_graph_neighbor"
+  },
+  {
+    "relation_id": "ADR-001:related_to:ADR-009",
+    "source_id": "ADR-001",
+    "relation_type": "related_to",
+    "target_id": "ADR-009",
+    "source_field": "edges.json",
+    "demo_role": "q1_graph_neighbor"
+  },
+  {
+    "relation_id": "ADR-007:justified_by:INC-002",
+    "source_id": "ADR-007",
+    "relation_type": "justified_by",
+    "target_id": "INC-002",
+    "source_field": "edges.json",
+    "demo_role": "q2_lineage"
+  },
+  {
+    "relation_id": "ADR-011:justified_by:INC-004",
+    "source_id": "ADR-011",
+    "relation_type": "justified_by",
+    "target_id": "INC-004",
+    "source_field": "edges.json",
+    "demo_role": "q3_lineage"
+  },
+  {
+    "relation_id": "ADR-011:related_to:POL-003",
+    "source_id": "ADR-011",
+    "relation_type": "related_to",
+    "target_id": "POL-003",
+    "source_field": "edges.json",
+    "demo_role": "q3_graph_neighbor"
+  },
+  {
+    "relation_id": "COM-001:produced:ADR-007",
+    "source_id": "COM-001",
+    "relation_type": "produced",
+    "target_id": "ADR-007",
+    "source_field": "edges.json",
+    "demo_role": "q2_lineage"
+  },
+  {
+    "relation_id": "COM-003:produced:ADR-011",
+    "source_id": "COM-003",
+    "relation_type": "produced",
+    "target_id": "ADR-011",
+    "source_field": "edges.json",
+    "demo_role": "q3_lineage"
+  },
+  {
+    "relation_id": "POL-001:constrains:ADR-001",
+    "source_id": "POL-001",
+    "relation_type": "constrains",
+    "target_id": "ADR-001",
+    "source_field": "edges.json",
+    "demo_role": "q1_graph_neighbor"
+  },
+  {
+    "relation_id": "POL-003:constrains:ADR-011",
+    "source_id": "POL-003",
+    "relation_type": "constrains",
+    "target_id": "ADR-011",
+    "source_field": "edges.json",
+    "demo_role": "q3_graph_neighbor"
+  }
+]

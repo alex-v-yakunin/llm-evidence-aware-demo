@@ -1,0 +1,44 @@
+"""Storage reader — deserialises pipeline outputs from data/processed/.
+
+Used by Phase 7 (vector index), Phase 8 (graph store), and later phases
+that need the processed corpus without re-running ingestion.
+"""
+
+from __future__ import annotations
+
+import json
+
+from models.chunk import Chunk
+from models.entity import Entity
+from models.relation import Relation
+from storage.paths import CHUNKS_PATH, ENTITIES_PATH, RELATIONS_PATH
+
+
+def read_chunks() -> list[Chunk]:
+    """Load all chunks from ``data/processed/chunks.json``."""
+    if not CHUNKS_PATH.exists():
+        raise FileNotFoundError(
+            f"chunks.json not found at {CHUNKS_PATH}. Run 'make run-ingestion' first."
+        )
+    with CHUNKS_PATH.open(encoding="utf-8") as f:
+        return [Chunk(**item) for item in json.load(f)]
+
+
+def read_entities() -> list[Entity]:
+    """Load all entities from ``data/processed/entities.json``."""
+    if not ENTITIES_PATH.exists():
+        raise FileNotFoundError(
+            f"entities.json not found at {ENTITIES_PATH}. Run 'make run-ingestion' first."
+        )
+    with ENTITIES_PATH.open(encoding="utf-8") as f:
+        return [Entity(**item) for item in json.load(f)]
+
+
+def read_relations() -> list[Relation]:
+    """Load all relations from ``data/processed/relations.json``."""
+    if not RELATIONS_PATH.exists():
+        raise FileNotFoundError(
+            f"relations.json not found at {RELATIONS_PATH}. Run 'make run-ingestion' first."
+        )
+    with RELATIONS_PATH.open(encoding="utf-8") as f:
+        return [Relation(**item) for item in json.load(f)]

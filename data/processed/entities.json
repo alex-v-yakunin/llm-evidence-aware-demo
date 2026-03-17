@@ -1,0 +1,1834 @@
+[
+  {
+    "entity_id": "ADR-001:decision:document_ref:sys-001",
+    "chunk_id": "ADR-001:decision",
+    "doc_id": "ADR-001",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-001",
+    "canonical_id": "SYS-001"
+  },
+  {
+    "entity_id": "ADR-001:decision:document_ref:sys-003",
+    "chunk_id": "ADR-001:decision",
+    "doc_id": "ADR-001",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-003",
+    "canonical_id": "SYS-003"
+  },
+  {
+    "entity_id": "ADR-001:decision:document_ref:sys-004",
+    "chunk_id": "ADR-001:decision",
+    "doc_id": "ADR-001",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-004",
+    "canonical_id": "SYS-004"
+  },
+  {
+    "entity_id": "ADR-001:decision:domain_term:public_key_rotation",
+    "chunk_id": "ADR-001:decision",
+    "doc_id": "ADR-001",
+    "entity_type": "domain_term",
+    "surface_form": "public key rotation",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-001:decision:domain_term:mobile_api_gateway",
+    "chunk_id": "ADR-001:decision",
+    "doc_id": "ADR-001",
+    "entity_type": "domain_term",
+    "surface_form": "Mobile API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-001:decision:domain_term:web_api_gateway",
+    "chunk_id": "ADR-001:decision",
+    "doc_id": "ADR-001",
+    "entity_type": "domain_term",
+    "surface_form": "Web API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-001:decision:domain_term:authservice",
+    "chunk_id": "ADR-001:decision",
+    "doc_id": "ADR-001",
+    "entity_type": "domain_term",
+    "surface_form": "AuthService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-001:decision:domain_term:jwt",
+    "chunk_id": "ADR-001:decision",
+    "doc_id": "ADR-001",
+    "entity_type": "domain_term",
+    "surface_form": "JWT",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-001:consequences:document_ref:inc-001",
+    "chunk_id": "ADR-001:consequences",
+    "doc_id": "ADR-001",
+    "entity_type": "document_ref",
+    "surface_form": "INC-001",
+    "canonical_id": "INC-001"
+  },
+  {
+    "entity_id": "ADR-003:context:domain_term:point-to-point_integration",
+    "chunk_id": "ADR-003:context",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "point-to-point integration",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:context:domain_term:prior_approach",
+    "chunk_id": "ADR-003:context",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "prior approach",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:context:domain_term:legacy_design",
+    "chunk_id": "ADR-003:context",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "legacy design",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:decision:document_ref:sys-005",
+    "chunk_id": "ADR-003:decision",
+    "doc_id": "ADR-003",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-005",
+    "canonical_id": "SYS-005"
+  },
+  {
+    "entity_id": "ADR-003:decision:domain_term:direct_third-party_integration",
+    "chunk_id": "ADR-003:decision",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "direct third-party integration",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:decision:domain_term:point-to-point_integration",
+    "chunk_id": "ADR-003:decision",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "point-to-point integration",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:decision:domain_term:synchronous_api_calls",
+    "chunk_id": "ADR-003:decision",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "synchronous API calls",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:decision:domain_term:paymentservice",
+    "chunk_id": "ADR-003:decision",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:decision:domain_term:legacy_design",
+    "chunk_id": "ADR-003:decision",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "legacy design",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:consequences:domain_term:direct_third-party_integration",
+    "chunk_id": "ADR-003:consequences",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "direct third-party integration",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:consequences:domain_term:point-to-point_integration",
+    "chunk_id": "ADR-003:consequences",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "point-to-point integration",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:consequences:domain_term:synchronous_api_calls",
+    "chunk_id": "ADR-003:consequences",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "synchronous API calls",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:consequences:domain_term:prior_approach",
+    "chunk_id": "ADR-003:consequences",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "prior approach",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-003:consequences:domain_term:legacy_design",
+    "chunk_id": "ADR-003:consequences",
+    "doc_id": "ADR-003",
+    "entity_type": "domain_term",
+    "surface_form": "legacy design",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-004:decision:document_ref:sys-002",
+    "chunk_id": "ADR-004:decision",
+    "doc_id": "ADR-004",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-002",
+    "canonical_id": "SYS-002"
+  },
+  {
+    "entity_id": "ADR-004:decision:domain_term:userservice",
+    "chunk_id": "ADR-004:decision",
+    "doc_id": "ADR-004",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:context:domain_term:monthly_active_users",
+    "chunk_id": "ADR-005:context",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "monthly active users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:context:domain_term:registered_users",
+    "chunk_id": "ADR-005:context",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "registered users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:context:domain_term:active_users",
+    "chunk_id": "ADR-005:context",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "active users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:decision:document_ref:sys-002",
+    "chunk_id": "ADR-005:decision",
+    "doc_id": "ADR-005",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-002",
+    "canonical_id": "SYS-002"
+  },
+  {
+    "entity_id": "ADR-005:decision:domain_term:monthly_active_users",
+    "chunk_id": "ADR-005:decision",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "monthly active users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:decision:domain_term:user_activation_rate",
+    "chunk_id": "ADR-005:decision",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "user activation rate",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:decision:domain_term:registered_users",
+    "chunk_id": "ADR-005:decision",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "registered users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:decision:domain_term:active_users",
+    "chunk_id": "ADR-005:decision",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "active users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:decision:domain_term:userservice",
+    "chunk_id": "ADR-005:decision",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:consequences:domain_term:user_activation_rate",
+    "chunk_id": "ADR-005:consequences",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "user activation rate",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:consequences:domain_term:registered_users",
+    "chunk_id": "ADR-005:consequences",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "registered users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-005:consequences:domain_term:active_users",
+    "chunk_id": "ADR-005:consequences",
+    "doc_id": "ADR-005",
+    "entity_type": "domain_term",
+    "surface_form": "active users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-006:context:document_ref:sys-008",
+    "chunk_id": "ADR-006:context",
+    "doc_id": "ADR-006",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-008",
+    "canonical_id": "SYS-008"
+  },
+  {
+    "entity_id": "ADR-006:context:domain_term:notificationservice",
+    "chunk_id": "ADR-006:context",
+    "doc_id": "ADR-006",
+    "entity_type": "domain_term",
+    "surface_form": "NotificationService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-006:decision:document_ref:sys-008",
+    "chunk_id": "ADR-006:decision",
+    "doc_id": "ADR-006",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-008",
+    "canonical_id": "SYS-008"
+  },
+  {
+    "entity_id": "ADR-006:decision:document_ref:sys-005",
+    "chunk_id": "ADR-006:decision",
+    "doc_id": "ADR-006",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-005",
+    "canonical_id": "SYS-005"
+  },
+  {
+    "entity_id": "ADR-006:decision:document_ref:sys-002",
+    "chunk_id": "ADR-006:decision",
+    "doc_id": "ADR-006",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-002",
+    "canonical_id": "SYS-002"
+  },
+  {
+    "entity_id": "ADR-006:decision:domain_term:notificationservice",
+    "chunk_id": "ADR-006:decision",
+    "doc_id": "ADR-006",
+    "entity_type": "domain_term",
+    "surface_form": "NotificationService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-006:decision:domain_term:paymentservice",
+    "chunk_id": "ADR-006:decision",
+    "doc_id": "ADR-006",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-006:decision:domain_term:userservice",
+    "chunk_id": "ADR-006:decision",
+    "doc_id": "ADR-006",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:context:document_ref:inc-002",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "document_ref",
+    "surface_form": "INC-002",
+    "canonical_id": "INC-002"
+  },
+  {
+    "entity_id": "ADR-007:context:document_ref:adr-003",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-003",
+    "canonical_id": "ADR-003"
+  },
+  {
+    "entity_id": "ADR-007:context:document_ref:com-001",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "document_ref",
+    "surface_form": "COM-001",
+    "canonical_id": "COM-001"
+  },
+  {
+    "entity_id": "ADR-007:context:domain_term:direct_third-party_integration",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "direct third-party integration",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:context:domain_term:synchronous_api_calls",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "synchronous API calls",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:context:domain_term:duplicate_charge",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "duplicate charge",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:context:domain_term:prior_approach",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "prior approach",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:context:domain_term:legacy_design",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "legacy design",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:context:domain_term:idempotency",
+    "chunk_id": "ADR-007:context",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:decision:document_ref:adr-003",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-003",
+    "canonical_id": "ADR-003"
+  },
+  {
+    "entity_id": "ADR-007:decision:document_ref:sys-005",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-005",
+    "canonical_id": "SYS-005"
+  },
+  {
+    "entity_id": "ADR-007:decision:document_ref:sys-006",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-006",
+    "canonical_id": "SYS-006"
+  },
+  {
+    "entity_id": "ADR-007:decision:document_ref:sys-008",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-008",
+    "canonical_id": "SYS-008"
+  },
+  {
+    "entity_id": "ADR-007:decision:domain_term:notificationservice",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "NotificationService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:decision:domain_term:idempotency_key",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency key",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:decision:domain_term:paymentservice",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:decision:domain_term:ledgerservice",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "LedgerService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:decision:domain_term:idempotency",
+    "chunk_id": "ADR-007:decision",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:consequences:domain_term:duplicate_charge",
+    "chunk_id": "ADR-007:consequences",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "duplicate charge",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:consequences:domain_term:ledgerservice",
+    "chunk_id": "ADR-007:consequences",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "LedgerService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-007:consequences:domain_term:idempotency",
+    "chunk_id": "ADR-007:consequences",
+    "doc_id": "ADR-007",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-009:context:document_ref:com-002",
+    "chunk_id": "ADR-009:context",
+    "doc_id": "ADR-009",
+    "entity_type": "document_ref",
+    "surface_form": "COM-002",
+    "canonical_id": "COM-002"
+  },
+  {
+    "entity_id": "ADR-009:context:document_ref:sys-003",
+    "chunk_id": "ADR-009:context",
+    "doc_id": "ADR-009",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-003",
+    "canonical_id": "SYS-003"
+  },
+  {
+    "entity_id": "ADR-009:context:document_ref:sys-004",
+    "chunk_id": "ADR-009:context",
+    "doc_id": "ADR-009",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-004",
+    "canonical_id": "SYS-004"
+  },
+  {
+    "entity_id": "ADR-009:context:document_ref:pol-001",
+    "chunk_id": "ADR-009:context",
+    "doc_id": "ADR-009",
+    "entity_type": "document_ref",
+    "surface_form": "POL-001",
+    "canonical_id": "POL-001"
+  },
+  {
+    "entity_id": "ADR-009:context:domain_term:mobile_api_gateway",
+    "chunk_id": "ADR-009:context",
+    "doc_id": "ADR-009",
+    "entity_type": "domain_term",
+    "surface_form": "Mobile API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-009:context:domain_term:web_api_gateway",
+    "chunk_id": "ADR-009:context",
+    "doc_id": "ADR-009",
+    "entity_type": "domain_term",
+    "surface_form": "Web API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-009:decision:document_ref:sys-003",
+    "chunk_id": "ADR-009:decision",
+    "doc_id": "ADR-009",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-003",
+    "canonical_id": "SYS-003"
+  },
+  {
+    "entity_id": "ADR-009:decision:document_ref:sys-004",
+    "chunk_id": "ADR-009:decision",
+    "doc_id": "ADR-009",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-004",
+    "canonical_id": "SYS-004"
+  },
+  {
+    "entity_id": "ADR-009:decision:document_ref:pol-001",
+    "chunk_id": "ADR-009:decision",
+    "doc_id": "ADR-009",
+    "entity_type": "document_ref",
+    "surface_form": "POL-001",
+    "canonical_id": "POL-001"
+  },
+  {
+    "entity_id": "ADR-009:decision:domain_term:mobile_api_gateway",
+    "chunk_id": "ADR-009:decision",
+    "doc_id": "ADR-009",
+    "entity_type": "domain_term",
+    "surface_form": "Mobile API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-009:decision:domain_term:web_api_gateway",
+    "chunk_id": "ADR-009:decision",
+    "doc_id": "ADR-009",
+    "entity_type": "domain_term",
+    "surface_form": "Web API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-010:context:document_ref:sys-002",
+    "chunk_id": "ADR-010:context",
+    "doc_id": "ADR-010",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-002",
+    "canonical_id": "SYS-002"
+  },
+  {
+    "entity_id": "ADR-010:context:document_ref:inc-003",
+    "chunk_id": "ADR-010:context",
+    "doc_id": "ADR-010",
+    "entity_type": "document_ref",
+    "surface_form": "INC-003",
+    "canonical_id": "INC-003"
+  },
+  {
+    "entity_id": "ADR-010:context:domain_term:userservice",
+    "chunk_id": "ADR-010:context",
+    "doc_id": "ADR-010",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-010:decision:domain_term:userservice",
+    "chunk_id": "ADR-010:decision",
+    "doc_id": "ADR-010",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:context:document_ref:inc-004",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "document_ref",
+    "surface_form": "INC-004",
+    "canonical_id": "INC-004"
+  },
+  {
+    "entity_id": "ADR-011:context:document_ref:com-003",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "document_ref",
+    "surface_form": "COM-003",
+    "canonical_id": "COM-003"
+  },
+  {
+    "entity_id": "ADR-011:context:domain_term:paying_subscriber_concurrency",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "paying subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:context:domain_term:paying_active_subscribers",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "paying active subscribers",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:context:domain_term:subscriber_concurrency",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:context:domain_term:subscriber_tier",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber tier",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:context:domain_term:cdn_autoscaling",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "CDN autoscaling",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:context:domain_term:cdn_capacity",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "CDN capacity",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:context:domain_term:paying_user",
+    "chunk_id": "ADR-011:context",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "paying user",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:decision:document_ref:sys-007",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-007",
+    "canonical_id": "SYS-007"
+  },
+  {
+    "entity_id": "ADR-011:decision:document_ref:sys-009",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-009",
+    "canonical_id": "SYS-009"
+  },
+  {
+    "entity_id": "ADR-011:decision:domain_term:paying_subscriber_concurrency",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "paying subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:decision:domain_term:subscriber_concurrency",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:decision:domain_term:streamingorchestrator",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "StreamingOrchestrator",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:decision:domain_term:subscriber_tier",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber tier",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:decision:domain_term:cdn_autoscaling",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "CDN autoscaling",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:decision:domain_term:cdn_capacity",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "CDN capacity",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:decision:domain_term:paying_user",
+    "chunk_id": "ADR-011:decision",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "paying user",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:consequences:document_ref:inc-004",
+    "chunk_id": "ADR-011:consequences",
+    "doc_id": "ADR-011",
+    "entity_type": "document_ref",
+    "surface_form": "INC-004",
+    "canonical_id": "INC-004"
+  },
+  {
+    "entity_id": "ADR-011:consequences:domain_term:paying_subscriber_concurrency",
+    "chunk_id": "ADR-011:consequences",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "paying subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:consequences:domain_term:subscriber_concurrency",
+    "chunk_id": "ADR-011:consequences",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:consequences:domain_term:streamingorchestrator",
+    "chunk_id": "ADR-011:consequences",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "StreamingOrchestrator",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:consequences:domain_term:subscriber_tier",
+    "chunk_id": "ADR-011:consequences",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber tier",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:consequences:domain_term:cdn_capacity",
+    "chunk_id": "ADR-011:consequences",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "CDN capacity",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "ADR-011:consequences:domain_term:paying_user",
+    "chunk_id": "ADR-011:consequences",
+    "doc_id": "ADR-011",
+    "entity_type": "domain_term",
+    "surface_form": "paying user",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-001:summary:document_ref:inc-002",
+    "chunk_id": "COM-001:summary",
+    "doc_id": "COM-001",
+    "entity_type": "document_ref",
+    "surface_form": "INC-002",
+    "canonical_id": "INC-002"
+  },
+  {
+    "entity_id": "COM-001:summary:document_ref:adr-003",
+    "chunk_id": "COM-001:summary",
+    "doc_id": "COM-001",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-003",
+    "canonical_id": "ADR-003"
+  },
+  {
+    "entity_id": "COM-001:summary:document_ref:adr-007",
+    "chunk_id": "COM-001:summary",
+    "doc_id": "COM-001",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-007",
+    "canonical_id": "ADR-007"
+  },
+  {
+    "entity_id": "COM-001:summary:domain_term:direct_third-party_integration",
+    "chunk_id": "COM-001:summary",
+    "doc_id": "COM-001",
+    "entity_type": "domain_term",
+    "surface_form": "direct third-party integration",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-001:summary:domain_term:async_payment",
+    "chunk_id": "COM-001:summary",
+    "doc_id": "COM-001",
+    "entity_type": "domain_term",
+    "surface_form": "async payment",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-001:summary:domain_term:idempotency",
+    "chunk_id": "COM-001:summary",
+    "doc_id": "COM-001",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-002:summary:document_ref:adr-001",
+    "chunk_id": "COM-002:summary",
+    "doc_id": "COM-002",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-001",
+    "canonical_id": "ADR-001"
+  },
+  {
+    "entity_id": "COM-002:summary:document_ref:pol-001",
+    "chunk_id": "COM-002:summary",
+    "doc_id": "COM-002",
+    "entity_type": "document_ref",
+    "surface_form": "POL-001",
+    "canonical_id": "POL-001"
+  },
+  {
+    "entity_id": "COM-002:summary:document_ref:adr-009",
+    "chunk_id": "COM-002:summary",
+    "doc_id": "COM-002",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-009",
+    "canonical_id": "ADR-009"
+  },
+  {
+    "entity_id": "COM-002:summary:domain_term:token_expiry",
+    "chunk_id": "COM-002:summary",
+    "doc_id": "COM-002",
+    "entity_type": "domain_term",
+    "surface_form": "token expiry",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-002:summary:domain_term:jwt",
+    "chunk_id": "COM-002:summary",
+    "doc_id": "COM-002",
+    "entity_type": "domain_term",
+    "surface_form": "JWT",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-003:summary:document_ref:inc-004",
+    "chunk_id": "COM-003:summary",
+    "doc_id": "COM-003",
+    "entity_type": "document_ref",
+    "surface_form": "INC-004",
+    "canonical_id": "INC-004"
+  },
+  {
+    "entity_id": "COM-003:summary:document_ref:adr-011",
+    "chunk_id": "COM-003:summary",
+    "doc_id": "COM-003",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-011",
+    "canonical_id": "ADR-011"
+  },
+  {
+    "entity_id": "COM-003:summary:domain_term:paying_subscriber_concurrency",
+    "chunk_id": "COM-003:summary",
+    "doc_id": "COM-003",
+    "entity_type": "domain_term",
+    "surface_form": "paying subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-003:summary:domain_term:subscriber_concurrency",
+    "chunk_id": "COM-003:summary",
+    "doc_id": "COM-003",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-003:summary:domain_term:cdn_autoscaling",
+    "chunk_id": "COM-003:summary",
+    "doc_id": "COM-003",
+    "entity_type": "domain_term",
+    "surface_form": "CDN autoscaling",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "COM-003:summary:domain_term:cdn_capacity",
+    "chunk_id": "COM-003:summary",
+    "doc_id": "COM-003",
+    "entity_type": "domain_term",
+    "surface_form": "CDN capacity",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-001:summary:document_ref:adr-001",
+    "chunk_id": "INC-001:summary",
+    "doc_id": "INC-001",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-001",
+    "canonical_id": "ADR-001"
+  },
+  {
+    "entity_id": "INC-001:summary:domain_term:invalidation_cascade",
+    "chunk_id": "INC-001:summary",
+    "doc_id": "INC-001",
+    "entity_type": "domain_term",
+    "surface_form": "invalidation cascade",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-001:summary:domain_term:revocation_registry",
+    "chunk_id": "INC-001:summary",
+    "doc_id": "INC-001",
+    "entity_type": "domain_term",
+    "surface_form": "revocation registry",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-001:summary:domain_term:distributed_session",
+    "chunk_id": "INC-001:summary",
+    "doc_id": "INC-001",
+    "entity_type": "domain_term",
+    "surface_form": "distributed session",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-001:summary:domain_term:stateless_token",
+    "chunk_id": "INC-001:summary",
+    "doc_id": "INC-001",
+    "entity_type": "domain_term",
+    "surface_form": "stateless token",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-001:summary:domain_term:token_registry",
+    "chunk_id": "INC-001:summary",
+    "doc_id": "INC-001",
+    "entity_type": "domain_term",
+    "surface_form": "token registry",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-001:summary:domain_term:bearer_token",
+    "chunk_id": "INC-001:summary",
+    "doc_id": "INC-001",
+    "entity_type": "domain_term",
+    "surface_form": "bearer token",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-001:impact:domain_term:invalidation_cascade",
+    "chunk_id": "INC-001:impact",
+    "doc_id": "INC-001",
+    "entity_type": "domain_term",
+    "surface_form": "invalidation cascade",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-002:summary:document_ref:adr-003",
+    "chunk_id": "INC-002:summary",
+    "doc_id": "INC-002",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-003",
+    "canonical_id": "ADR-003"
+  },
+  {
+    "entity_id": "INC-002:summary:domain_term:duplicate_charge",
+    "chunk_id": "INC-002:summary",
+    "doc_id": "INC-002",
+    "entity_type": "domain_term",
+    "surface_form": "duplicate charge",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-002:summary:domain_term:idempotency",
+    "chunk_id": "INC-002:summary",
+    "doc_id": "INC-002",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-002:impact:document_ref:com-001",
+    "chunk_id": "INC-002:impact",
+    "doc_id": "INC-002",
+    "entity_type": "document_ref",
+    "surface_form": "COM-001",
+    "canonical_id": "COM-001"
+  },
+  {
+    "entity_id": "INC-003:summary:document_ref:sys-002",
+    "chunk_id": "INC-003:summary",
+    "doc_id": "INC-003",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-002",
+    "canonical_id": "SYS-002"
+  },
+  {
+    "entity_id": "INC-003:summary:domain_term:userservice",
+    "chunk_id": "INC-003:summary",
+    "doc_id": "INC-003",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-003:impact:document_ref:adr-010",
+    "chunk_id": "INC-003:impact",
+    "doc_id": "INC-003",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-010",
+    "canonical_id": "ADR-010"
+  },
+  {
+    "entity_id": "INC-004:summary:domain_term:cdn_autoscaling",
+    "chunk_id": "INC-004:summary",
+    "doc_id": "INC-004",
+    "entity_type": "domain_term",
+    "surface_form": "CDN autoscaling",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-004:summary:domain_term:cdn_capacity",
+    "chunk_id": "INC-004:summary",
+    "doc_id": "INC-004",
+    "entity_type": "domain_term",
+    "surface_form": "CDN capacity",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-004:impact:document_ref:com-003",
+    "chunk_id": "INC-004:impact",
+    "doc_id": "INC-004",
+    "entity_type": "document_ref",
+    "surface_form": "COM-003",
+    "canonical_id": "COM-003"
+  },
+  {
+    "entity_id": "INC-004:impact:document_ref:adr-011",
+    "chunk_id": "INC-004:impact",
+    "doc_id": "INC-004",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-011",
+    "canonical_id": "ADR-011"
+  },
+  {
+    "entity_id": "INC-004:impact:domain_term:cdn_autoscaling",
+    "chunk_id": "INC-004:impact",
+    "doc_id": "INC-004",
+    "entity_type": "domain_term",
+    "surface_form": "CDN autoscaling",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-004:impact:domain_term:cdn_capacity",
+    "chunk_id": "INC-004:impact",
+    "doc_id": "INC-004",
+    "entity_type": "domain_term",
+    "surface_form": "CDN capacity",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-005:summary:document_ref:inc-001",
+    "chunk_id": "INC-005:summary",
+    "doc_id": "INC-005",
+    "entity_type": "document_ref",
+    "surface_form": "INC-001",
+    "canonical_id": "INC-001"
+  },
+  {
+    "entity_id": "INC-005:summary:document_ref:sys-003",
+    "chunk_id": "INC-005:summary",
+    "doc_id": "INC-005",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-003",
+    "canonical_id": "SYS-003"
+  },
+  {
+    "entity_id": "INC-005:summary:document_ref:sys-004",
+    "chunk_id": "INC-005:summary",
+    "doc_id": "INC-005",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-004",
+    "canonical_id": "SYS-004"
+  },
+  {
+    "entity_id": "INC-005:summary:domain_term:invalidation_cascade",
+    "chunk_id": "INC-005:summary",
+    "doc_id": "INC-005",
+    "entity_type": "domain_term",
+    "surface_form": "invalidation cascade",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-005:summary:domain_term:mobile_api_gateway",
+    "chunk_id": "INC-005:summary",
+    "doc_id": "INC-005",
+    "entity_type": "domain_term",
+    "surface_form": "Mobile API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-005:summary:domain_term:web_api_gateway",
+    "chunk_id": "INC-005:summary",
+    "doc_id": "INC-005",
+    "entity_type": "domain_term",
+    "surface_form": "Web API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-005:summary:domain_term:token_expiry",
+    "chunk_id": "INC-005:summary",
+    "doc_id": "INC-005",
+    "entity_type": "domain_term",
+    "surface_form": "token expiry",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-005:summary:domain_term:jwt",
+    "chunk_id": "INC-005:summary",
+    "doc_id": "INC-005",
+    "entity_type": "domain_term",
+    "surface_form": "JWT",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "INC-005:impact:document_ref:inc-001",
+    "chunk_id": "INC-005:impact",
+    "doc_id": "INC-005",
+    "entity_type": "document_ref",
+    "surface_form": "INC-001",
+    "canonical_id": "INC-001"
+  },
+  {
+    "entity_id": "POL-001:scope:document_ref:sys-001",
+    "chunk_id": "POL-001:scope",
+    "doc_id": "POL-001",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-001",
+    "canonical_id": "SYS-001"
+  },
+  {
+    "entity_id": "POL-001:scope:team_ref:team-plat",
+    "chunk_id": "POL-001:scope",
+    "doc_id": "POL-001",
+    "entity_type": "team_ref",
+    "surface_form": "TEAM-PLAT",
+    "canonical_id": "TEAM-PLAT"
+  },
+  {
+    "entity_id": "POL-001:scope:domain_term:authservice",
+    "chunk_id": "POL-001:scope",
+    "doc_id": "POL-001",
+    "entity_type": "domain_term",
+    "surface_form": "AuthService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-002:rule:document_ref:adr-004",
+    "chunk_id": "POL-002:rule",
+    "doc_id": "POL-002",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-004",
+    "canonical_id": "ADR-004"
+  },
+  {
+    "entity_id": "POL-002:rule:domain_term:userservice",
+    "chunk_id": "POL-002:rule",
+    "doc_id": "POL-002",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-003:rule:document_ref:sys-007",
+    "chunk_id": "POL-003:rule",
+    "doc_id": "POL-003",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-007",
+    "canonical_id": "SYS-007"
+  },
+  {
+    "entity_id": "POL-003:rule:document_ref:sys-009",
+    "chunk_id": "POL-003:rule",
+    "doc_id": "POL-003",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-009",
+    "canonical_id": "SYS-009"
+  },
+  {
+    "entity_id": "POL-003:rule:domain_term:paying_subscriber_concurrency",
+    "chunk_id": "POL-003:rule",
+    "doc_id": "POL-003",
+    "entity_type": "domain_term",
+    "surface_form": "paying subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-003:rule:domain_term:subscriber_concurrency",
+    "chunk_id": "POL-003:rule",
+    "doc_id": "POL-003",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-003:rule:domain_term:streamingorchestrator",
+    "chunk_id": "POL-003:rule",
+    "doc_id": "POL-003",
+    "entity_type": "domain_term",
+    "surface_form": "StreamingOrchestrator",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-003:rule:domain_term:cdn_autoscaling",
+    "chunk_id": "POL-003:rule",
+    "doc_id": "POL-003",
+    "entity_type": "domain_term",
+    "surface_form": "CDN autoscaling",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-003:rule:domain_term:cdnservice",
+    "chunk_id": "POL-003:rule",
+    "doc_id": "POL-003",
+    "entity_type": "domain_term",
+    "surface_form": "CDNService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-003:scope:team_ref:team-stream",
+    "chunk_id": "POL-003:scope",
+    "doc_id": "POL-003",
+    "entity_type": "team_ref",
+    "surface_form": "TEAM-STREAM",
+    "canonical_id": "TEAM-STREAM"
+  },
+  {
+    "entity_id": "POL-004:rule:document_ref:sys-005",
+    "chunk_id": "POL-004:rule",
+    "doc_id": "POL-004",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-005",
+    "canonical_id": "SYS-005"
+  },
+  {
+    "entity_id": "POL-004:rule:document_ref:sys-006",
+    "chunk_id": "POL-004:rule",
+    "doc_id": "POL-004",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-006",
+    "canonical_id": "SYS-006"
+  },
+  {
+    "entity_id": "POL-004:rule:domain_term:paymentservice",
+    "chunk_id": "POL-004:rule",
+    "doc_id": "POL-004",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-004:rule:domain_term:ledgerservice",
+    "chunk_id": "POL-004:rule",
+    "doc_id": "POL-004",
+    "entity_type": "domain_term",
+    "surface_form": "LedgerService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-004:rule:domain_term:idempotency",
+    "chunk_id": "POL-004:rule",
+    "doc_id": "POL-004",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-004:scope:document_ref:sys-005",
+    "chunk_id": "POL-004:scope",
+    "doc_id": "POL-004",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-005",
+    "canonical_id": "SYS-005"
+  },
+  {
+    "entity_id": "POL-004:scope:document_ref:sys-006",
+    "chunk_id": "POL-004:scope",
+    "doc_id": "POL-004",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-006",
+    "canonical_id": "SYS-006"
+  },
+  {
+    "entity_id": "POL-004:scope:team_ref:team-pay",
+    "chunk_id": "POL-004:scope",
+    "doc_id": "POL-004",
+    "entity_type": "team_ref",
+    "surface_form": "TEAM-PAY",
+    "canonical_id": "TEAM-PAY"
+  },
+  {
+    "entity_id": "POL-004:scope:domain_term:paymentservice",
+    "chunk_id": "POL-004:scope",
+    "doc_id": "POL-004",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "POL-004:scope:domain_term:ledgerservice",
+    "chunk_id": "POL-004:scope",
+    "doc_id": "POL-004",
+    "entity_type": "domain_term",
+    "surface_form": "LedgerService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-001:role:document_ref:adr-001",
+    "chunk_id": "SYS-001:role",
+    "doc_id": "SYS-001",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-001",
+    "canonical_id": "ADR-001"
+  },
+  {
+    "entity_id": "SYS-001:role:domain_term:public_key_rotation",
+    "chunk_id": "SYS-001:role",
+    "doc_id": "SYS-001",
+    "entity_type": "domain_term",
+    "surface_form": "public key rotation",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-001:role:domain_term:jwt",
+    "chunk_id": "SYS-001:role",
+    "doc_id": "SYS-001",
+    "entity_type": "domain_term",
+    "surface_form": "JWT",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-001:sla:domain_term:authservice",
+    "chunk_id": "SYS-001:sla",
+    "doc_id": "SYS-001",
+    "entity_type": "domain_term",
+    "surface_form": "AuthService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-002:role:document_ref:adr-010",
+    "chunk_id": "SYS-002:role",
+    "doc_id": "SYS-002",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-010",
+    "canonical_id": "ADR-010"
+  },
+  {
+    "entity_id": "SYS-002:role:domain_term:active_users",
+    "chunk_id": "SYS-002:role",
+    "doc_id": "SYS-002",
+    "entity_type": "domain_term",
+    "surface_form": "active users",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-002:sla:domain_term:userservice",
+    "chunk_id": "SYS-002:sla",
+    "doc_id": "SYS-002",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-003:role:document_ref:adr-009",
+    "chunk_id": "SYS-003:role",
+    "doc_id": "SYS-003",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-009",
+    "canonical_id": "ADR-009"
+  },
+  {
+    "entity_id": "SYS-003:role:document_ref:pol-001",
+    "chunk_id": "SYS-003:role",
+    "doc_id": "SYS-003",
+    "entity_type": "document_ref",
+    "surface_form": "POL-001",
+    "canonical_id": "POL-001"
+  },
+  {
+    "entity_id": "SYS-003:role:domain_term:authservice",
+    "chunk_id": "SYS-003:role",
+    "doc_id": "SYS-003",
+    "entity_type": "domain_term",
+    "surface_form": "AuthService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-003:role:domain_term:jwt",
+    "chunk_id": "SYS-003:role",
+    "doc_id": "SYS-003",
+    "entity_type": "domain_term",
+    "surface_form": "JWT",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-003:sla:domain_term:mobile_api_gateway",
+    "chunk_id": "SYS-003:sla",
+    "doc_id": "SYS-003",
+    "entity_type": "domain_term",
+    "surface_form": "Mobile API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-004:role:document_ref:adr-009",
+    "chunk_id": "SYS-004:role",
+    "doc_id": "SYS-004",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-009",
+    "canonical_id": "ADR-009"
+  },
+  {
+    "entity_id": "SYS-004:role:document_ref:pol-001",
+    "chunk_id": "SYS-004:role",
+    "doc_id": "SYS-004",
+    "entity_type": "document_ref",
+    "surface_form": "POL-001",
+    "canonical_id": "POL-001"
+  },
+  {
+    "entity_id": "SYS-004:role:domain_term:authservice",
+    "chunk_id": "SYS-004:role",
+    "doc_id": "SYS-004",
+    "entity_type": "domain_term",
+    "surface_form": "AuthService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-004:role:domain_term:jwt",
+    "chunk_id": "SYS-004:role",
+    "doc_id": "SYS-004",
+    "entity_type": "domain_term",
+    "surface_form": "JWT",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-004:sla:domain_term:web_api_gateway",
+    "chunk_id": "SYS-004:sla",
+    "doc_id": "SYS-004",
+    "entity_type": "domain_term",
+    "surface_form": "Web API Gateway",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-005:role:document_ref:adr-007",
+    "chunk_id": "SYS-005:role",
+    "doc_id": "SYS-005",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-007",
+    "canonical_id": "ADR-007"
+  },
+  {
+    "entity_id": "SYS-005:role:document_ref:adr-003",
+    "chunk_id": "SYS-005:role",
+    "doc_id": "SYS-005",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-003",
+    "canonical_id": "ADR-003"
+  },
+  {
+    "entity_id": "SYS-005:role:document_ref:inc-002",
+    "chunk_id": "SYS-005:role",
+    "doc_id": "SYS-005",
+    "entity_type": "document_ref",
+    "surface_form": "INC-002",
+    "canonical_id": "INC-002"
+  },
+  {
+    "entity_id": "SYS-005:role:domain_term:idempotency",
+    "chunk_id": "SYS-005:role",
+    "doc_id": "SYS-005",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-005:sla:domain_term:idempotency_key",
+    "chunk_id": "SYS-005:sla",
+    "doc_id": "SYS-005",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency key",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-005:sla:domain_term:paymentservice",
+    "chunk_id": "SYS-005:sla",
+    "doc_id": "SYS-005",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-005:sla:domain_term:async_payment",
+    "chunk_id": "SYS-005:sla",
+    "doc_id": "SYS-005",
+    "entity_type": "domain_term",
+    "surface_form": "async payment",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-005:sla:domain_term:ledgerservice",
+    "chunk_id": "SYS-005:sla",
+    "doc_id": "SYS-005",
+    "entity_type": "domain_term",
+    "surface_form": "LedgerService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-005:sla:domain_term:idempotency",
+    "chunk_id": "SYS-005:sla",
+    "doc_id": "SYS-005",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-006:role:domain_term:idempotency_key",
+    "chunk_id": "SYS-006:role",
+    "doc_id": "SYS-006",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency key",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-006:role:domain_term:paymentservice",
+    "chunk_id": "SYS-006:role",
+    "doc_id": "SYS-006",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-006:role:domain_term:ledgerservice",
+    "chunk_id": "SYS-006:role",
+    "doc_id": "SYS-006",
+    "entity_type": "domain_term",
+    "surface_form": "LedgerService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-006:role:domain_term:idempotency",
+    "chunk_id": "SYS-006:role",
+    "doc_id": "SYS-006",
+    "entity_type": "domain_term",
+    "surface_form": "idempotency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-006:sla:domain_term:paymentservice",
+    "chunk_id": "SYS-006:sla",
+    "doc_id": "SYS-006",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-006:sla:domain_term:ledgerservice",
+    "chunk_id": "SYS-006:sla",
+    "doc_id": "SYS-006",
+    "entity_type": "domain_term",
+    "surface_form": "LedgerService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-007:role:document_ref:adr-011",
+    "chunk_id": "SYS-007:role",
+    "doc_id": "SYS-007",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-011",
+    "canonical_id": "ADR-011"
+  },
+  {
+    "entity_id": "SYS-007:role:document_ref:sys-009",
+    "chunk_id": "SYS-007:role",
+    "doc_id": "SYS-007",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-009",
+    "canonical_id": "SYS-009"
+  },
+  {
+    "entity_id": "SYS-007:role:domain_term:paying_subscriber_concurrency",
+    "chunk_id": "SYS-007:role",
+    "doc_id": "SYS-007",
+    "entity_type": "domain_term",
+    "surface_form": "paying subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-007:role:domain_term:subscriber_concurrency",
+    "chunk_id": "SYS-007:role",
+    "doc_id": "SYS-007",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-007:role:domain_term:streamingorchestrator",
+    "chunk_id": "SYS-007:role",
+    "doc_id": "SYS-007",
+    "entity_type": "domain_term",
+    "surface_form": "StreamingOrchestrator",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-007:sla:document_ref:sys-009",
+    "chunk_id": "SYS-007:sla",
+    "doc_id": "SYS-007",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-009",
+    "canonical_id": "SYS-009"
+  },
+  {
+    "entity_id": "SYS-007:sla:domain_term:cdn_autoscaling",
+    "chunk_id": "SYS-007:sla",
+    "doc_id": "SYS-007",
+    "entity_type": "domain_term",
+    "surface_form": "CDN autoscaling",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-007:sla:domain_term:cdnservice",
+    "chunk_id": "SYS-007:sla",
+    "doc_id": "SYS-007",
+    "entity_type": "domain_term",
+    "surface_form": "CDNService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-008:role:document_ref:sys-005",
+    "chunk_id": "SYS-008:role",
+    "doc_id": "SYS-008",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-005",
+    "canonical_id": "SYS-005"
+  },
+  {
+    "entity_id": "SYS-008:role:document_ref:sys-002",
+    "chunk_id": "SYS-008:role",
+    "doc_id": "SYS-008",
+    "entity_type": "document_ref",
+    "surface_form": "SYS-002",
+    "canonical_id": "SYS-002"
+  },
+  {
+    "entity_id": "SYS-008:role:domain_term:paymentservice",
+    "chunk_id": "SYS-008:role",
+    "doc_id": "SYS-008",
+    "entity_type": "domain_term",
+    "surface_form": "PaymentService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-008:role:domain_term:userservice",
+    "chunk_id": "SYS-008:role",
+    "doc_id": "SYS-008",
+    "entity_type": "domain_term",
+    "surface_form": "UserService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-008:sla:domain_term:notificationservice",
+    "chunk_id": "SYS-008:sla",
+    "doc_id": "SYS-008",
+    "entity_type": "domain_term",
+    "surface_form": "NotificationService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-009:role:document_ref:adr-011",
+    "chunk_id": "SYS-009:role",
+    "doc_id": "SYS-009",
+    "entity_type": "document_ref",
+    "surface_form": "ADR-011",
+    "canonical_id": "ADR-011"
+  },
+  {
+    "entity_id": "SYS-009:role:domain_term:paying_subscriber_concurrency",
+    "chunk_id": "SYS-009:role",
+    "doc_id": "SYS-009",
+    "entity_type": "domain_term",
+    "surface_form": "paying subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-009:role:domain_term:subscriber_concurrency",
+    "chunk_id": "SYS-009:role",
+    "doc_id": "SYS-009",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-009:role:domain_term:cdn_autoscaling",
+    "chunk_id": "SYS-009:role",
+    "doc_id": "SYS-009",
+    "entity_type": "domain_term",
+    "surface_form": "CDN autoscaling",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-009:role:domain_term:cdnservice",
+    "chunk_id": "SYS-009:role",
+    "doc_id": "SYS-009",
+    "entity_type": "domain_term",
+    "surface_form": "CDNService",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-009:sla:domain_term:paying_subscriber_concurrency",
+    "chunk_id": "SYS-009:sla",
+    "doc_id": "SYS-009",
+    "entity_type": "domain_term",
+    "surface_form": "paying subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-009:sla:domain_term:subscriber_concurrency",
+    "chunk_id": "SYS-009:sla",
+    "doc_id": "SYS-009",
+    "entity_type": "domain_term",
+    "surface_form": "subscriber concurrency",
+    "canonical_id": null
+  },
+  {
+    "entity_id": "SYS-009:sla:domain_term:streamingorchestrator",
+    "chunk_id": "SYS-009:sla",
+    "doc_id": "SYS-009",
+    "entity_type": "domain_term",
+    "surface_form": "StreamingOrchestrator",
+    "canonical_id": null
+  }
+]
