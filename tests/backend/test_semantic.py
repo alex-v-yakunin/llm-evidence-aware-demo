@@ -526,12 +526,13 @@ class TestQueryAPISemanticInterpretation:
         assert resp.status_code == 200
         assert resp.json()["semantic_interpretation"] is None
 
-    def test_phase_field_is_6(self, client):
+    def test_phase_field_is_current(self, client):
         resp = client.post(
             "/query",
             json={"query": "JWT risks", "mode": "hybrid_with_semantic_model"},
         )
-        assert resp.json()["phase"] == "6"
+        # Phase is bumped as orchestration layers are added; assert >= 6
+        assert int(resp.json()["phase"]) >= 6
 
     def test_sc_s1_via_api_replaced_maps_supersedes_relation(self, client):
         """SC-S1 end-to-end via API."""

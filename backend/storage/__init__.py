@@ -11,6 +11,7 @@ from storage.paths import (
     PROVENANCE_PATH,
     RELATIONS_PATH,
     SEMANTIC_MODEL_PATH,
+    VECTOR_INDEX_PATH,
     VISUALIZATION_LABELS_PATH,
     ensure_processed_dir,
 )
@@ -42,6 +43,7 @@ __all__ = [
     "PROVENANCE_PATH",
     "RELATIONS_PATH",
     "SEMANTIC_MODEL_PATH",
+    "VECTOR_INDEX_PATH",
     "VISUALIZATION_LABELS_PATH",
     "ensure_processed_dir",
     "read_chunks",

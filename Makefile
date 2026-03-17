@@ -19,7 +19,7 @@
 #   make reset            — reset demo state to known-good baseline
 # ============================================================
 
-.PHONY: setup run-backend run-frontend run-demo run-ingestion \
+.PHONY: setup run-backend run-frontend run-demo run-ingestion run-vector-index \
         run-observability test lint format reset help
 
 # ── Setup ───────────────────────────────────────────────────
@@ -49,6 +49,10 @@ run-demo:
 run-ingestion:
 	@echo "==> Running ingestion pipeline..."
 	cd backend && uv run python -m ingestion.run
+
+run-vector-index:
+	@echo "==> Building vector index..."
+	cd backend && uv run python -m vector.run
 
 run-observability:
 	@echo "==> Starting Phoenix observability on http://localhost:6006 ..."
@@ -102,6 +106,7 @@ help:
 	@echo "  run-frontend       Start Vite frontend on :5173"
 	@echo "  run-demo           Run backend + frontend concurrently"
 	@echo "  run-ingestion      Run ingestion pipeline"
+	@echo "  run-vector-index   Build vector index from chunks"
 	@echo "  run-observability  Start Phoenix tracing UI on :6006"
 	@echo "  test               Run all tests"
 	@echo "  test-backend       Run backend tests only"
