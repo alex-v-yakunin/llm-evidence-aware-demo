@@ -75,21 +75,30 @@ export interface DemoQuery {
 export const DEMO_QUERIES: DemoQuery[] = [
   {
     id: "q1",
-    label: "Query 1",
-    query: "[Phase 1] Canonical demo query 1 — to be defined",
-    description: "Defined in Phase 1. Will exercise semantic interpretation and hybrid retrieval.",
+    label: "Q1 — JWT Auth Risk",
+    query:
+      "Which services are affected by the decision to use JWT-based authentication, and are there any known risks?",
+    description:
+      "Shows vector-only failure (INC-001 missed) and hybrid recovery via graph expansion. " +
+      "Key missed item: JWT token invalidation incident uses 'revocation'/'stateless token' language.",
   },
   {
     id: "q2",
-    label: "Query 2",
-    query: "[Phase 1] Canonical demo query 2 — to be defined",
-    description: "Defined in Phase 1. Will demonstrate provenance and lineage visibility.",
+    label: "Q2 — Payment Superseded",
+    query:
+      "Why was the original approach to payment processing replaced, and what justified the newer design?",
+    description:
+      "Shows 'deprecated vs superseded' alias resolution, provenance trust note (dissolved committee), " +
+      "and lineage chain: INC-002 → COM-001 → ADR-007.",
   },
   {
     id: "q3",
-    label: "Query 3",
-    query: "[Phase 1] Canonical demo query 3 — to be defined",
-    description: "Defined in Phase 1. Will show vector-only failure and hybrid recovery.",
+    label: "Q3 — CDN Subscriber Load",
+    query:
+      "How does the platform's content delivery infrastructure scale to handle peak subscriber load?",
+    description:
+      "Shows metric ambiguity: 'active subscribers' vs 'paying active subscribers'. " +
+      "Vector returns ADR-005 (wrong metric). Semantic model promotes ADR-011 and excludes ADR-005.",
   },
 ];
 
