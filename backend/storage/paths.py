@@ -30,6 +30,7 @@ DATA_PROCESSED_DIR: Path = _REPO_ROOT / "data" / "processed"
 CHUNKS_PATH: Path = DATA_PROCESSED_DIR / "chunks.json"
 ENTITIES_PATH: Path = DATA_PROCESSED_DIR / "entities.json"
 RELATIONS_PATH: Path = DATA_PROCESSED_DIR / "relations.json"
+PROVENANCE_PATH: Path = DATA_PROCESSED_DIR / "provenance.json"
 
 # Visual output directory (used by Phase 14 corpus visualisation)
 DATA_VISUAL_DIR: Path = _REPO_ROOT / "data" / "visual"

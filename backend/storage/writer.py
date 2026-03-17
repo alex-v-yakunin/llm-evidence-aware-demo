@@ -8,8 +8,15 @@ from collections.abc import Sequence
 
 from models.chunk import Chunk
 from models.entity import Entity
+from models.provenance import ProvenanceRecord
 from models.relation import Relation
-from storage.paths import CHUNKS_PATH, ENTITIES_PATH, RELATIONS_PATH, ensure_processed_dir
+from storage.paths import (
+    CHUNKS_PATH,
+    ENTITIES_PATH,
+    PROVENANCE_PATH,
+    RELATIONS_PATH,
+    ensure_processed_dir,
+)
 
 
 class _ISOEncoder(json.JSONEncoder):
@@ -40,3 +47,8 @@ def write_entities(entities: Sequence[Entity]) -> None:
 def write_relations(relations: Sequence[Relation]) -> None:
     """Write all relations to ``data/processed/relations.json``."""
     _write_json(RELATIONS_PATH, [r.model_dump() for r in relations])
+
+
+def write_provenance(records: Sequence[ProvenanceRecord]) -> None:
+    """Write all provenance records to ``data/processed/provenance.json``."""
+    _write_json(PROVENANCE_PATH, [r.model_dump() for r in records])

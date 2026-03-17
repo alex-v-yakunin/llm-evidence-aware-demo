@@ -22,11 +22,12 @@ from collections import Counter
 from rich.console import Console
 from rich.table import Table
 
-from ingestion.chunker import chunk_all
+from ingestion.chunker import chunk_all, load_all_documents
 from ingestion.entity_extractor import extract_all_entities
 from ingestion.relation_extractor import extract_all_relations
-from storage.paths import CHUNKS_PATH, ENTITIES_PATH, RELATIONS_PATH
-from storage.writer import write_chunks, write_entities, write_relations
+from provenance.generator import generate_all_provenance
+from storage.paths import CHUNKS_PATH, ENTITIES_PATH, PROVENANCE_PATH, RELATIONS_PATH
+from storage.writer import write_chunks, write_entities, write_provenance, write_relations
 
 console = Console()
 
@@ -36,7 +37,7 @@ def _step(label: str) -> None:
 
 
 def run() -> None:
-    console.rule("[bold]Phase 3 — Ingestion Pipeline[/bold]")
+    console.rule("[bold]Phase 3 + 4 — Ingestion & Provenance Pipeline[/bold]")
     start = time.monotonic()
 
     # ------------------------------------------------------------------
@@ -95,6 +96,31 @@ def run() -> None:
     console.print(f"      [dim]with demo_role: {demo_role_count}[/dim]")
 
     # ------------------------------------------------------------------
+    # Step 4: Provenance
+    # ------------------------------------------------------------------
+    _step("Generating provenance records...")
+    t0 = time.monotonic()
+    docs = load_all_documents()
+    provenance_records = generate_all_provenance(
+        docs, chunks, entities, relations, run_id="run-001"
+    )
+    write_provenance(provenance_records)
+    elapsed = time.monotonic() - t0
+
+    prov_type_counts = Counter(r.object_type for r in provenance_records)
+    trust_notes_count = sum(1 for r in provenance_records if r.trust_note is not None)
+    console.print(
+        f"    [green]✓[/green] {len(provenance_records)} records written to "
+        f"[dim]{PROVENANCE_PATH}[/dim] ({elapsed:.2f}s)"
+    )
+    for ptype, count in sorted(prov_type_counts.items()):
+        console.print(f"      [dim]{ptype}: {count}[/dim]")
+    if trust_notes_count:
+        console.print(
+            f"      [bold yellow]⚠ {trust_notes_count} record(s) carry trust notes[/bold yellow]"
+        )
+
+    # ------------------------------------------------------------------
     # Summary table
     # ------------------------------------------------------------------
     total_elapsed = time.monotonic() - start
@@ -102,9 +128,11 @@ def run() -> None:
     table.add_column("Output", style="cyan")
     table.add_column("Count", justify="right", style="green")
     table.add_column("Path", style="dim")
-    table.add_row("Chunks", str(len(chunks)), str(CHUNKS_PATH.relative_to(CHUNKS_PATH.parent.parent.parent)))
-    table.add_row("Entities", str(len(entities)), str(ENTITIES_PATH.relative_to(ENTITIES_PATH.parent.parent.parent)))
-    table.add_row("Relations", str(len(relations)), str(RELATIONS_PATH.relative_to(RELATIONS_PATH.parent.parent.parent)))
+    repo_root = CHUNKS_PATH.parent.parent.parent
+    table.add_row("Chunks", str(len(chunks)), str(CHUNKS_PATH.relative_to(repo_root)))
+    table.add_row("Entities", str(len(entities)), str(ENTITIES_PATH.relative_to(repo_root)))
+    table.add_row("Relations", str(len(relations)), str(RELATIONS_PATH.relative_to(repo_root)))
+    table.add_row("Provenance", str(len(provenance_records)), str(PROVENANCE_PATH.relative_to(repo_root)))
     console.print(table)
     console.print(f"[bold green]Done[/bold green] in {total_elapsed:.2f}s")
 
