@@ -1,0 +1,34 @@
+adr_id: ADR-006
+title: "Mobile Push Notification Architecture"
+status: accepted
+date: 2022-08-15
+context: >
+  StreamCore needed to send push notifications for subscription lifecycle events: payment
+  confirmation, renewal reminders, content recommendations, and account alerts. The platform
+  served iOS and Android clients and needed a reliable, scalable delivery path.
+
+  The NotificationService (SYS-008) was created in Q2 2022 as a thin dispatch layer.
+  The team evaluated: direct integration with APNs/FCM from the application tier,
+  a managed notification platform (e.g. Braze, OneSignal), and a self-managed queue-backed
+  delivery service.
+decision: >
+  Build a self-managed NotificationService (SYS-008) backed by an internal message queue.
+  The service subscribes to domain events from PaymentService (SYS-005) and UserService
+  (SYS-002) and dispatches notifications to APNs and FCM.
+
+  Notification delivery is fire-and-forget with a 3-retry policy. Delivery failures are
+  logged but do not block the originating business flow. The NotificationService is not
+  in the critical path for payments or authentication.
+consequences: >
+  Positive: Decouples notification concerns from business logic. Failure in notification
+  delivery does not cascade to core flows.
+
+  Negative: Push notification delivery rates are not guaranteed. If APNs or FCM is
+  unavailable, notifications may be lost after retry exhaustion. The team owns the
+  infrastructure rather than using a managed service.
+affected_systems:
+  - SYS-008
+  - SYS-005
+supersedes: null
+related_risks: []
+approved_by: COM-ARCH

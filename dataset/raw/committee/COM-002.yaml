@@ -1,0 +1,29 @@
+event_id: COM-002
+meeting_or_change_title: "Security Architecture Quarterly Review Q1 2022"
+decision_summary: >
+  The Security Committee held its Q1 2022 quarterly review on March 10, 2022. The primary
+  agenda item was the proposed adoption of JWT-based authentication to replace the existing
+  session-cookie approach (ADR-001).
+
+  The committee reviewed the ADR-001 proposal from Platform Engineering. The security team
+  raised a concern about the absence of a token revocation mechanism in the stateless design.
+  The committee acknowledged this as a known trade-off and accepted the risk, noting that
+  the 24-hour token expiry window was a reasonable initial balance between performance and
+  security. The revocation capability was documented as a future enhancement to be revisited
+  if the platform experienced a security incident requiring immediate token invalidation.
+
+  ADR-001 was approved at this meeting.
+
+  Secondary agenda items included a review of the draft Platform Security Standards (POL-001)
+  and approval of the API Gateway hardening roadmap that would later be formalised in ADR-009.
+  The security hardening was deferred to a separate ADR proposal.
+participants:
+  - TEAM-SEC
+  - COM-SEC
+impacted_objects:
+  - ADR-001
+  - POL-001
+follow_up_actions:
+  - "Platform Engineering to implement JWT migration as approved in ADR-001"
+  - "Security Team to draft API Gateway hardening proposal for Q3 2022 review"
+  - "Security Team to publish POL-001 Platform Security Standards after ADR-001 implementation"

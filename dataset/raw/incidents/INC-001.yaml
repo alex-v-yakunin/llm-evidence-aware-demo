@@ -1,0 +1,51 @@
+incident_id: INC-001
+summary: >
+  On June 15, 2023, the security team detected a potentially compromised account with
+  signs of credential reuse from an external breach. The standard response procedure
+  required immediate invalidation of all active sessions for the affected user. However,
+  the platform's stateless token design provided no revocation mechanism. Without a
+  revocation registry, the security team had no way to force-expire in-flight tokens.
+
+  The platform experienced what the incident team termed an "invalidation cascade" risk:
+  because there was no token registry to mark tokens as invalid, the compromised account
+  remained accessible to anyone holding a valid bearer token until natural expiry — up
+  to 24 hours. The absence of a distributed session store or token registry meant the
+  platform could not confirm whether malicious access had occurred during the window.
+
+  This incident surfaced the operational consequence of the stateless token design
+  accepted in ADR-001. The stateless token architecture was chosen for performance
+  reasons, but the cost became visible during this security response. A revocation
+  registry had been discussed as a future enhancement at the time of ADR-001 but was
+  not implemented.
+impacted_systems:
+  - SYS-001
+  - SYS-003
+  - SYS-004
+suspected_causes:
+  - "No revocation registry: the AuthService had no mechanism to invalidate a specific
+    token before its 24-hour natural expiry"
+  - "Stateless token design (ADR-001) deliberately eliminated server-side session state,
+    removing the ability to perform immediate session termination"
+  - "No token registry existed to track issued tokens or mark individual tokens as revoked"
+  - "Distributed session management was not part of the original architecture — the
+    platform had no concept of a distributed session store"
+business_impact: >
+  The potentially compromised account could not be definitively locked out for up to
+  24 hours following detection. During that window, the security team could not confirm
+  whether the account had been accessed maliciously. This created compliance reporting
+  obligations and required a manual forced-password-reset workflow that was not part of
+  the standard incident playbook.
+
+  No confirmed data exfiltration was identified, but the invalidation cascade risk
+  required executive escalation and a post-incident review.
+related_decisions:
+  - ADR-001
+mitigations:
+  - "Emergency: forced password reset for the affected account (invalidated credential,
+    not the token — token remained technically valid until expiry)"
+  - "Short-term: reduced token expiry from 24 hours to 1 hour for all sessions (emergency
+    config change, accepted increased AuthService load)"
+  - "Post-incident: initiated design work for a lightweight revocation registry to enable
+    targeted token invalidation without abandoning the stateless token architecture entirely"
+  - "Process: security team updated incident playbook to include the distributed session
+    limitation and the 1-hour forced-expiry window as the current mitigation"

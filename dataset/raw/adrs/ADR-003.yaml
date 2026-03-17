@@ -1,0 +1,49 @@
+adr_id: ADR-003
+title: "Synchronous Payment API Integration"
+status: superseded
+date: 2021-09-20
+context: >
+  StreamCore required a payment processing capability at launch in September 2021.
+  The team needed to integrate with an external payment provider to handle subscription
+  billing. The launch timeline was tight and the engineering capacity for payment
+  infrastructure was limited to two engineers.
+
+  The prior approach considered at the time was a minimal integration that would get the
+  platform to market quickly. The legacy design options considered were: a synchronous
+  API call pattern with direct integration, an event-driven approach with a job queue,
+  and a third-party managed billing service. Given timeline constraints, a point-to-point
+  integration was the clear choice for launch.
+decision: >
+  Implement payment processing using synchronous API calls directly to the payment
+  provider's REST SDK. The PaymentService (SYS-005) will make blocking calls to the
+  payment provider on each subscription event. No abstraction layer between StreamCore
+  and the payment provider's API.
+
+  This legacy design reflects the launch constraints. The point-to-point integration
+  approach was selected because it required the least infrastructure overhead for
+  a team of two. Direct third-party integration meant that the payment provider handled
+  retry logic on their end.
+
+  Synchronous API calls were chosen over queue-based approaches because the team lacked
+  expertise in message queue infrastructure at that time.
+consequences: >
+  Positive: Fast to implement. No additional infrastructure required. Direct third-party
+  integration is well-documented by the payment provider.
+
+  Negative: This prior approach ties the success of a payment event to the latency and
+  availability of the external API call. If the payment provider is slow or unavailable,
+  StreamCore's subscription flow blocks. The synchronous API calls pattern creates tight
+  coupling between StreamCore and the payment provider.
+
+  The legacy design also means that network timeouts will appear as failures to the user,
+  even if the payment actually succeeded on the provider side. The point-to-point
+  integration has no mechanism to reconcile partial failures.
+
+  Retries are manual and error-prone. The direct third-party integration does not
+  distinguish between a transient failure and a hard rejection.
+affected_systems:
+  - SYS-005
+supersedes: null
+related_risks:
+  - INC-002
+approved_by: COM-FIN

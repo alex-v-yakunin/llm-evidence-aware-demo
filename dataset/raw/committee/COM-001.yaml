@@ -1,0 +1,35 @@
+event_id: COM-001
+meeting_or_change_title: "Emergency Payment Architecture Review"
+decision_summary: >
+  Following the payment processing incident of November 2022 (INC-002) — which resulted
+  in approximately 2,400 duplicate charges and $47,000 in excess billings — the Finance
+  Committee convened an emergency architecture review on January 10, 2023.
+
+  The committee reviewed the incident root cause analysis and concluded that the
+  synchronous payment integration in ADR-003 was the fundamental cause. The direct
+  third-party integration with no idempotency protection was not a viable long-term
+  design given the renewal volume StreamCore expected in Q2 2023.
+
+  The committee directed the Payments Team to produce an architecture proposal for
+  an asynchronous, idempotency-safe payment pipeline within 30 days. The Architecture
+  Review Board was invited to co-review and approve the resulting proposal.
+
+  The outcome of this meeting was ADR-007 (Async Payment Processing with Idempotency),
+  which was approved by this committee in February 2023. The Finance Committee delegated
+  ongoing payment architecture approvals to the Architecture Review Board following
+  this review, and was formally dissolved in June 2023.
+participants:
+  - TEAM-PAY
+  - TEAM-PLAT
+  - COM-ARCH
+impacted_objects:
+  - INC-002
+  - ADR-003
+  - ADR-007
+follow_up_actions:
+  - "Payments Team to deliver ADR-007 proposal within 30 days"
+  - "Architecture Review Board to co-approve ADR-007 before implementation begins"
+  - "Payments Team to complete migration from ADR-003 synchronous integration before
+    Q2 2023 subscription renewal cohort"
+  - "Finance Committee to formally transfer payment architecture approval authority
+    to the Architecture Review Board"

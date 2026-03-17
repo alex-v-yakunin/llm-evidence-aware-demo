@@ -1,0 +1,19 @@
+system_id: SYS-007
+name: "CDNService"
+role: >
+  Delivers video and audio content to end users via a distributed content delivery
+  network. Manages edge node provisioning and autoscaling. As of ADR-011 (November 2023),
+  autoscaling is triggered by paying subscriber concurrency reported by the
+  StreamingOrchestrator (SYS-009), not by raw request rate. Edge nodes are provisioned
+  and deprovisioned based on the 30-day rolling average paying active subscriber
+  concurrency threshold.
+owner: TEAM-STREAM
+dependencies:
+  - SYS-009
+domain: cdn
+sla_or_operational_note: >
+  CDNService is in the critical path for all streaming sessions. SLA target: 99.95%
+  monthly uptime. On-call: Streaming Team. The autoscaling feed from SYS-009 must be
+  monitored; a stale or missing concurrency feed will cause CDN autoscaling to freeze
+  at the last known value. Peak event days (major content releases) require pre-scaling
+  review by the on-call engineer.

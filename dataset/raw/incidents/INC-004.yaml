@@ -1,0 +1,37 @@
+incident_id: INC-004
+summary: >
+  On August 20, 2023, StreamCore experienced CDN capacity exhaustion during the premiere
+  of a high-profile exclusive content release. The CDN autoscaling policy, which was
+  triggered by total request-per-second thresholds, failed to provision sufficient edge
+  nodes in advance of the demand spike. Streaming quality degraded significantly for
+  approximately 90 minutes, with many premium subscribers experiencing repeated buffering
+  and session drops.
+impacted_systems:
+  - SYS-007
+  - SYS-009
+suspected_causes:
+  - "CDN autoscaling trigger was based on raw request rate, which was within normal bounds
+    at the time of the capacity exhaustion — the metric did not capture the load signature
+    of premium subscribers streaming at high bitrate"
+  - "The surge was driven primarily by paying subscribers in the premium tier, whose
+    bandwidth consumption per session was 4–8× that of standard or trial sessions"
+  - "The StreamingOrchestrator reported session counts but did not differentiate by
+    subscription tier, so the autoscaler had no visibility into the premium subscriber
+    concurrency surge"
+business_impact: >
+  Approximately 18,000 paying subscribers experienced degraded or failed streaming during
+  a 90-minute window on a premium content release evening. Social media complaints spiked.
+  Estimated churn impact from the incident: 340 premium subscription cancellations in the
+  following 7 days, attributed to the quality failure.
+
+  The streaming team and Architecture Review Board convened a CDN capacity planning review
+  (COM-003) in October 2023, which produced ADR-011 — the CDN autoscaling overhaul.
+related_decisions:
+  - ADR-011
+mitigations:
+  - "Immediate: manual CDN node provisioning by the on-call streaming engineer during
+    the incident (resolved the capacity gap after approximately 90 minutes)"
+  - "Short-term: set a conservative static minimum CDN node count as a floor to avoid
+    the autoscaler being caught under-provisioned on content premiere days"
+  - "Long-term: ADR-011 replaced the request-rate autoscaling trigger with paying
+    subscriber concurrency as the primary autoscaling metric"

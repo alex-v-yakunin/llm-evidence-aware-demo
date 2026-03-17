@@ -1,0 +1,24 @@
+policy_id: POL-002
+title: "Data Privacy and Retention Policy"
+rule: >
+  Personal data collected by StreamCore must be handled in compliance with GDPR and
+  applicable data protection regulations. Specific rules:
+
+    1. Raw user event data must not be retained for more than 90 days in hot storage.
+       After 90 days, data must be archived or deleted per the schedule in ADR-004.
+    2. Upon receiving an account deletion request, the UserService must suppress
+       all personal identifiers within 24 hours and complete anonymization of
+       aggregate records within 30 days.
+    3. Payment data must be retained for a minimum of 7 years per financial
+       regulation requirements. Payment records must not contain plaintext card
+       numbers or CVV values at any point.
+    4. Engineers must not query production user data for debugging without an
+       approved data access request logged in the audit system.
+scope: >
+  Applies to all teams handling user-identifiable data: Platform Engineering,
+  Data Team, and Payments Team. Applies to all databases, data warehouses, and
+  analytics pipelines that process StreamCore user data.
+affected_systems:
+  - SYS-002
+related_decisions:
+  - ADR-004

@@ -1,0 +1,48 @@
+adr_id: ADR-007
+title: "Async Payment Processing with Idempotency"
+status: accepted
+date: 2023-02-01
+context: >
+  The payment incident documented in INC-002 (November 2022) exposed critical weaknesses
+  in the synchronous payment integration originally adopted in ADR-003. Users experienced
+  duplicate charges, payment timeouts, and subscription state inconsistencies caused by
+  non-idempotent retry behaviour.
+
+  The Architecture Review Board convened in January 2023 (COM-001) to evaluate a more
+  resilient approach. The options considered were: patching the existing synchronous
+  integration with server-side idempotency keys, introducing an async queue-backed
+  payment flow, and migrating to a managed billing platform.
+
+  The prior approach in ADR-003 — direct third-party integration with synchronous API
+  calls — was found to be the root cause of the duplicate charge failures. That legacy
+  design provided no protection against network-level retries generating multiple charges.
+decision: >
+  Replace the synchronous payment integration from ADR-003 with an asynchronous,
+  idempotency-safe payment processing pipeline. The PaymentService (SYS-005) will
+  enqueue payment jobs with a deterministic idempotency key (derived from user_id +
+  subscription_period + amount). The LedgerService (SYS-006) will validate idempotency
+  before committing any transaction.
+
+  All payment operations are async. The user receives an immediate acknowledgment; final
+  payment confirmation is delivered via the NotificationService (SYS-008) once the
+  transaction settles.
+
+  Idempotency keys are stored in the LedgerService for a minimum of 7 days. Any retry
+  of a payment attempt within that window will be detected and deduplicated without
+  double-charging.
+consequences: >
+  Positive: Eliminates duplicate charge risk. The async pattern decouples StreamCore's
+  subscription flow from real-time payment provider latency. Idempotency guarantees
+  at the LedgerService level make retries safe.
+
+  Negative: Subscription state is eventually consistent. Users may briefly see a
+  "pending" subscription status between payment submission and confirmation. This
+  is a UX trade-off accepted in exchange for reliability.
+affected_systems:
+  - SYS-005
+  - SYS-006
+  - SYS-008
+supersedes: ADR-003
+related_risks:
+  - INC-002
+approved_by: COM-001

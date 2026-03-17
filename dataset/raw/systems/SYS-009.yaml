@@ -1,0 +1,19 @@
+system_id: SYS-009
+name: "StreamingOrchestrator"
+role: >
+  Manages all active streaming sessions. Tracks session state, negotiates bitrate
+  with the CDNService, and enforces subscription tier entitlements (premium vs standard
+  quality). Reports paying subscriber concurrency to the CDN autoscaling controller
+  every 30 seconds, as required by ADR-011. This concurrency feed is the primary
+  input to CDNService autoscaling decisions.
+owner: TEAM-STREAM
+dependencies:
+  - SYS-007
+domain: streaming
+sla_or_operational_note: >
+  StreamingOrchestrator is in the critical path for all active streaming sessions.
+  SLA target: 99.9% monthly uptime. On-call: Streaming Team. The paying subscriber
+  concurrency reporting feed must be monitored separately from session health — a
+  bug in concurrency counting can cause CDN under-provisioning without triggering
+  any direct session errors. Weekly manual spot-checks of concurrency feed accuracy
+  are required during high-load periods.

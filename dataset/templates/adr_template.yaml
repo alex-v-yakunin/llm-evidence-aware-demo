@@ -1,0 +1,21 @@
+# Architecture Decision Record — Template
+# Copy this file, rename to ADR-XXX.yaml, and fill in all fields.
+# Remove this comment block before committing a real document.
+
+adr_id: ADR-XXX
+title: "Short imperative title"
+status: accepted  # accepted | superseded
+date: YYYY-MM-DD
+context: >
+  Describe the situation, forces, and constraints that motivated this decision.
+  What problem was being solved? What were the options?
+decision: >
+  Describe the chosen approach clearly. Be specific about what was decided,
+  not just what was considered.
+consequences: >
+  Describe the outcomes of this decision — positive and negative.
+  What becomes easier? What becomes harder? What risks are introduced?
+affected_systems: []  # list of SYS-XXX IDs
+supersedes: null      # ADR-XXX or null
+related_risks: []     # list of INC-XXX IDs
+approved_by: COM-XXX  # committee ID

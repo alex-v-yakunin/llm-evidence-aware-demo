@@ -1,0 +1,33 @@
+adr_id: ADR-008
+title: "Content Recommendation Engine Selection"
+status: accepted
+date: 2023-05-01
+context: >
+  StreamCore's content catalog grew to over 8,000 titles by Q1 2023. User engagement data
+  showed that 60% of streams were initiated from the home screen recommendation rail.
+  The existing recommendation approach was a rules-based editorial system that required
+  manual curation. As catalog size and user diversity grew, manual curation became
+  unsustainable.
+
+  The data team evaluated: building a collaborative filtering model in-house, deploying
+  an open-source recommendation framework (LightFM, Implicit), and licensing a managed
+  recommendation API.
+decision: >
+  Deploy a collaborative filtering recommendation model using the LightFM library, hosted
+  as an internal microservice. The model will be retrained weekly on the previous 90 days
+  of stream history. The recommendation service will expose a GET /recommendations/{user_id}
+  endpoint consumed by the web and mobile clients.
+
+  Cold-start users (fewer than 5 streams) will receive editorial recommendations until
+  enough personalisation signal accumulates.
+consequences: >
+  Positive: Personalised recommendations at scale without licensing fees.
+  The weekly retrain cadence is sufficient for the current content release pace.
+
+  Negative: Weekly retraining means the model does not react in real-time to viral content
+  spikes. Cold-start handling via editorial rails is manual overhead. The team owns
+  model quality and training infrastructure.
+affected_systems: []
+supersedes: null
+related_risks: []
+approved_by: COM-ARCH

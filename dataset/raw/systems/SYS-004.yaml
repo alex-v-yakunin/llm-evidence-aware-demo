@@ -1,0 +1,17 @@
+system_id: SYS-004
+name: "Web API Gateway"
+role: >
+  API gateway for all web browser client traffic. Enforces JWT token validation on
+  authenticated endpoints using the AuthService public key. Applies rate limiting,
+  IP-based throttling, and structured request logging per ADR-009 and POL-001.
+  Routes requests to downstream services based on path prefix. Handles CORS for
+  web browser clients.
+owner: TEAM-PLAT
+dependencies:
+  - SYS-001
+domain: auth, api
+sla_or_operational_note: >
+  Web API Gateway is in the critical path for all web browser clients. SLA target: 99.9%
+  monthly uptime. CORS configuration must be updated when new web client domains are added.
+  Gateway access logs are the primary forensic source for investigating web-side auth events.
+  Log retention: 90 days.

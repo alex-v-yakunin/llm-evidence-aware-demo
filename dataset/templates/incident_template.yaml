@@ -1,0 +1,12 @@
+# Incident / Risk Note — Template
+# Copy this file, rename to INC-XXX.yaml, and fill in all fields.
+
+incident_id: INC-XXX
+summary: >
+  Brief description of what happened, when it was detected, and initial scope.
+impacted_systems: []   # list of SYS-XXX IDs
+suspected_causes: []   # list of free-text cause descriptions
+business_impact: >
+  Describe the impact on users, revenue, or operations.
+related_decisions: []  # list of ADR-XXX IDs that are related or triggered
+mitigations: []        # list of free-text mitigation actions taken

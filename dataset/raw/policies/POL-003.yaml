@@ -1,0 +1,26 @@
+policy_id: POL-003
+title: "Streaming SLA and Uptime Requirements"
+rule: >
+  The CDN and streaming infrastructure must meet the following service level requirements:
+
+    1. CDNService (SYS-007) monthly uptime target: 99.95%. Any planned maintenance window
+       must be scheduled outside peak viewing hours (defined as 18:00–23:00 in each
+       primary time zone for StreamCore's subscriber base).
+    2. StreamingOrchestrator (SYS-009) monthly uptime target: 99.9%.
+    3. CDN autoscaling must be configured to respond to paying subscriber concurrency
+       signals from the StreamingOrchestrator. Autoscaling policy changes must be reviewed
+       by the Streaming Team and Architecture Review Board.
+    4. Peak content release events (defined as any new content expected to drive >150%
+       of normal peak paying subscriber concurrency) require a pre-event capacity review
+       at least 48 hours in advance.
+    5. Streaming quality degradation events affecting more than 5,000 paying subscribers
+       simultaneously are classified as P1 incidents and require executive notification
+       within 30 minutes.
+scope: >
+  Applies to the Streaming Team (TEAM-STREAM) and all infrastructure owned by that team.
+  Also applies to any team whose services affect CDN availability or streaming session quality.
+affected_systems:
+  - SYS-007
+  - SYS-009
+related_decisions:
+  - ADR-011

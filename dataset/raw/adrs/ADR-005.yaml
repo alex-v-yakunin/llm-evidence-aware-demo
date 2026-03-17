@@ -1,0 +1,51 @@
+adr_id: ADR-005
+title: "User Account Management and Active User Tracking"
+status: accepted
+date: 2022-04-10
+context: >
+  StreamCore needed a standardized definition of user engagement for internal reporting,
+  marketing attribution, and product decisions. The platform had accumulated a mix of
+  active users calculations: some teams used 7-day windows, others used 30-day windows,
+  and some counted registered users who had never completed a subscription as active users.
+
+  The data team led a cross-functional alignment on how to define and track active users.
+  The goal was to establish a single source of truth for active users that all teams could
+  report against. Inconsistent definitions of active users were causing misalignment between
+  product and marketing dashboards. The monthly active users metric had three different
+  implementations across three different data pipelines, leading to active users counts
+  that differed by up to 15% depending on which system was queried.
+decision: >
+  Define active users using a 30-day login window. All users who have authenticated at
+  least once within the last 30 calendar days are counted as active users. This definition
+  applies uniformly to all team reporting.
+
+  The UserService (SYS-002) will expose an active users count API. The monthly active users
+  metric will be computed nightly and published to the central analytics warehouse.
+
+  Registered users are tracked separately and represent all users who have created an account
+  regardless of subsequent login activity. The distinction between registered users and active
+  users is important: a large gap between registered users and active users is a signal for
+  the user activation rate metric.
+
+  The user activation rate metric is defined as the percentage of registered users who
+  transition to active users within 14 days of account creation. The user activation rate
+  will be the primary acquisition health metric.
+
+  Reporting clarification: active users and registered users are distinct from subscription
+  status. The monthly active users metric counts all logins regardless of whether the user
+  has a current subscription. Reports that need paying subscription context must use a
+  separate metric defined by the finance team.
+consequences: >
+  Positive: Single canonical definition for active users eliminates dashboard discrepancies.
+  The distinction between registered users and active users enables accurate funnel analysis.
+  The user activation rate provides an early signal on onboarding effectiveness.
+
+  Negative: The 30-day active users window can mask short-term engagement drops. Teams
+  accustomed to 7-day active users counts will see different numbers. The separation of
+  active users from subscription status means that high active users counts do not
+  directly correlate with revenue.
+affected_systems:
+  - SYS-002
+supersedes: null
+related_risks: []
+approved_by: COM-ARCH

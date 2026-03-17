@@ -1,0 +1,40 @@
+event_id: COM-003
+meeting_or_change_title: "CDN Capacity Planning Review — Q4 2023"
+decision_summary: >
+  On October 15, 2023, the Streaming Team and Architecture Review Board convened a CDN
+  capacity planning review following the INC-004 capacity exhaustion event of August 2023.
+
+  The review analysed the root cause of INC-004 and identified that the CDN autoscaling
+  metric — total requests per second — was not a reliable indicator of bandwidth demand.
+  The key finding was that paying subscribers in the premium tier consume 4–8× the bandwidth
+  of standard or trial sessions, meaning that a surge of premium subscribers creates a
+  disproportionate load that is invisible to a request-rate-based autoscaler.
+
+  The committee reviewed three alternative autoscaling metrics: (1) total session count,
+  (2) CDN bandwidth throughput, and (3) paying subscriber concurrency weighted by
+  subscription tier. Analysis of the INC-004 event data showed that paying subscriber
+  concurrency was the only metric that would have triggered pre-emptive scaling
+  approximately 12 minutes before the capacity ceiling was reached.
+
+  The committee directed the Streaming Team to implement paying subscriber concurrency
+  as the primary CDN autoscaling metric. This decision was formalised in ADR-011.
+
+  The committee also approved a mandatory pre-event capacity review process for any
+  content release expected to drive significant premium subscriber concurrency surges.
+participants:
+  - TEAM-STREAM
+  - COM-ARCH
+impacted_objects:
+  - INC-004
+  - ADR-011
+  - SYS-007
+  - SYS-009
+follow_up_actions:
+  - "Streaming Team to implement paying subscriber concurrency reporting in the
+    StreamingOrchestrator (SYS-009) within 6 weeks"
+  - "Streaming Team to deliver ADR-011 for Architecture Review Board approval
+    by November 1, 2023"
+  - "CDN autoscaling controller to be reconfigured before the Q4 2023 content premiere
+    calendar (first event: November 15, 2023)"
+  - "Streaming Team to define and document the pre-event capacity review process in
+    the on-call runbook"

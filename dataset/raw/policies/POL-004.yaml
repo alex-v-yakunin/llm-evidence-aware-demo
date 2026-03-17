@@ -1,0 +1,24 @@
+policy_id: POL-004
+title: "Payment Compliance and PCI-DSS Scope"
+rule: >
+  All payment processing at StreamCore must comply with PCI-DSS requirements:
+
+    1. Cardholder data (primary account number, CVV) must never be stored in StreamCore
+       systems. All card data handling must be delegated to the certified payment provider.
+    2. The PaymentService (SYS-005) and LedgerService (SYS-006) are in PCI-DSS scope.
+       Any changes to these services that affect how payment data flows through the system
+       must be reviewed by the Payments Team security lead before deployment.
+    3. All payment event logs must not contain full card numbers. Masked format
+       (last 4 digits only) is permitted for customer support use.
+    4. Idempotency keys used by the PaymentService must not contain personal identifiers.
+       Keys must be derived from subscription period and amount only.
+    5. External payment provider credentials (API keys, webhook secrets) must be rotated
+       at least every 90 days and stored in the secrets management system.
+scope: >
+  Applies to the Payments Team (TEAM-PAY) and all engineers who work on or deploy
+  changes to PaymentService (SYS-005) or LedgerService (SYS-006).
+affected_systems:
+  - SYS-005
+  - SYS-006
+related_decisions:
+  - ADR-007

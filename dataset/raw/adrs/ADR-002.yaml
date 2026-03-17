@@ -1,0 +1,32 @@
+adr_id: ADR-002
+title: "API Versioning Strategy"
+status: accepted
+date: 2022-01-10
+context: >
+  StreamCore exposes APIs consumed by mobile clients, web clients, smart TV apps, and
+  third-party integrations. As the platform evolves, breaking changes to API contracts
+  will be unavoidable. The team needed a clear versioning strategy to manage backward
+  compatibility and communicate change to consumers.
+
+  Options evaluated: URI-based versioning (/v1/, /v2/), header-based versioning
+  (Accept: application/vnd.streamcore.v2+json), and query parameter versioning (?v=2).
+decision: >
+  Adopt URI-based versioning for all public APIs. All endpoints under /api/v1/ are
+  considered stable. When breaking changes are required, a new version prefix (/api/v2/)
+  will be introduced. The previous version will be maintained for a minimum of 12 months
+  after the new version launches.
+
+  Internal service-to-service calls are exempt from versioning requirements and may use
+  gRPC contracts with separate versioning discipline.
+consequences: >
+  Positive: URI versioning is the most visible and easiest for clients to pin to a specific
+  contract. Client teams can migrate at their own pace.
+
+  Negative: Maintaining multiple active versions increases operational surface area. The
+  API Gateway configurations must route both old and new paths correctly.
+affected_systems:
+  - SYS-003
+  - SYS-004
+supersedes: null
+related_risks: []
+approved_by: COM-ARCH

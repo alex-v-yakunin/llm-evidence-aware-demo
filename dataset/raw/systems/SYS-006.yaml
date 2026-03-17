@@ -1,0 +1,18 @@
+system_id: SYS-006
+name: "LedgerService"
+role: >
+  Records all payment transactions and provides idempotency validation for the
+  PaymentService. Before any transaction is committed, the LedgerService checks whether
+  an idempotency key has been seen within the 7-day deduplication window. This prevents
+  duplicate charges caused by payment retries. Maintains the authoritative transaction
+  ledger for financial reporting and reconciliation.
+owner: TEAM-PAY
+dependencies:
+  - SYS-005
+domain: payments
+sla_or_operational_note: >
+  LedgerService is a dependency of PaymentService for all transaction commits. A LedgerService
+  outage causes PaymentService to hold payment jobs in queue rather than completing them.
+  SLA target: 99.95% monthly uptime. Data durability is paramount: the LedgerService
+  database is replicated synchronously to a standby. On-call: Payments Team.
+  Financial audit queries may cause elevated read latency; use read replicas.

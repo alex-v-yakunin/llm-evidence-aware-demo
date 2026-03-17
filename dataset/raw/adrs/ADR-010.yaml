@@ -1,0 +1,34 @@
+adr_id: ADR-010
+title: "Database Sharding for User Profiles"
+status: accepted
+date: 2023-07-01
+context: >
+  By mid-2023, the UserService (SYS-002) primary database had grown to 12 million
+  registered accounts. Write contention on the user profiles table was causing elevated
+  p99 latencies during peak registration and login windows. The database deadlock incident
+  documented in INC-003 (September 2022) was an early signal; by Q2 2023 the problem
+  had become a daily occurrence.
+
+  The platform engineering team evaluated vertical scaling, read replicas with connection
+  pooling, and horizontal sharding by user_id range.
+decision: >
+  Shard the user profiles table horizontally across 8 shards, keyed by user_id modulo 8.
+  The UserService will maintain a shard routing map. New accounts are assigned a shard
+  at registration and that assignment is immutable.
+
+  The migration will be executed as a zero-downtime dual-write migration: the service
+  writes to both the old monolith table and the new shard, with a cutover flag controlled
+  by a feature flag. Reads are switched to the sharded path after a 30-day validation
+  period.
+consequences: >
+  Positive: Distributes write load across 8 databases. Eliminates the single write
+  bottleneck. The modulo approach is simple and deterministic.
+
+  Negative: Cross-shard queries (e.g. aggregate counts) require scatter-gather. The
+  user_id modulo assignment means rebalancing shards in future is operationally complex.
+affected_systems:
+  - SYS-002
+supersedes: null
+related_risks:
+  - INC-003
+approved_by: COM-ARCH

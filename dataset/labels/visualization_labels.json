@@ -1,0 +1,167 @@
+{
+  "ADR-001": {
+    "visual_label": "ADR-001: JWT Auth",
+    "source_color_group": "adr",
+    "demo_role": "vector_hit"
+  },
+  "ADR-002": {
+    "visual_label": "ADR-002: API Versioning",
+    "source_color_group": "adr",
+    "demo_role": "neutral"
+  },
+  "ADR-003": {
+    "visual_label": "ADR-003: Sync Payment (superseded)",
+    "source_color_group": "adr",
+    "demo_role": "missed_relevant"
+  },
+  "ADR-004": {
+    "visual_label": "ADR-004: Data Retention",
+    "source_color_group": "adr",
+    "demo_role": "neutral"
+  },
+  "ADR-005": {
+    "visual_label": "ADR-005: Active User Tracking",
+    "source_color_group": "adr",
+    "demo_role": "false_positive"
+  },
+  "ADR-006": {
+    "visual_label": "ADR-006: Push Notifications",
+    "source_color_group": "adr",
+    "demo_role": "neutral"
+  },
+  "ADR-007": {
+    "visual_label": "ADR-007: Async Payment",
+    "source_color_group": "adr",
+    "demo_role": "vector_hit"
+  },
+  "ADR-008": {
+    "visual_label": "ADR-008: Recommendation Engine",
+    "source_color_group": "adr",
+    "demo_role": "neutral"
+  },
+  "ADR-009": {
+    "visual_label": "ADR-009: Gateway Hardening",
+    "source_color_group": "adr",
+    "demo_role": "graph_recovered"
+  },
+  "ADR-010": {
+    "visual_label": "ADR-010: DB Sharding",
+    "source_color_group": "adr",
+    "demo_role": "neutral"
+  },
+  "ADR-011": {
+    "visual_label": "ADR-011: CDN Autoscaling",
+    "source_color_group": "adr",
+    "demo_role": "semantic_resolved"
+  },
+  "ADR-012": {
+    "visual_label": "ADR-012: Search Index",
+    "source_color_group": "adr",
+    "demo_role": "neutral"
+  },
+  "SYS-001": {
+    "visual_label": "SYS-001: AuthService",
+    "source_color_group": "system",
+    "demo_role": "vector_hit"
+  },
+  "SYS-002": {
+    "visual_label": "SYS-002: UserService",
+    "source_color_group": "system",
+    "demo_role": "false_positive"
+  },
+  "SYS-003": {
+    "visual_label": "SYS-003: Mobile Gateway",
+    "source_color_group": "system",
+    "demo_role": "graph_recovered"
+  },
+  "SYS-004": {
+    "visual_label": "SYS-004: Web Gateway",
+    "source_color_group": "system",
+    "demo_role": "graph_recovered"
+  },
+  "SYS-005": {
+    "visual_label": "SYS-005: PaymentService",
+    "source_color_group": "system",
+    "demo_role": "vector_hit"
+  },
+  "SYS-006": {
+    "visual_label": "SYS-006: LedgerService",
+    "source_color_group": "system",
+    "demo_role": "graph_recovered"
+  },
+  "SYS-007": {
+    "visual_label": "SYS-007: CDNService",
+    "source_color_group": "system",
+    "demo_role": "hybrid_evidence"
+  },
+  "SYS-008": {
+    "visual_label": "SYS-008: NotificationService",
+    "source_color_group": "system",
+    "demo_role": "graph_noise"
+  },
+  "SYS-009": {
+    "visual_label": "SYS-009: StreamingOrchestrator",
+    "source_color_group": "system",
+    "demo_role": "hybrid_evidence"
+  },
+  "INC-001": {
+    "visual_label": "INC-001: Token Invalidation",
+    "source_color_group": "incident",
+    "demo_role": "missed_relevant"
+  },
+  "INC-002": {
+    "visual_label": "INC-002: Duplicate Charges",
+    "source_color_group": "incident",
+    "demo_role": "lineage_focus"
+  },
+  "INC-003": {
+    "visual_label": "INC-003: DB Deadlocks",
+    "source_color_group": "incident",
+    "demo_role": "neutral"
+  },
+  "INC-004": {
+    "visual_label": "INC-004: CDN Exhaustion",
+    "source_color_group": "incident",
+    "demo_role": "lineage_focus"
+  },
+  "INC-005": {
+    "visual_label": "INC-005: Gateway Timeout Storm",
+    "source_color_group": "incident",
+    "demo_role": "neutral"
+  },
+  "POL-001": {
+    "visual_label": "POL-001: Security Standards",
+    "source_color_group": "policy",
+    "demo_role": "graph_recovered"
+  },
+  "POL-002": {
+    "visual_label": "POL-002: Data Privacy",
+    "source_color_group": "policy",
+    "demo_role": "neutral"
+  },
+  "POL-003": {
+    "visual_label": "POL-003: Streaming SLA",
+    "source_color_group": "policy",
+    "demo_role": "graph_recovered"
+  },
+  "POL-004": {
+    "visual_label": "POL-004: PCI-DSS Compliance",
+    "source_color_group": "policy",
+    "demo_role": "neutral"
+  },
+  "COM-001": {
+    "visual_label": "COM-001: Payment Architecture Review",
+    "source_color_group": "committee",
+    "demo_role": "lineage_focus"
+  },
+  "COM-002": {
+    "visual_label": "COM-002: Security Q1 Review",
+    "source_color_group": "committee",
+    "demo_role": "provenance_focus"
+  },
+  "COM-003": {
+    "visual_label": "COM-003: CDN Capacity Review",
+    "source_color_group": "committee",
+    "demo_role": "lineage_focus"
+  }
+}

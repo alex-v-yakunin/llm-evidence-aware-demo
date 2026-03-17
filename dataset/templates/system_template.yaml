@@ -1,0 +1,13 @@
+# System / Component Card — Template
+# Copy this file, rename to SYS-XXX.yaml, and fill in all fields.
+
+system_id: SYS-XXX
+name: "ServiceName"
+role: >
+  Describe what this service does and its primary responsibility.
+owner: TEAM-XXX
+dependencies: []  # list of SYS-XXX IDs this service depends on
+domain: ""        # e.g. auth, payments, cdn, users, streaming
+sla_or_operational_note: >
+  Describe uptime requirements, on-call responsibilities,
+  or any operational constraints relevant to decision-making.

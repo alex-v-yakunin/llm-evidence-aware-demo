@@ -1,0 +1,18 @@
+system_id: SYS-005
+name: "PaymentService"
+role: >
+  Processes subscription payments and manages the subscription lifecycle. As of ADR-007
+  (February 2023), payment operations are asynchronous: the service enqueues payment
+  jobs with deterministic idempotency keys and returns an immediate acknowledgment to
+  the caller. Previously operated as a synchronous direct integration per ADR-003 until
+  the payment incident INC-002 triggered the redesign.
+owner: TEAM-PAY
+dependencies:
+  - SYS-006
+domain: payments
+sla_or_operational_note: >
+  PaymentService is in the critical path for subscription creation and renewal. SLA target:
+  99.9% monthly uptime. Async payment processing means that a PaymentService slowdown
+  does not immediately surface to the user — but job queue depth is the leading indicator.
+  On-call: Payments Team. Idempotency key TTL is 7 days; the LedgerService must be
+  healthy for deduplication to function correctly.

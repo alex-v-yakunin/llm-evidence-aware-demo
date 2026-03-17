@@ -1,0 +1,17 @@
+system_id: SYS-001
+name: "AuthService"
+role: >
+  Handles all platform authentication. Issues RS256-signed JWT bearer tokens upon
+  successful credential verification. Manages the public key rotation schedule used
+  by the API gateways for local token validation. Responsible for the token issuance
+  lifecycle but not for session state — tokens are stateless by design (see ADR-001).
+owner: TEAM-PLAT
+dependencies:
+  - SYS-003
+  - SYS-004
+domain: auth
+sla_or_operational_note: >
+  AuthService is in the critical path for all authenticated user actions. A complete
+  AuthService outage blocks login, streaming, and payment flows. SLA target: 99.9%
+  monthly uptime. On-call: Platform Engineering primary, Security Team secondary.
+  Key rotation must be coordinated with both API gateways to avoid validation failures.

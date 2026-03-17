@@ -1,0 +1,32 @@
+incident_id: INC-003
+summary: >
+  On September 10, 2022, the UserService (SYS-002) began experiencing database deadlocks
+  during the morning peak registration window. The deadlocks caused elevated 500 error rates
+  on account creation and profile update endpoints for approximately 45 minutes. The root
+  cause was concurrent write contention on the user profiles table during a promotional
+  campaign that drove a 4× spike in new account registrations.
+impacted_systems:
+  - SYS-002
+suspected_causes:
+  - "Single monolithic user profiles table with no horizontal distribution of write load"
+  - "The promotional campaign drove a registration spike that exceeded the tested write
+    throughput ceiling for the database primary node"
+  - "Row-level locking contention on the user_id sequence generator caused cascading
+    deadlock across concurrent insert transactions"
+business_impact: >
+  Account creation and profile updates failed for approximately 45 minutes during the
+  morning peak. Approximately 1,200 users encountered errors during the registration
+  flow. None of the errors affected existing users' ability to log in or stream.
+  The incident was resolved by deploying an emergency connection pool limit that
+  reduced concurrent write pressure.
+
+  This incident was the first signal of the user profiles database scalability ceiling.
+  It directly informed the database sharding decision in ADR-010 (July 2023).
+related_decisions:
+  - ADR-010
+mitigations:
+  - "Immediate: reduced maximum connection pool size for UserService to relieve deadlock
+    pressure (accepted reduced write throughput)"
+  - "Short-term: added a circuit breaker on the account creation endpoint to return a
+    503 with retry-after header under high write latency"
+  - "Long-term: ADR-010 addressed the root cause with horizontal database sharding"

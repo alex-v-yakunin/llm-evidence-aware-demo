@@ -1,0 +1,11 @@
+# Committee / Change Note — Template
+# Copy this file, rename to COM-XXX.yaml, and fill in all fields.
+
+event_id: COM-XXX
+meeting_or_change_title: "Meeting or Change Title"
+decision_summary: >
+  Describe what was decided in this meeting or change event.
+  Include rationale if relevant.
+participants: []       # list of TEAM-XXX or individual role IDs
+impacted_objects: []   # list of ADR-XXX, SYS-XXX, or INC-XXX IDs affected by this event
+follow_up_actions: []  # list of free-text follow-up items

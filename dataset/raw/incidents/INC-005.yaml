@@ -1,0 +1,34 @@
+incident_id: INC-005
+summary: >
+  On June 16, 2023 — the day following the JWT invalidation cascade incident (INC-001) —
+  the emergency token expiry reduction (from 24 hours to 1 hour) triggered an unexpected
+  API gateway timeout storm. With tokens expiring hourly, refresh request volume on the
+  Mobile API Gateway (SYS-003) and Web API Gateway (SYS-004) increased by approximately
+  18×. The gateways were not provisioned for this request rate and began returning 504
+  timeout errors to clients on non-auth endpoints due to thread pool exhaustion.
+impacted_systems:
+  - SYS-003
+  - SYS-004
+  - SYS-001
+suspected_causes:
+  - "The emergency 1-hour token expiry mitigation from INC-001 drove a massive surge in
+    token refresh requests that the gateways were not sized to handle"
+  - "Thread pool on both gateways was shared between auth and business API requests;
+    the auth refresh surge starved business API threads"
+  - "Rate limiting was configured per-IP per endpoint, but token refresh had no separate
+    limit — it shared the general authenticated rate limit tier"
+business_impact: >
+  Approximately 35% of mobile users and 28% of web users experienced 504 errors on
+  non-authentication endpoints for approximately 40 minutes during the morning peak.
+  Streaming sessions that had already started were unaffected (CDN delivery does not
+  require gateway-level auth on active sessions). The incident was secondary to INC-001
+  but extended the total auth-related disruption window across two calendar days.
+related_decisions:
+  - ADR-001
+  - ADR-009
+mitigations:
+  - "Immediate: increased gateway thread pool size via emergency config push"
+  - "Short-term: added a dedicated rate limit tier for token refresh requests separate
+    from business API requests"
+  - "Process: revised the INC-001 mitigation playbook to include gateway capacity
+    pre-checks before applying emergency token expiry changes"

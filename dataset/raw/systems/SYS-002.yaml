@@ -1,0 +1,16 @@
+system_id: SYS-002
+name: "UserService"
+role: >
+  Manages user accounts, registration, and user lifecycle. Tracks all registered accounts
+  and provides the active users count API used by analytics. Handles account deletion
+  requests and coordinates anonymization with the data team. Owns the user profiles
+  database and executes sharding operations as defined in ADR-010.
+owner: TEAM-DATA
+dependencies:
+  - SYS-001
+domain: users
+sla_or_operational_note: >
+  UserService is in the non-critical path for streaming but is required for account
+  registration and profile management. SLA target: 99.5% monthly uptime. The user
+  profiles database is sharded across 8 nodes; the on-call runbook includes shard
+  health checks. Elevated write latency is a leading indicator of shard rebalancing need.

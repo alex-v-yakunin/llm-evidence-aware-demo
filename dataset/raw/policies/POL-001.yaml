@@ -1,0 +1,28 @@
+policy_id: POL-001
+title: "Platform Security Standards"
+rule: >
+  All platform services that handle authentication, authorization, or user data must
+  comply with the following minimum security standards:
+
+    1. Authentication tokens must use asymmetric signing (RS256 or ES256). Symmetric
+       HMAC-signed tokens are not permitted for production use.
+    2. API gateways must enforce rate limiting on all public endpoints. Unauthenticated
+       endpoints must enforce stricter per-IP limits than authenticated endpoints.
+    3. All API gateway access logs must include: user_id (if authenticated), client IP,
+       endpoint path, HTTP method, response status code, and request latency. Logs must
+       be retained for a minimum of 90 days.
+    4. Security incidents involving potentially compromised credentials must be escalated
+       to the Security Team within 1 hour of detection.
+    5. Architecture decisions that introduce or modify authentication mechanisms must be
+       reviewed and approved by the Security Committee (COM-SEC) before implementation.
+scope: >
+  Applies to all systems owned by Platform Engineering (TEAM-PLAT) and all services
+  that integrate with the AuthService (SYS-001). Also applies to any team implementing
+  new API gateway surfaces.
+affected_systems:
+  - SYS-001
+  - SYS-003
+  - SYS-004
+related_decisions:
+  - ADR-001
+  - ADR-009

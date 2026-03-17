@@ -1,0 +1,34 @@
+adr_id: ADR-004
+title: "Data Retention Policy for User Events"
+status: accepted
+date: 2022-06-01
+context: >
+  StreamCore generates high-volume event data: stream start/stop events, playback errors,
+  search queries, and subscription state changes. As the platform scaled through 2021–2022,
+  the raw event data grew to terabytes per month. Storing all events indefinitely was not
+  cost-effective and created GDPR compliance exposure.
+
+  The data team needed a formal retention schedule that balanced analytical utility, storage
+  cost, and compliance obligations.
+decision: >
+  Adopt a tiered retention schedule for user event data:
+    - Raw stream events: retained for 90 days in hot storage, then archived to cold storage
+      for 12 months, then deleted.
+    - Aggregated engagement metrics: retained indefinitely in the analytics warehouse.
+    - Payment events: retained for 7 years per financial regulation requirements.
+    - Account deletion requests: trigger immediate suppression of personal identifiers;
+      aggregated records are anonymized within 30 days.
+
+  The UserService (SYS-002) is responsible for executing account deletion requests and
+  coordinating with the data team for anonymization.
+consequences: >
+  Positive: Reduces storage costs significantly. Creates a clear compliance posture for GDPR
+  right-to-erasure requests.
+
+  Negative: Raw event data older than 90 days cannot be replayed for debugging historical
+  incidents. Some long-tail analytics use cases lose granularity after archival.
+affected_systems:
+  - SYS-002
+supersedes: null
+related_risks: []
+approved_by: COM-ARCH

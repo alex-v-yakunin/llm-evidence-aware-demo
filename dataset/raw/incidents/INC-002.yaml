@@ -1,0 +1,38 @@
+incident_id: INC-002
+summary: >
+  On November 3, 2022, StreamCore's payment processing pipeline began generating
+  duplicate charge events and experiencing elevated timeout rates. The incident affected
+  approximately 2,400 users who were charged twice for subscription renewals during a
+  3-hour window. The root cause was traced to the synchronous payment integration
+  (ADR-003): network-level TCP retries during a transient payment provider latency
+  spike caused duplicate payment submissions because the integration had no idempotency
+  protection.
+impacted_systems:
+  - SYS-005
+  - SYS-006
+suspected_causes:
+  - "The synchronous payment API calls in ADR-003 had no idempotency keys; TCP retries
+    at the network layer generated duplicate payment submissions to the payment provider"
+  - "The payment provider's sandbox had different retry behaviour from production, so
+    the duplicate charge scenario had not been exercised in testing"
+  - "The LedgerService (SYS-006) was not consulted before each payment submission;
+    duplicate submissions were not detected before they reached the provider"
+business_impact: >
+  Approximately 2,400 users received duplicate charges totalling approximately $47,000
+  in excess billings. The payments team processed refunds manually over 5 business days.
+  Customer support ticket volume increased 6× for 48 hours. Media coverage of "StreamCore
+  double charges" appeared in two consumer tech publications.
+
+  The Finance Committee convened an emergency review (COM-001) in January 2023 and
+  mandated a redesign of the payment architecture before the next major subscription
+  renewal cohort in Q2 2023.
+related_decisions:
+  - ADR-003
+  - ADR-007
+mitigations:
+  - "Immediate: disabled auto-retry on the payment provider SDK to stop new duplicate
+    submissions (accepted risk of missed payments in exchange for stopping duplicates)"
+  - "Short-term: deployed a manual idempotency check at the PaymentService level as
+    a hotfix (using a Redis key based on user_id + timestamp bucket)"
+  - "Long-term: ADR-007 formalised the async idempotency-safe payment pipeline which
+    replaced the ADR-003 synchronous approach"

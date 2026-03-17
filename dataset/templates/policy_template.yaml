@@ -1,0 +1,11 @@
+# Policy / Standard Note — Template
+# Copy this file, rename to POL-XXX.yaml, and fill in all fields.
+
+policy_id: POL-XXX
+title: "Policy Title"
+rule: >
+  State the policy rule clearly. What is required, prohibited, or constrained?
+scope: >
+  Which systems, teams, or data types does this policy apply to?
+affected_systems: []   # list of SYS-XXX IDs
+related_decisions: []  # list of ADR-XXX IDs that implement or relate to this policy

@@ -1,0 +1,30 @@
+adr_id: ADR-012
+title: "Search Index Architecture"
+status: accepted
+date: 2024-01-15
+context: >
+  StreamCore's catalog search feature suffered from poor relevance. Users reported that
+  searching for content by theme, mood, or actor name returned inconsistent results.
+  The existing search implementation used a simple database ILIKE query on title and
+  description fields, with no ranking or semantic understanding.
+
+  By late 2023 the catalog exceeded 10,000 titles. The data team evaluated: improving
+  the ILIKE approach with full-text indexes, deploying a self-hosted search engine
+  (Elasticsearch, Meilisearch), and using a vector embedding search for semantic queries.
+decision: >
+  Deploy Meilisearch as the catalog search backend. Index title, description, cast,
+  director, and genre fields. Enable typo tolerance and ranked relevance by default.
+
+  A separate vector embedding index will be evaluated in H2 2024 for semantic search
+  queries ("shows like Succession", "feel-good comedies"). The Meilisearch deployment
+  handles the immediate keyword search regression; semantic search is a follow-on project.
+consequences: >
+  Positive: Immediate improvement in keyword search relevance without building custom
+  ranking logic. Meilisearch is operationally simple and well-documented.
+
+  Negative: Meilisearch is an additional infrastructure component to operate. The
+  vector semantic search capability is deferred, leaving a gap for intent-based queries.
+affected_systems: []
+supersedes: null
+related_risks: []
+approved_by: COM-ARCH

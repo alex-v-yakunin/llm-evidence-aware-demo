@@ -1,0 +1,43 @@
+adr_id: ADR-001
+title: "Use JWT for Platform Authentication"
+status: accepted
+date: 2022-03-15
+context: >
+  StreamCore launched in 2021 with a session-cookie approach that required every API gateway
+  to query a central session store on each request. As traffic scaled through Q4 2021 and
+  into Q1 2022, the central session store became a performance bottleneck and a single point
+  of failure for all authenticated traffic.
+
+  The platform needed a stateless authentication mechanism that would allow the API gateways
+  (both mobile and web) to validate requests without a round-trip to the session store. The
+  engineering team evaluated session-based tokens, opaque bearer tokens with a central lookup,
+  and signed JSON Web Tokens (JWTs).
+decision: >
+  Adopt JWT-signed bearer tokens for all platform authentication. The AuthService (SYS-001)
+  will issue RS256-signed JWTs with a 24-hour expiry. The Mobile API Gateway (SYS-003) and
+  Web API Gateway (SYS-004) will validate tokens locally using the public key, eliminating
+  session-store round-trips.
+
+  Token payload will include: user_id, subscription_tier, issued_at, expires_at. The
+  AuthService will maintain a public key rotation schedule (90-day rotation). No server-side
+  session state will be maintained.
+consequences: >
+  Positive: Eliminates the session-store bottleneck. API gateways validate tokens in-process
+  with no network call. Horizontal scaling becomes straightforward.
+
+  Negative: Because tokens are stateless, there is no mechanism to invalidate an active
+  token before its natural expiry. If a token is compromised or an account is suspended,
+  the platform cannot immediately revoke access — the user remains authenticated until
+  the token expires naturally (up to 24 hours).
+
+  This trade-off was accepted at decision time. The security team noted it in their
+  quarterly review (INC-001 later surfaced this as a real operational concern).
+affected_systems:
+  - SYS-001
+  - SYS-003
+  - SYS-004
+supersedes: null
+related_risks:
+  - INC-001
+  - INC-005
+approved_by: COM-SEC

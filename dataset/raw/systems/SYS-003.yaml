@@ -1,0 +1,16 @@
+system_id: SYS-003
+name: "Mobile API Gateway"
+role: >
+  API gateway for all mobile client traffic (iOS and Android). Enforces JWT token
+  validation on authenticated endpoints using the AuthService public key. Applies
+  rate limiting, IP-based throttling, and structured request logging per ADR-009
+  and POL-001. Routes requests to downstream services based on path prefix.
+owner: TEAM-PLAT
+dependencies:
+  - SYS-001
+domain: auth, api
+sla_or_operational_note: >
+  Mobile API Gateway is in the critical path for all mobile clients. SLA target: 99.9%
+  monthly uptime. Rate limit configuration must be reviewed when new client versions
+  launch. The gateway logs are the primary forensic data source for auth incident
+  investigation. Log retention: 90 days.

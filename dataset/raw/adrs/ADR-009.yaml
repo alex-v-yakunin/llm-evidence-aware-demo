@@ -1,0 +1,38 @@
+adr_id: ADR-009
+title: "API Gateway Security Hardening"
+status: accepted
+date: 2023-01-20
+context: >
+  Following the security committee's Q1 2022 review (COM-002), the team identified that
+  the Mobile API Gateway (SYS-003) and Web API Gateway (SYS-004) lacked rate limiting,
+  IP-based throttling, and structured request logging. This created exposure to credential
+  stuffing attacks and made forensic investigation of auth incidents more difficult.
+
+  The security team proposed a set of hardening measures to bring both gateways into
+  compliance with the Platform Security Standards (POL-001).
+decision: >
+  Implement the following hardening measures on both the Mobile API Gateway (SYS-003)
+  and Web API Gateway (SYS-004):
+
+    1. Rate limiting: 100 requests per minute per IP for unauthenticated endpoints;
+       500 requests per minute per user for authenticated endpoints.
+    2. Structured access logging: every request logs user_id (if present), client IP,
+       endpoint, response code, and latency. Logs retained for 90 days.
+    3. IP-based block list: maintain a deny list for known malicious IP ranges, updated weekly.
+    4. Slow-path alert: alert on-call when any single IP exceeds 80% of the rate limit
+       threshold within a 5-minute window.
+
+  These measures are consistent with the requirements in POL-001.
+consequences: >
+  Positive: Reduces exposure to credential stuffing and brute-force attacks.
+  Structured logging enables forensic investigation of authentication incidents.
+
+  Negative: Legitimate users on shared IP addresses (e.g. university networks, VPNs)
+  may be rate-limited incorrectly. The IP block list requires ongoing maintenance.
+affected_systems:
+  - SYS-003
+  - SYS-004
+supersedes: null
+related_risks:
+  - INC-005
+approved_by: COM-SEC

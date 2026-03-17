@@ -1,0 +1,18 @@
+system_id: SYS-008
+name: "NotificationService"
+role: >
+  Sends transactional emails and push notifications for subscription lifecycle events:
+  payment confirmation, renewal reminders, payment failure alerts, and account security
+  notifications. Subscribes to domain events from PaymentService (SYS-005) and
+  UserService (SYS-002) via an internal message queue. Dispatches to APNs (iOS)
+  and FCM (Android) for push notifications; uses an internal SMTP relay for email.
+owner: TEAM-PLAT
+dependencies:
+  - SYS-005
+domain: notifications
+sla_or_operational_note: >
+  NotificationService is not in the critical path for payments or authentication.
+  Delivery is fire-and-forget with a 3-retry policy. SLA target: best-effort with
+  a 15-minute delivery SLO for payment confirmation notifications. Delivery failures
+  are logged and visible in the operations dashboard but do not trigger on-call pages
+  unless queue depth exceeds 10,000 undelivered items.
