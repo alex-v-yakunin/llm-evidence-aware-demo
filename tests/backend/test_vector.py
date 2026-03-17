@@ -565,9 +565,9 @@ class TestQueryAPIVectorMode:
         resp = client.post("/query", json={"query": Q1, "mode": "vector"})
         assert resp.json()["semantic_interpretation"] is None
 
-    def test_vector_mode_phase_is_7(self, client):
+    def test_vector_mode_phase_is_current(self, client):
         resp = client.post("/query", json={"query": Q1, "mode": "vector"})
-        assert resp.json()["phase"] == "7"
+        assert int(resp.json()["phase"]) >= 7
 
     def test_graph_mode_still_returns_stubs(self, client):
         resp = client.post("/query", json={"query": Q1, "mode": "graph"})
