@@ -10,9 +10,16 @@ import json
 
 from models.chunk import Chunk
 from models.entity import Entity
+from models.lineage import LineageEvent
 from models.provenance import ProvenanceRecord
 from models.relation import Relation
-from storage.paths import CHUNKS_PATH, ENTITIES_PATH, PROVENANCE_PATH, RELATIONS_PATH
+from storage.paths import (
+    CHUNKS_PATH,
+    ENTITIES_PATH,
+    LINEAGE_PATH,
+    PROVENANCE_PATH,
+    RELATIONS_PATH,
+)
 
 
 def read_chunks() -> list[Chunk]:
@@ -53,3 +60,13 @@ def read_provenance() -> list[ProvenanceRecord]:
         )
     with PROVENANCE_PATH.open(encoding="utf-8") as f:
         return [ProvenanceRecord(**item) for item in json.load(f)]
+
+
+def read_lineage() -> list[LineageEvent]:
+    """Load all lineage events from ``data/processed/lineage.json``."""
+    if not LINEAGE_PATH.exists():
+        raise FileNotFoundError(
+            f"lineage.json not found at {LINEAGE_PATH}. Run 'make run-ingestion' first."
+        )
+    with LINEAGE_PATH.open(encoding="utf-8") as f:
+        return [LineageEvent(**item) for item in json.load(f)]

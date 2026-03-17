@@ -9,6 +9,8 @@ Steps:
   1. Chunk all 33 raw YAML documents     → data/processed/chunks.json
   2. Extract entities from all chunks    → data/processed/entities.json
   3. Extract relations from YAML + edges → data/processed/relations.json
+  4. Generate provenance records         → data/processed/provenance.json
+  5. Build lineage events                → data/processed/lineage.json
 
 Prints a rich summary table on completion.
 """
@@ -25,9 +27,22 @@ from rich.table import Table
 from ingestion.chunker import chunk_all, load_all_documents
 from ingestion.entity_extractor import extract_all_entities
 from ingestion.relation_extractor import extract_all_relations
+from lineage.builder import build_all_lineage
 from provenance.generator import generate_all_provenance
-from storage.paths import CHUNKS_PATH, ENTITIES_PATH, PROVENANCE_PATH, RELATIONS_PATH
-from storage.writer import write_chunks, write_entities, write_provenance, write_relations
+from storage.paths import (
+    CHUNKS_PATH,
+    ENTITIES_PATH,
+    LINEAGE_PATH,
+    PROVENANCE_PATH,
+    RELATIONS_PATH,
+)
+from storage.writer import (
+    write_chunks,
+    write_entities,
+    write_lineage,
+    write_provenance,
+    write_relations,
+)
 
 console = Console()
 
@@ -37,7 +52,7 @@ def _step(label: str) -> None:
 
 
 def run() -> None:
-    console.rule("[bold]Phase 3 + 4 — Ingestion & Provenance Pipeline[/bold]")
+    console.rule("[bold]Phase 3–5 — Ingestion, Provenance & Lineage Pipeline[/bold]")
     start = time.monotonic()
 
     # ------------------------------------------------------------------
@@ -121,6 +136,29 @@ def run() -> None:
         )
 
     # ------------------------------------------------------------------
+    # Step 5: Lineage
+    # ------------------------------------------------------------------
+    _step("Building lineage events...")
+    t0 = time.monotonic()
+    lineage_events = build_all_lineage(docs, chunks, entities, relations)
+    write_lineage(lineage_events)
+    elapsed = time.monotonic() - t0
+
+    stage_counts = Counter(e.stage_name for e in lineage_events)
+    stub_count = sum(1 for e in lineage_events if e.notes and "Stub" in e.notes)
+    demo_count = sum(1 for e in lineage_events if e.run_id is None)
+    console.print(
+        f"    [green]✓[/green] {len(lineage_events)} events written to "
+        f"[dim]{LINEAGE_PATH}[/dim] ({elapsed:.2f}s)"
+    )
+    for sname, count in sorted(stage_counts.items()):
+        console.print(f"      [dim]{sname}: {count}[/dim]")
+    if stub_count:
+        console.print(f"      [dim]{stub_count} stub events (Phases 7/8)[/dim]")
+    if demo_count:
+        console.print(f"      [dim]{demo_count} demo anchor events (Q1/Q2/Q3)[/dim]")
+
+    # ------------------------------------------------------------------
     # Summary table
     # ------------------------------------------------------------------
     total_elapsed = time.monotonic() - start
@@ -133,6 +171,7 @@ def run() -> None:
     table.add_row("Entities", str(len(entities)), str(ENTITIES_PATH.relative_to(repo_root)))
     table.add_row("Relations", str(len(relations)), str(RELATIONS_PATH.relative_to(repo_root)))
     table.add_row("Provenance", str(len(provenance_records)), str(PROVENANCE_PATH.relative_to(repo_root)))
+    table.add_row("Lineage", str(len(lineage_events)), str(LINEAGE_PATH.relative_to(repo_root)))
     console.print(table)
     console.print(f"[bold green]Done[/bold green] in {total_elapsed:.2f}s")
 
