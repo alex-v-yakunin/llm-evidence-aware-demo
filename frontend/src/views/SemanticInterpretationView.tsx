@@ -10,7 +10,7 @@ export default function SemanticInterpretationView() {
       <div className="panel space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-demo-2xl font-bold text-demo-accent">Semantic Interpretation</h2>
-          <span className="badge badge-accent">Phase 0 stub</span>
+          <span className="badge badge-accent">Phase {result.phase}</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

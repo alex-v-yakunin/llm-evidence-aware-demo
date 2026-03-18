@@ -1,4 +1,4 @@
-"""Query endpoint — Phase 10: evidence model live for all retrieval modes.
+"""Query endpoint — Phase 11: claim-based lineage upgrade.
 
 Phase progression:
   Phase 6: SemanticInterpretation is live for hybrid_with_semantic_model mode.
@@ -6,6 +6,7 @@ Phase progression:
   Phase 8: Graph traversal is live for mode=='graph'.
   Phase 9: Hybrid fusion (vector + graph expansion + doc-type reranking) wired.
   Phase 10: Claims, answer text, evidence links, provenance/lineage all wired.
+  Phase 11: lineage_links upgraded to claim-based upstream_lineage() traversal.
 """
 
 import uuid
@@ -50,10 +51,10 @@ class QueryResponse(BaseModel):
     provenance_links: list[dict]
     lineage_links: list[dict]
     excluded_relevant_items: list[dict]
-    phase: str = "10"
+    phase: str = "11"
     note: str = (
-        "Phase 10: evidence model live — claims, evidence links, provenance, "
-        "and lineage populated for all retrieval modes."
+        "Phase 11: claim-based lineage — upstream_lineage() traversal per anchor "
+        "claim gives full answer-to-source chain (SC-L2, SC-L3)."
     )
 
 
@@ -167,7 +168,7 @@ def run_query(request: QueryRequest) -> QueryResponse:
         excluded_relevant_items = result["excluded_relevant_items"]
 
     # Evidence model (Phase 10) — deterministic, registry-driven
-    from evidence.linker import build_lineage_links, build_provenance_links
+    from evidence.linker import build_lineage_links_for_claims, build_provenance_links
     from evidence.selector import select_evidence
 
     ev = select_evidence(request.query, request.mode, selected_context)
@@ -184,6 +185,6 @@ def run_query(request: QueryRequest) -> QueryResponse:
         claims=[ClaimStub(**c) for c in ev["claims"]],
         evidence_links=ev["evidence_links"],
         provenance_links=build_provenance_links(prov_doc_ids),
-        lineage_links=build_lineage_links(prov_doc_ids),
+        lineage_links=build_lineage_links_for_claims(ev["claims"]),
         excluded_relevant_items=excluded_relevant_items,
     )

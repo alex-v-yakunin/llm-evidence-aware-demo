@@ -11,7 +11,12 @@ Provides:
 """
 
 from evidence.claims import CLAIM_REGISTRY, CLAIMS_BY_QUERY, ClaimDefinition
-from evidence.linker import build_lineage_links, build_provenance_links, reset_linker_caches
+from evidence.linker import (
+    build_lineage_links,
+    build_lineage_links_for_claims,
+    build_provenance_links,
+    reset_linker_caches,
+)
 from evidence.selector import select_evidence
 
 __all__ = [
@@ -21,5 +26,6 @@ __all__ = [
     "ClaimDefinition",
     "build_provenance_links",
     "build_lineage_links",
+    "build_lineage_links_for_claims",
     "reset_linker_caches",
 ]

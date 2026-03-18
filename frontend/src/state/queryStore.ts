@@ -36,15 +36,86 @@ export interface Claim {
   evidence_ids: string[];
 }
 
-export interface Candidate {
-  id: string;
+// ── Context item — flexible union covers both vector (chunk-level) and
+// hybrid/graph (doc-level) response shapes ───────────────────────────────────
+export interface ChunkRef {
   text: string;
+  field_name: string;
+  chunk_id?: string;
+}
+
+export interface RelationRef {
+  source_id: string;
+  target_id: string;
+  relation_type: string;
+  demo_role?: string;
+}
+
+export interface ContextItem {
+  doc_id?: string;
+  chunk_id?: string;
+  doc_type?: string;
   score?: number;
+  final_score?: number;
+  rank?: number;
+  text?: string;
+  hop_distance?: number;
+  source?: string;
+  chunks?: ChunkRef[];
+  relations?: RelationRef[];
 }
 
 export interface ExcludedItem {
-  id: string;
+  doc_id: string;
   reason: string;
+  doc_type?: string;
+}
+
+// ── Evidence link ─────────────────────────────────────────────────────────────
+export type EvidenceType = "chunk" | "relation" | "missing";
+
+export interface EvidenceLink {
+  evidence_id: string;
+  claim_id: string;
+  evidence_type: EvidenceType;
+  doc_id?: string;
+  doc_type?: string;
+  text_excerpt?: string;
+  source?: string;
+  final_score?: number;
+  relation_type?: string;
+  source_id?: string;
+  target_id?: string;
+  reason?: string;
+}
+
+// ── Provenance record ─────────────────────────────────────────────────────────
+export interface AgentRef {
+  agent_id?: string;
+  name?: string;
+  role?: string;
+}
+
+export interface ProvenanceRecord {
+  record_id: string;
+  object_id: string;
+  object_type: string;
+  source_document_id?: string;
+  producing_agent: AgentRef;
+  approving_agent?: AgentRef | null;
+  created_at?: string;
+  trust_note?: string | null;
+}
+
+// ── Lineage event ─────────────────────────────────────────────────────────────
+export interface LineageEvent {
+  event_id: string;
+  stage_name: string;
+  input_object_ids: string[];
+  output_object_ids: string[];
+  job_id?: string | null;
+  created_at?: string;
+  notes?: string | null;
 }
 
 export interface QueryResult {
@@ -52,13 +123,13 @@ export interface QueryResult {
   mode: RetrievalMode;
   trace_id: string;
   semantic_interpretation: SemanticInterpretation | null;
-  retrieved_candidates: Candidate[];
-  selected_context: Candidate[];
+  retrieved_candidates: ContextItem[];
+  selected_context: ContextItem[];
   answer_text: string;
   claims: Claim[];
-  evidence_links: Record<string, unknown>[];
-  provenance_links: Record<string, unknown>[];
-  lineage_links: Record<string, unknown>[];
+  evidence_links: EvidenceLink[];
+  provenance_links: ProvenanceRecord[];
+  lineage_links: LineageEvent[];
   excluded_relevant_items: ExcludedItem[];
   phase: string;
   note?: string;

@@ -1,10 +1,13 @@
 import PlaceholderPanel from "../components/PlaceholderPanel";
-import { useQueryStore, SupportStrength } from "../state/queryStore";
+import type { Claim, EvidenceLink, SupportStrength } from "../state/queryStore";
+import { useQueryStore } from "../state/queryStore";
+
+// ── Support strength display ──────────────────────────────────────────────────
 
 const SUPPORT_BADGE: Record<SupportStrength, string> = {
   strong_support: "badge-green",
   partial_support: "badge-amber",
-  weak_support: "badge badge-amber opacity-70",
+  weak_support: "badge bg-demo-accent-amber/10 text-demo-accent-amber",
   unsupported: "badge-red",
 };
 
@@ -15,47 +18,168 @@ const SUPPORT_LABEL: Record<SupportStrength, string> = {
   unsupported: "Unsupported",
 };
 
+// ── Evidence sub-items ────────────────────────────────────────────────────────
+
+function ChunkEvidenceRow({ link }: { link: EvidenceLink }) {
+  return (
+    <div className="rounded bg-demo-bg p-2.5 border border-demo-accent-green/20 space-y-1">
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="badge badge-green text-xs">{link.doc_id}</span>
+        {link.doc_type && (
+          <span className="badge bg-demo-muted/20 text-demo-text-muted text-xs">
+            {link.doc_type}
+          </span>
+        )}
+        {link.final_score != null && (
+          <span className="badge badge-amber text-xs ml-auto">
+            {link.final_score.toFixed(3)}
+          </span>
+        )}
+      </div>
+      {link.text_excerpt && (
+        <p className="text-xs text-demo-text leading-relaxed line-clamp-3">
+          {link.text_excerpt}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function RelationEvidenceRow({ link }: { link: EvidenceLink }) {
+  return (
+    <div className="rounded bg-demo-bg p-2.5 border border-demo-accent-cyan/20 flex items-center gap-2 flex-wrap">
+      <span className="badge bg-demo-accent-cyan/15 text-demo-accent-cyan text-xs shrink-0">
+        relation
+      </span>
+      <span className="font-mono text-xs text-demo-accent">{link.source_id}</span>
+      <span className="text-demo-text-muted text-xs">→</span>
+      <span className="font-mono text-xs text-demo-accent-amber">{link.relation_type}</span>
+      <span className="text-demo-text-muted text-xs">→</span>
+      <span className="font-mono text-xs text-demo-accent">{link.target_id}</span>
+    </div>
+  );
+}
+
+function MissingEvidenceRow({ link }: { link: EvidenceLink }) {
+  return (
+    <div className="rounded bg-demo-accent-amber/5 p-2.5 border border-demo-accent-amber/30 space-y-1">
+      <div className="flex items-center gap-1.5">
+        <span className="text-demo-accent-amber text-xs">⚠</span>
+        <span className="text-xs font-medium text-demo-accent-amber">
+          Evidence not retrieved in this mode
+        </span>
+      </div>
+      {link.reason && (
+        <p className="text-xs text-demo-text-muted leading-relaxed">{link.reason}</p>
+      )}
+    </div>
+  );
+}
+
+function EvidenceLinksForClaim({
+  claim,
+  links,
+}: {
+  claim: Claim;
+  links: EvidenceLink[];
+}) {
+  if (links.length === 0) return null;
+
+  return (
+    <div className="mt-2 space-y-1.5">
+      {links.map((link) => {
+        const key = link.evidence_id;
+        if (link.evidence_type === "chunk") return <ChunkEvidenceRow key={key} link={link} />;
+        if (link.evidence_type === "relation") return <RelationEvidenceRow key={key} link={link} />;
+        if (link.evidence_type === "missing") return <MissingEvidenceRow key={key} link={link} />;
+        return null;
+      })}
+    </div>
+  );
+}
+
+// ── Claim card ────────────────────────────────────────────────────────────────
+
+function ClaimCard({
+  claim,
+  evidenceLinks,
+}: {
+  claim: Claim;
+  evidenceLinks: EvidenceLink[];
+}) {
+  const linksForClaim = evidenceLinks.filter((l) => l.claim_id === claim.claim_id);
+
+  return (
+    <div className="panel border-l-4 border-l-demo-accent-green/50">
+      <div className="flex items-start justify-between gap-3 mb-2">
+        <p className="text-demo-base text-demo-text font-medium leading-snug">
+          {claim.claim_text}
+        </p>
+        <span
+          className={`badge ${SUPPORT_BADGE[claim.support_strength]} shrink-0`}
+        >
+          {SUPPORT_LABEL[claim.support_strength]}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-xs text-demo-text-muted font-mono">{claim.claim_id}</span>
+        {claim.evidence_ids.length > 0 && (
+          <div className="flex gap-1 flex-wrap">
+            {claim.evidence_ids.map((eid) => (
+              <span key={eid} className="badge badge-green text-xs">
+                {eid}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <EvidenceLinksForClaim claim={claim} links={linksForClaim} />
+    </div>
+  );
+}
+
+// ── Main view ─────────────────────────────────────────────────────────────────
+
 export default function EvidenceView() {
   const { result } = useQueryStore();
 
   if (result && result.claims.length > 0) {
+    const strongCount = result.claims.filter(
+      (c) => c.support_strength === "strong_support"
+    ).length;
+    const unsupportedCount = result.claims.filter(
+      (c) => c.support_strength === "unsupported"
+    ).length;
+
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="text-demo-2xl font-bold text-demo-accent-green">Evidence</h2>
-          <span className="badge badge-green">Phase 0 stub</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            {strongCount > 0 && (
+              <span className="badge badge-green">
+                {strongCount} strong
+              </span>
+            )}
+            {unsupportedCount > 0 && (
+              <span className="badge badge-red">
+                {unsupportedCount} unsupported
+              </span>
+            )}
+            <span className="badge badge-green">Phase {result.phase}</span>
+          </div>
         </div>
 
         <div className="space-y-3">
           {result.claims.map((claim) => (
-            <div
+            <ClaimCard
               key={claim.claim_id}
-              className="panel border-l-4 border-l-demo-accent-green/50"
-            >
-              <div className="flex items-start justify-between gap-3 mb-2">
-                <p className="text-demo-base text-demo-text font-medium">{claim.claim_text}</p>
-                <span className={`badge ${SUPPORT_BADGE[claim.support_strength]} shrink-0`}>
-                  {SUPPORT_LABEL[claim.support_strength]}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-demo-text-muted font-mono">{claim.claim_id}</span>
-                {claim.evidence_ids.length > 0 ? (
-                  <div className="flex gap-1 flex-wrap">
-                    {claim.evidence_ids.map((eid) => (
-                      <span key={eid} className="badge badge-green text-xs">{eid}</span>
-                    ))}
-                  </div>
-                ) : (
-                  <span className="text-xs text-demo-text-muted">No evidence linked yet</span>
-                )}
-              </div>
-            </div>
+              claim={claim}
+              evidenceLinks={result.evidence_links}
+            />
           ))}
-        </div>
-
-        <div className="panel text-demo-sm text-demo-text-muted">
-          Full evidence bundles with chunk and relation references will be built in Phase 10.
         </div>
       </div>
     );
@@ -70,11 +194,9 @@ export default function EvidenceView() {
       willShow={[
         "Each answer decomposed into individual claims",
         "Support strength per claim: strong / partial / weak / unsupported",
-        "Source chunks linked to each claim",
-        "Supporting graph relations per claim",
-        "Provenance references for each evidence item",
-        "Lineage references linking evidence back to source",
-        "Unsupported claims highlighted for transparency",
+        "Source chunks linked to each claim with text excerpts",
+        "Supporting graph relations per claim (SC-E6)",
+        "Unsupported claims with explanation of why evidence is missing",
       ]}
     />
   );
