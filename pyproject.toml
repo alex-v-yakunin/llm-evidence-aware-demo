@@ -11,7 +11,8 @@ ignore = ["E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["api", "ingestion", "retrieval", "semantic", "evidence",
-                     "provenance", "lineage", "trace", "orchestration", "models", "storage"]
+                     "provenance", "lineage", "trace", "orchestration", "models",
+                     "storage", "observability", "vector", "graph", "hybrid"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -19,6 +20,7 @@ indent-style = "space"
 
 [tool.pytest.ini_options]
 testpaths = ["tests/backend", "backend"]
+pythonpath = ["backend"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]

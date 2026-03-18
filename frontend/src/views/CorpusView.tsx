@@ -1,10 +1,13 @@
 import { useState } from "react";
-import PlaceholderPanel from "../components/PlaceholderPanel";
+import { useQueryStore } from "../state/queryStore";
+import EmbeddingMapPanel from "./EmbeddingMapPanel";
+import GraphMapPanel from "./GraphMapPanel";
 
 type CorpusViewMode = "embedding" | "graph";
 
 export default function CorpusView() {
   const [viewMode, setViewMode] = useState<CorpusViewMode>("embedding");
+  const result = useQueryStore((s) => s.result);
 
   return (
     <div className="space-y-4">
@@ -37,37 +40,9 @@ export default function CorpusView() {
       </div>
 
       {viewMode === "embedding" ? (
-        <PlaceholderPanel
-          title="Embedding Map (UMAP)"
-          phase="Phase 14"
-          purpose="2D UMAP projection of all corpus chunks showing semantic proximity, query position, vector hits, and missed-but-relevant items."
-          accentColor="text-demo-accent-cyan"
-          willShow={[
-            "All corpus chunks projected to 2D space via UMAP",
-            "Current query marker in embedding space",
-            "Top-k vector hits highlighted",
-            "Missed-but-relevant items annotated",
-            "Color encoding by source_color_group (document type)",
-            "Hover metadata showing chunk ID, source, and demo_role",
-            "Optional semantic concept group highlighting",
-          ]}
-        />
+        <EmbeddingMapPanel result={result} />
       ) : (
-        <PlaceholderPanel
-          title="Graph Map"
-          phase="Phase 14"
-          purpose="Cytoscape.js graph visualization showing nodes, edges, highlighted traversal paths, and evidence recovered in hybrid mode."
-          accentColor="text-demo-accent-cyan"
-          willShow={[
-            "All graph nodes (documents, entities, concepts)",
-            "All graph edges with relation type labels",
-            "Highlighted traversal path for current query",
-            "Evidence nodes recovered in hybrid mode (vs. missed in vector-only)",
-            "Node color by document type",
-            "Edge color by relation type",
-            "Zoom, pan, and click-to-inspect interactions",
-          ]}
-        />
+        <GraphMapPanel result={result} />
       )}
     </div>
   );

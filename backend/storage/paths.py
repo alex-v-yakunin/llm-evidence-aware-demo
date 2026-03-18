@@ -38,6 +38,9 @@ VECTOR_INDEX_PATH: Path = DATA_PROCESSED_DIR / "vector_index.npz"
 # Visual output directory (used by Phase 14 corpus visualisation)
 DATA_VISUAL_DIR: Path = _REPO_ROOT / "data" / "visual"
 
+# Phase 14 — pre-computed UMAP projection for corpus scatter plot
+UMAP_COORDS_PATH: Path = DATA_VISUAL_DIR / "umap_coords.json"
+
 
 def ensure_processed_dir() -> None:
     """Create ``data/processed/`` if it does not already exist."""

@@ -1,0 +1,321 @@
+{
+  "points": [
+    {
+      "doc_id": "ADR-001",
+      "x": 0.6019183993339539,
+      "y": 0.5952838063240051,
+      "label": "ADR-001: JWT Auth",
+      "source_color_group": "adr",
+      "demo_role": "vector_hit",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-002",
+      "x": 1.7240504026412964,
+      "y": 1.4301788806915283,
+      "label": "ADR-002: API Versioning",
+      "source_color_group": "adr",
+      "demo_role": "neutral",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-003",
+      "x": 4.336832046508789,
+      "y": 2.3839948177337646,
+      "label": "ADR-003: Sync Payment (superseded)",
+      "source_color_group": "adr",
+      "demo_role": "missed_relevant",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-004",
+      "x": 4.081271648406982,
+      "y": 4.75536584854126,
+      "label": "ADR-004: Data Retention",
+      "source_color_group": "adr",
+      "demo_role": "neutral",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-005",
+      "x": 4.306208610534668,
+      "y": 4.597090721130371,
+      "label": "ADR-005: Active User Tracking",
+      "source_color_group": "adr",
+      "demo_role": "false_positive",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-006",
+      "x": 4.819604873657227,
+      "y": 2.167266368865967,
+      "label": "ADR-006: Push Notifications",
+      "source_color_group": "adr",
+      "demo_role": "neutral",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-007",
+      "x": 4.224510669708252,
+      "y": 2.796088695526123,
+      "label": "ADR-007: Async Payment",
+      "source_color_group": "adr",
+      "demo_role": "vector_hit",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-008",
+      "x": 4.974086284637451,
+      "y": 4.341628074645996,
+      "label": "ADR-008: Recommendation Engine",
+      "source_color_group": "adr",
+      "demo_role": "neutral",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-009",
+      "x": 1.3644040822982788,
+      "y": 0.5654991865158081,
+      "label": "ADR-009: Gateway Hardening",
+      "source_color_group": "adr",
+      "demo_role": "graph_recovered",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-010",
+      "x": 3.459425449371338,
+      "y": 4.495815753936768,
+      "label": "ADR-010: DB Sharding",
+      "source_color_group": "adr",
+      "demo_role": "neutral",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-011",
+      "x": 6.020321369171143,
+      "y": 3.8605573177337646,
+      "label": "ADR-011: CDN Autoscaling",
+      "source_color_group": "adr",
+      "demo_role": "semantic_resolved",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "ADR-012",
+      "x": 4.922266483306885,
+      "y": 4.734672546386719,
+      "label": "ADR-012: Search Index",
+      "source_color_group": "adr",
+      "demo_role": "neutral",
+      "doc_type": "adr"
+    },
+    {
+      "doc_id": "COM-001",
+      "x": 4.0077409744262695,
+      "y": 2.4940390586853027,
+      "label": "COM-001: Payment Architecture Review",
+      "source_color_group": "committee",
+      "demo_role": "lineage_focus",
+      "doc_type": "committee"
+    },
+    {
+      "doc_id": "COM-002",
+      "x": 0.6344349384307861,
+      "y": 0.13466185331344604,
+      "label": "COM-002: Security Q1 Review",
+      "source_color_group": "committee",
+      "demo_role": "provenance_focus",
+      "doc_type": "committee"
+    },
+    {
+      "doc_id": "COM-003",
+      "x": 6.241649150848389,
+      "y": 4.680197715759277,
+      "label": "COM-003: CDN Capacity Review",
+      "source_color_group": "committee",
+      "demo_role": "lineage_focus",
+      "doc_type": "committee"
+    },
+    {
+      "doc_id": "INC-001",
+      "x": 1.0328305959701538,
+      "y": -0.27402380108833313,
+      "label": "INC-001: Token Invalidation",
+      "source_color_group": "incident",
+      "demo_role": "missed_relevant",
+      "doc_type": "incident"
+    },
+    {
+      "doc_id": "INC-002",
+      "x": 4.784328937530518,
+      "y": 3.0847015380859375,
+      "label": "INC-002: Duplicate Charges",
+      "source_color_group": "incident",
+      "demo_role": "lineage_focus",
+      "doc_type": "incident"
+    },
+    {
+      "doc_id": "INC-003",
+      "x": 3.0720949172973633,
+      "y": 4.122788906097412,
+      "label": "INC-003: DB Deadlocks",
+      "source_color_group": "incident",
+      "demo_role": "neutral",
+      "doc_type": "incident"
+    },
+    {
+      "doc_id": "INC-004",
+      "x": 6.237141132354736,
+      "y": 4.121164321899414,
+      "label": "INC-004: CDN Exhaustion",
+      "source_color_group": "incident",
+      "demo_role": "lineage_focus",
+      "doc_type": "incident"
+    },
+    {
+      "doc_id": "INC-005",
+      "x": 0.9573050141334534,
+      "y": 0.20009809732437134,
+      "label": "INC-005: Gateway Timeout Storm",
+      "source_color_group": "incident",
+      "demo_role": "neutral",
+      "doc_type": "incident"
+    },
+    {
+      "doc_id": "POL-001",
+      "x": 1.3747589588165283,
+      "y": 1.1408727169036865,
+      "label": "POL-001: Security Standards",
+      "source_color_group": "policy",
+      "demo_role": "graph_recovered",
+      "doc_type": "policy"
+    },
+    {
+      "doc_id": "POL-002",
+      "x": 3.9438729286193848,
+      "y": 4.1527099609375,
+      "label": "POL-002: Data Privacy",
+      "source_color_group": "policy",
+      "demo_role": "neutral",
+      "doc_type": "policy"
+    },
+    {
+      "doc_id": "POL-003",
+      "x": 6.074567794799805,
+      "y": 4.22193717956543,
+      "label": "POL-003: Streaming SLA",
+      "source_color_group": "policy",
+      "demo_role": "graph_recovered",
+      "doc_type": "policy"
+    },
+    {
+      "doc_id": "POL-004",
+      "x": 3.592989683151245,
+      "y": 2.652029275894165,
+      "label": "POL-004: PCI-DSS Compliance",
+      "source_color_group": "policy",
+      "demo_role": "neutral",
+      "doc_type": "policy"
+    },
+    {
+      "doc_id": "SYS-001",
+      "x": 0.733269453048706,
+      "y": 0.9631204009056091,
+      "label": "SYS-001: AuthService",
+      "source_color_group": "system",
+      "demo_role": "vector_hit",
+      "doc_type": "system"
+    },
+    {
+      "doc_id": "SYS-002",
+      "x": 3.733029365539551,
+      "y": 4.917290210723877,
+      "label": "SYS-002: UserService",
+      "source_color_group": "system",
+      "demo_role": "false_positive",
+      "doc_type": "system"
+    },
+    {
+      "doc_id": "SYS-003",
+      "x": 1.1110260486602783,
+      "y": 0.81853848695755,
+      "label": "SYS-003: Mobile Gateway",
+      "source_color_group": "system",
+      "demo_role": "graph_recovered",
+      "doc_type": "system"
+    },
+    {
+      "doc_id": "SYS-004",
+      "x": 1.657932996749878,
+      "y": 0.7775725722312927,
+      "label": "SYS-004: Web Gateway",
+      "source_color_group": "system",
+      "demo_role": "graph_recovered",
+      "doc_type": "system"
+    },
+    {
+      "doc_id": "SYS-005",
+      "x": 3.9227476119995117,
+      "y": 3.0268285274505615,
+      "label": "SYS-005: PaymentService",
+      "source_color_group": "system",
+      "demo_role": "vector_hit",
+      "doc_type": "system"
+    },
+    {
+      "doc_id": "SYS-006",
+      "x": 3.6225802898406982,
+      "y": 3.131700277328491,
+      "label": "SYS-006: LedgerService",
+      "source_color_group": "system",
+      "demo_role": "graph_recovered",
+      "doc_type": "system"
+    },
+    {
+      "doc_id": "SYS-007",
+      "x": 6.446991920471191,
+      "y": 4.505284786224365,
+      "label": "SYS-007: CDNService",
+      "source_color_group": "system",
+      "demo_role": "hybrid_evidence",
+      "doc_type": "system"
+    },
+    {
+      "doc_id": "SYS-008",
+      "x": 4.411706447601318,
+      "y": 1.9025532007217407,
+      "label": "SYS-008: NotificationService",
+      "source_color_group": "system",
+      "demo_role": "graph_noise",
+      "doc_type": "system"
+    },
+    {
+      "doc_id": "SYS-009",
+      "x": 5.732044696807861,
+      "y": 4.4232635498046875,
+      "label": "SYS-009: StreamingOrchestrator",
+      "source_color_group": "system",
+      "demo_role": "hybrid_evidence",
+      "doc_type": "system"
+    }
+  ],
+  "query_projections": [
+    {
+      "query_id": "Q1",
+      "label": "Q1: Which services are affected by the decis\u2026",
+      "x": 0.014330280013382435,
+      "y": 0.8809520602226257
+    },
+    {
+      "query_id": "Q2",
+      "label": "Q2: Why was the original approach to payment\u2026",
+      "x": 3.5850629806518555,
+      "y": 1.8255336284637451
+    },
+    {
+      "query_id": "Q3",
+      "label": "Q3: How does the platform's content delivery\u2026",
+      "x": 6.884820461273193,
+      "y": 3.7345728874206543
+    }
+  ]
+}

@@ -20,7 +20,7 @@
 # ============================================================
 
 .PHONY: setup run-backend run-frontend run-demo run-ingestion run-vector-index \
-        run-observability test lint format reset help
+        run-visualization run-observability test lint format reset help
 
 # ── Setup ───────────────────────────────────────────────────
 setup:
@@ -53,6 +53,10 @@ run-ingestion:
 run-vector-index:
 	@echo "==> Building vector index..."
 	cd backend && uv run python -m vector.run
+
+run-visualization:
+	@echo "==> Building UMAP corpus visualization..."
+	cd backend && uv run python -m visual.run
 
 run-observability:
 	@echo "==> Starting Phoenix observability on http://localhost:6006 ..."
@@ -107,6 +111,7 @@ help:
 	@echo "  run-demo           Run backend + frontend concurrently"
 	@echo "  run-ingestion      Run ingestion pipeline"
 	@echo "  run-vector-index   Build vector index from chunks"
+	@echo "  run-visualization  Build UMAP corpus visualization"
 	@echo "  run-observability  Start Phoenix tracing UI on :6006"
 	@echo "  test               Run all tests"
 	@echo "  test-backend       Run backend tests only"

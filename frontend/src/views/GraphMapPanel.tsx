@@ -1,0 +1,270 @@
+/**
+ * GraphMapPanel — Cytoscape.js knowledge graph visualization.
+ *
+ * Fetches GET /corpus/graph on mount. Uses a plain useRef+useEffect approach
+ * (no React wrapper library) to initialise and manage the Cytoscape instance.
+ * Nodes are colored by source_color_group; edges show relation_type labels.
+ * When `result` changes, selected_context doc_ids are highlighted with a gold
+ * border and increased size.
+ */
+
+import cytoscape from "cytoscape";
+import { useEffect, useRef, useState } from "react";
+import type { QueryResult } from "../state/queryStore";
+
+// ── API response types ────────────────────────────────────────────────────────
+interface GraphNode {
+  id: string;
+  label: string;
+  source_color_group: string;
+  demo_role: string;
+}
+
+interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  relation_type: string;
+}
+
+interface GraphData {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
+// ── Color map (mirrors EmbeddingMapPanel) ─────────────────────────────────────
+const COLOR_MAP: Record<string, string> = {
+  adr: "#6366f1",
+  incident: "#ef4444",
+  system: "#06b6d4",
+  policy: "#a855f7",
+  committee: "#f59e0b",
+  unknown: "#6b7280",
+};
+
+function colorFor(group: string): string {
+  return COLOR_MAP[group] ?? COLOR_MAP.unknown;
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
+interface Props {
+  result?: QueryResult | null;
+}
+
+export default function GraphMapPanel({ result }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const cyRef = useRef<cytoscape.Core | null>(null);
+  const [graphData, setGraphData] = useState<GraphData | null>(null);
+  const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
+
+  // Fetch graph data once
+  useEffect(() => {
+    fetch("/api/corpus/graph")
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<GraphData>;
+      })
+      .then((d) => {
+        setGraphData(d);
+        setStatus("ok");
+      })
+      .catch(() => setStatus("error"));
+  }, []);
+
+  // Initialise Cytoscape when data arrives and container is ready
+  useEffect(() => {
+    if (status !== "ok" || !graphData || !containerRef.current) return;
+
+    const elements: cytoscape.ElementDefinition[] = [
+      ...graphData.nodes.map((n) => ({
+        group: "nodes" as const,
+        data: {
+          id: n.id,
+          label: n.label.replace(/^[A-Z]+-\d+:\s*/, ""),
+          full_label: n.label,
+          source_color_group: n.source_color_group,
+          demo_role: n.demo_role,
+        },
+      })),
+      ...graphData.edges.map((e) => ({
+        group: "edges" as const,
+        data: {
+          id: e.id,
+          source: e.source,
+          target: e.target,
+          label: e.relation_type.replace(/_/g, " "),
+        },
+      })),
+    ];
+
+    const cy = cytoscape({
+      container: containerRef.current,
+      elements,
+      style: [
+        {
+          selector: "node",
+          style: {
+            "background-color": (ele: cytoscape.NodeSingular) =>
+              colorFor(ele.data("source_color_group") as string),
+            label: "data(label)",
+            color: "#e2e8f0",
+            "font-size": "9px",
+            "text-valign": "center",
+            "text-halign": "center",
+            "text-wrap": "wrap",
+            "text-max-width": "60px",
+            width: 36,
+            height: 36,
+            "border-width": 1.5,
+            "border-color": "#1e293b",
+            "overlay-padding": "4px",
+          },
+        },
+        {
+          selector: "node.highlighted",
+          style: {
+            "border-width": 3,
+            "border-color": "#fbbf24",
+            width: 48,
+            height: 48,
+            "font-size": "10px",
+            "z-index": 10,
+          },
+        },
+        {
+          selector: "edge",
+          style: {
+            width: 1.2,
+            "line-color": "#334155",
+            "target-arrow-color": "#475569",
+            "target-arrow-shape": "triangle",
+            "curve-style": "bezier",
+            label: "data(label)",
+            color: "#64748b",
+            "font-size": "7px",
+            "text-rotation": "autorotate",
+            "text-margin-y": -6,
+            opacity: 0.7,
+          },
+        },
+        {
+          selector: "edge.highlighted",
+          style: {
+            "line-color": "#fbbf24",
+            "target-arrow-color": "#fbbf24",
+            opacity: 1,
+            width: 2,
+          },
+        },
+      ],
+      layout: {
+        name: "cose",
+        animate: false,
+        randomize: false,
+        nodeRepulsion: () => 8000,
+        idealEdgeLength: () => 80,
+        gravity: 0.25,
+        numIter: 1000,
+      },
+      userZoomingEnabled: true,
+      userPanningEnabled: true,
+      boxSelectionEnabled: false,
+      minZoom: 0.2,
+      maxZoom: 4,
+    });
+
+    // Tooltip on hover
+    cy.on("mouseover", "node", (evt) => {
+      const node = evt.target as cytoscape.NodeSingular;
+      node.style("label", node.data("full_label") as string);
+    });
+    cy.on("mouseout", "node", (evt) => {
+      const node = evt.target as cytoscape.NodeSingular;
+      node.style("label", node.data("label") as string);
+    });
+
+    cyRef.current = cy;
+
+    return () => {
+      cy.destroy();
+      cyRef.current = null;
+    };
+  }, [status, graphData]);
+
+  // Apply highlights when result changes
+  useEffect(() => {
+    const cy = cyRef.current;
+    if (!cy) return;
+
+    cy.elements().removeClass("highlighted");
+
+    if (!result) return;
+
+    const selectedDocIds = new Set(
+      result.selected_context
+        .map((c) => c.doc_id)
+        .filter((d): d is string => Boolean(d))
+    );
+
+    cy.nodes().forEach((node) => {
+      if (selectedDocIds.has(node.id())) {
+        node.addClass("highlighted");
+        // Also highlight connected edges among selected nodes
+        node.connectedEdges().forEach((edge) => {
+          const src = edge.source().id();
+          const tgt = edge.target().id();
+          if (selectedDocIds.has(src) && selectedDocIds.has(tgt)) {
+            edge.addClass("highlighted");
+          }
+        });
+      }
+    });
+  }, [result]);
+
+  if (status === "loading") {
+    return (
+      <div className="flex items-center justify-center h-96 text-demo-text-muted text-demo-sm">
+        Loading graph…
+      </div>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <div className="flex items-center justify-center h-96 text-red-400 text-demo-sm">
+        Failed to load knowledge graph.
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full rounded-lg overflow-hidden border border-demo-border bg-demo-surface">
+      {/* Legend */}
+      <div className="flex flex-wrap gap-3 px-4 py-2 border-b border-demo-border text-demo-xs">
+        {(
+          [
+            ["adr", "ADR"],
+            ["system", "System"],
+            ["incident", "Incident"],
+            ["policy", "Policy"],
+            ["committee", "Committee"],
+          ] as const
+        ).map(([group, name]) => (
+          <span key={group} className="flex items-center gap-1">
+            <span
+              className="inline-block w-2.5 h-2.5 rounded-full"
+              style={{ backgroundColor: colorFor(group) }}
+            />
+            <span className="text-demo-text-muted">{name}</span>
+          </span>
+        ))}
+        <span className="flex items-center gap-1 ml-2">
+          <span className="inline-block w-2.5 h-2.5 rounded-full border-2 border-amber-400" />
+          <span className="text-amber-400">Selected context</span>
+        </span>
+      </div>
+      {/* Cytoscape container */}
+      <div ref={containerRef} style={{ width: "100%", height: "464px" }} />
+    </div>
+  );
+}

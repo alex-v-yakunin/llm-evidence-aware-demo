@@ -5,13 +5,27 @@ Start with:
     uv run uvicorn main:app --reload --host 0.0.0.0 --port 8000
 """
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from api.corpus import router as corpus_router
 from api.health import router as health_router
 from api.query import router as query_router
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):  # noqa: ARG001
+    """Configure Phoenix / OTel tracing at startup (graceful no-op if Phoenix is not running)."""
+    from observability.setup import setup_phoenix_tracing
+
+    setup_phoenix_tracing()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="LLM Evidence-Aware Demo API",
     description=(
         "Backend for the evidence-aware hybrid retrieval demo. "
@@ -35,3 +49,4 @@ app.add_middleware(
 
 app.include_router(health_router)
 app.include_router(query_router)
+app.include_router(corpus_router)

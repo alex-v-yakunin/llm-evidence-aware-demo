@@ -1,4 +1,4 @@
-"""Orchestration runner — clean Phase 7–12 query-to-answer facade.
+"""Orchestration runner — clean Phase 7–13 query-to-answer facade.
 
 ``run_query(query, mode)`` drives the full pipeline:
 
@@ -8,6 +8,7 @@
   4. Provenance links for selected context documents
   5. Claim-based upstream lineage traversal (Phase 11, SC-L2/L3)
   6. Execution trace spans (Phase 12)
+  7. Phoenix / OTel spans emitted at the API layer (Phase 13)
 
 The function returns a plain ``dict`` matching the ``QueryResponse`` schema so
 that tests, demo scripts, and the API endpoint can all consume it without
@@ -38,19 +39,18 @@ def run_query(
                interpretation and concept-mismatch exclusion.
 
     Returns:
-        Dict with keys matching ``QueryResponse`` (Phase 12):
+        Dict with keys matching ``QueryResponse`` (Phase 13):
         ``query``, ``mode``, ``trace_id``, ``semantic_interpretation``,
         ``retrieved_candidates``, ``selected_context``, ``answer_text``,
         ``claims``, ``evidence_links``, ``provenance_links``,
         ``lineage_links``, ``excluded_relevant_items``, ``trace_spans``,
         ``phase``, ``note``.
     """
-    from trace.recorder import TraceRecorder
-
     from api.query import _graph_candidates, _resolve_anchors, _vector_candidates
     from evidence.linker import build_lineage_links_for_claims, build_provenance_links
     from evidence.selector import select_evidence
     from models.semantic import SemanticInterpretation
+    from trace.recorder import TraceRecorder
 
     trace_id = str(uuid.uuid4())
     recorder = TraceRecorder()
@@ -151,9 +151,8 @@ def run_query(
         "lineage_links": build_lineage_links_for_claims(claims),
         "excluded_relevant_items": excluded_relevant_items,
         "trace_spans": recorder.build(),
-        "phase": "12",
+        "phase": "13",
         "note": (
-            "Phase 12: execution trace spans live — per-step timing and metadata "
-            "for every pipeline stage."
+            "Phase 13: Phoenix / OTel spans emitted alongside in-app execution trace."
         ),
     }

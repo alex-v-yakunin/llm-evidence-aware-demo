@@ -3,6 +3,7 @@
 from storage.paths import (
     CHUNKS_PATH,
     DATA_PROCESSED_DIR,
+    DATA_VISUAL_DIR,
     DATASET_RAW_DIR,
     DOCUMENT_LABELS_PATH,
     EDGES_PATH,
@@ -11,6 +12,7 @@ from storage.paths import (
     PROVENANCE_PATH,
     RELATIONS_PATH,
     SEMANTIC_MODEL_PATH,
+    UMAP_COORDS_PATH,
     VECTOR_INDEX_PATH,
     VISUALIZATION_LABELS_PATH,
     ensure_processed_dir,
@@ -35,6 +37,7 @@ from storage.writer import (
 __all__ = [
     "CHUNKS_PATH",
     "DATA_PROCESSED_DIR",
+    "DATA_VISUAL_DIR",
     "DATASET_RAW_DIR",
     "DOCUMENT_LABELS_PATH",
     "EDGES_PATH",
@@ -43,6 +46,7 @@ __all__ = [
     "PROVENANCE_PATH",
     "RELATIONS_PATH",
     "SEMANTIC_MODEL_PATH",
+    "UMAP_COORDS_PATH",
     "VECTOR_INDEX_PATH",
     "VISUALIZATION_LABELS_PATH",
     "ensure_processed_dir",

@@ -1,4 +1,4 @@
-"""Query endpoint — Phase 12: execution trace spans added to every response.
+"""Query endpoint — Phase 13: Phoenix / OTel spans wired alongside in-app trace.
 
 Phase progression:
   Phase 6: SemanticInterpretation is live for hybrid_with_semantic_model mode.
@@ -8,6 +8,7 @@ Phase progression:
   Phase 10: Claims, answer text, evidence links, provenance/lineage all wired.
   Phase 11: lineage_links upgraded to claim-based upstream_lineage() traversal.
   Phase 12: trace_spans added — per-step execution trace for every mode.
+  Phase 13: OTel spans emitted to Phoenix alongside Phase 12 TraceRecorder spans.
 """
 
 import uuid
@@ -53,10 +54,9 @@ class QueryResponse(BaseModel):
     lineage_links: list[dict]
     excluded_relevant_items: list[dict]
     trace_spans: list[dict]
-    phase: str = "12"
+    phase: str = "13"
     note: str = (
-        "Phase 12: execution trace spans live — per-step timing and metadata "
-        "for every pipeline stage."
+        "Phase 13: Phoenix / OTel spans emitted alongside in-app execution trace."
     )
 
 
@@ -113,110 +113,146 @@ def _graph_candidates(query: str, max_hops: int = 2) -> list[dict]:
 def run_query(request: QueryRequest) -> QueryResponse:
     """Run a query through the evidence-aware retrieval pipeline.
 
-    Phase 12: every response includes ``trace_spans`` — a sequential list of
-    per-step execution spans (span_name, duration_ms, inputs, outputs).
+    Phase 13: every request emits OTel spans to Phoenix (best-effort, no-op
+    when Phoenix is not running) in addition to the Phase 12 ``trace_spans``
+    included in the response.
 
-    Spans produced per mode:
-      vector:                      vector_search, evidence_selection
-      graph:                       graph_expansion, evidence_selection
-      hybrid:                      vector_search, graph_expansion, reranking,
-                                   evidence_selection
-      hybrid_with_semantic_model:  vector_search, semantic_interpretation,
-                                   graph_expansion, reranking, evidence_selection
+    OTel span hierarchy per mode:
+      vector:                   query → vector_search, evidence_selection
+      graph:                    query → graph_expansion, evidence_selection
+      hybrid:                   query → hybrid_retrieval, evidence_selection
+      hybrid_with_semantic_model: query → hybrid_retrieval, evidence_selection
+
+    Phase 12 TraceRecorder spans (in-app display) are unchanged.
     """
+    from evidence.linker import build_lineage_links_for_claims, build_provenance_links
+    from evidence.selector import select_evidence
+    from observability.tracer import get_tracer
     from trace.recorder import TraceRecorder
 
     trace_id = str(uuid.uuid4())
     recorder = TraceRecorder()
+    tracer = get_tracer()
 
     semantic_interpretation: SemanticInterpretation | None = None
     retrieved_candidates: list[dict] = []
     selected_context: list[dict] = []
     excluded_relevant_items: list[dict] = []
 
-    if request.mode == "vector":
-        with recorder.span(
-            "vector_search",
-            {"query": request.query[:120], "top_k": 10},
-        ) as s:
-            hits = _vector_candidates(request.query, top_k=10)
-            top = hits[0] if hits else {}
-            s.set_outputs(
-                {
-                    "hits_count": len(hits),
-                    "top_hit": top.get("doc_id") or top.get("chunk_id", "—"),
-                    "top_score": round(top.get("score", 0.0), 4) if hits else None,
-                }
-            )
-        retrieved_candidates = hits
-        selected_context = hits[:5]
-
-    elif request.mode == "graph":
-        anchors = _resolve_anchors(request.query)
-        with recorder.span(
-            "graph_expansion",
-            {"anchor_ids": anchors, "max_hops": 2},
-        ) as s:
-            hits = _graph_candidates(request.query, max_hops=2)
-            s.set_outputs(
-                {
-                    "nodes_count": len(hits),
-                    "doc_ids": list({h.get("doc_id", "") for h in hits if "doc_id" in h}),
-                }
-            )
-        retrieved_candidates = hits
-        selected_context = hits
-
-    elif request.mode == "hybrid_with_semantic_model":
-        from hybrid.orchestrator import run_hybrid
-
-        result = run_hybrid(
-            request.query,
-            use_semantic_model=True,
-            recorder=recorder,
-        )
-        semantic_interpretation = result["semantic_interpretation"]
-        retrieved_candidates = result["retrieved_candidates"]
-        selected_context = result["selected_context"]
-        excluded_relevant_items = result["excluded_relevant_items"]
-
-    else:
-        # mode == "hybrid"
-        from hybrid.orchestrator import run_hybrid
-
-        result = run_hybrid(
-            request.query,
-            use_semantic_model=False,
-            recorder=recorder,
-        )
-        semantic_interpretation = result["semantic_interpretation"]
-        retrieved_candidates = result["retrieved_candidates"]
-        selected_context = result["selected_context"]
-        excluded_relevant_items = result["excluded_relevant_items"]
-
-    # Evidence model (Phase 10) — deterministic, registry-driven
-    from evidence.linker import build_lineage_links_for_claims, build_provenance_links
-    from evidence.selector import select_evidence
-
-    with recorder.span(
-        "evidence_selection",
-        {
-            "query_id": _identify_query_id(request.query),
+    with tracer.start_as_current_span(
+        "query",
+        attributes={
+            "query": request.query[:200],
             "mode": request.mode,
-            "context_docs": [c.get("doc_id", "") for c in selected_context if "doc_id" in c],
+            "query_id": _identify_query_id(request.query),
+            "trace_id": trace_id,
         },
-    ) as s:
-        ev = select_evidence(request.query, request.mode, selected_context)
-        claims = ev["claims"]
-        support_counts = _count_support(claims)
-        s.set_outputs(
+    ) as root_span:
+        if request.mode == "vector":
+            with recorder.span(
+                "vector_search",
+                {"query": request.query[:120], "top_k": 10},
+            ) as s:
+                with tracer.start_as_current_span(
+                    "vector_search", attributes={"top_k": 10}
+                ):
+                    hits = _vector_candidates(request.query, top_k=10)
+                top = hits[0] if hits else {}
+                s.set_outputs(
+                    {
+                        "hits_count": len(hits),
+                        "top_hit": top.get("doc_id") or top.get("chunk_id", "—"),
+                        "top_score": round(top.get("score", 0.0), 4) if hits else None,
+                    }
+                )
+            retrieved_candidates = hits
+            selected_context = hits[:5]
+
+        elif request.mode == "graph":
+            anchors = _resolve_anchors(request.query)
+            with recorder.span(
+                "graph_expansion",
+                {"anchor_ids": anchors, "max_hops": 2},
+            ) as s:
+                with tracer.start_as_current_span(
+                    "graph_expansion",
+                    attributes={"anchor_ids": str(anchors), "max_hops": 2},
+                ):
+                    hits = _graph_candidates(request.query, max_hops=2)
+                s.set_outputs(
+                    {
+                        "nodes_count": len(hits),
+                        "doc_ids": list({h.get("doc_id", "") for h in hits if "doc_id" in h}),
+                    }
+                )
+            retrieved_candidates = hits
+            selected_context = hits
+
+        elif request.mode == "hybrid_with_semantic_model":
+            from hybrid.orchestrator import run_hybrid
+
+            with tracer.start_as_current_span(
+                "hybrid_retrieval", attributes={"use_semantic_model": True}
+            ):
+                result = run_hybrid(
+                    request.query,
+                    use_semantic_model=True,
+                    recorder=recorder,
+                )
+            semantic_interpretation = result["semantic_interpretation"]
+            retrieved_candidates = result["retrieved_candidates"]
+            selected_context = result["selected_context"]
+            excluded_relevant_items = result["excluded_relevant_items"]
+
+        else:
+            # mode == "hybrid"
+            from hybrid.orchestrator import run_hybrid
+
+            with tracer.start_as_current_span(
+                "hybrid_retrieval", attributes={"use_semantic_model": False}
+            ):
+                result = run_hybrid(
+                    request.query,
+                    use_semantic_model=False,
+                    recorder=recorder,
+                )
+            semantic_interpretation = result["semantic_interpretation"]
+            retrieved_candidates = result["retrieved_candidates"]
+            selected_context = result["selected_context"]
+            excluded_relevant_items = result["excluded_relevant_items"]
+
+        # Evidence model (Phase 10) — deterministic, registry-driven
+        context_doc_ids = [c.get("doc_id", "") for c in selected_context if "doc_id" in c]
+        with recorder.span(
+            "evidence_selection",
             {
-                "claims_count": len(claims),
-                "strong_support": support_counts["strong_support"],
-                "partial_support": support_counts["partial_support"],
-                "unsupported": support_counts["unsupported"],
-            }
-        )
+                "query_id": _identify_query_id(request.query),
+                "mode": request.mode,
+                "context_docs": context_doc_ids,
+            },
+        ) as s:
+            with tracer.start_as_current_span(
+                "evidence_selection",
+                attributes={
+                    "mode": request.mode,
+                    "context_doc_count": len(context_doc_ids),
+                },
+            ):
+                ev = select_evidence(request.query, request.mode, selected_context)
+            claims = ev["claims"]
+            support_counts = _count_support(claims)
+            s.set_outputs(
+                {
+                    "claims_count": len(claims),
+                    "strong_support": support_counts["strong_support"],
+                    "partial_support": support_counts["partial_support"],
+                    "unsupported": support_counts["unsupported"],
+                }
+            )
+
+        root_span.set_attribute("claims_count", len(claims))
+        root_span.set_attribute("strong_support", support_counts["strong_support"])
+        root_span.set_attribute("unsupported", support_counts["unsupported"])
 
     prov_doc_ids = [c["doc_id"] for c in selected_context if "doc_id" in c]
 
