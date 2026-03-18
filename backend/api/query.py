@@ -1,10 +1,12 @@
-"""Query endpoint — Phase 8: real graph retrieval for mode=='graph'.
+"""Query endpoint — Phase 9: hybrid retrieval live for mode=='hybrid' and
+mode=='hybrid_with_semantic_model'.
 
 Phase progression:
   Phase 6: SemanticInterpretation is live for hybrid_with_semantic_model mode.
   Phase 7: Vector retrieval is live for mode=='vector'.
   Phase 8: Graph traversal is live for mode=='graph'.
-  Phase 11: Full orchestration (hybrid fusion + reranking) will be wired.
+  Phase 9: Hybrid fusion (vector + graph expansion + doc-type reranking) wired.
+  Phase 10: Claims, answer text, evidence links, provenance/lineage will be wired.
 """
 
 import uuid
@@ -14,7 +16,6 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from models.semantic import SemanticInterpretation
-from semantic.interpreter import interpret
 from storage.paths import VECTOR_INDEX_PATH
 
 router = APIRouter(tags=["query"])
@@ -50,10 +51,10 @@ class QueryResponse(BaseModel):
     provenance_links: list[dict]
     lineage_links: list[dict]
     excluded_relevant_items: list[dict]
-    phase: str = "8"
+    phase: str = "9"
     note: str = (
-        "Phase 8: vector and graph retrieval are live. "
-        "Hybrid fusion and full orchestration wired in Phase 11."
+        "Phase 9: hybrid retrieval (vector + graph + reranking) is live. "
+        "Claims, answer generation, provenance, and lineage wired in Phase 10."
     )
 
 
@@ -119,20 +120,23 @@ def _graph_candidates(query: str, max_hops: int = 2) -> list[dict]:
 def run_query(request: QueryRequest) -> QueryResponse:
     """Run a query through the evidence-aware retrieval pipeline.
 
-    Phase 8:
+    Phase 9:
       - mode=='vector': real vector search (top-10 candidates, top-5 context).
         Falls back gracefully if the index has not been built yet.
       - mode=='graph': real BFS graph traversal (max_hops=2, unranked, all
         traversal nodes returned). No scoring — the noise is the demo point.
-      - mode=='hybrid_with_semantic_model': real semantic interpretation;
-        retrieval still stubbed pending Phase 11.
-      - mode=='hybrid': fully stubbed pending Phase 11.
+      - mode=='hybrid': real hybrid pipeline (vector + graph expansion +
+        doc-type-weighted reranking, no semantic filtering).
+      - mode=='hybrid_with_semantic_model': full pipeline with semantic
+        interpretation, exclusion of mismatched docs, graph expansion from
+        remaining seeds, and reranking.
     """
     trace_id = str(uuid.uuid4())
 
     semantic_interpretation: SemanticInterpretation | None = None
     retrieved_candidates: list[dict] = []
     selected_context: list[dict] = []
+    excluded_relevant_items: list[dict] = []
 
     if request.mode == "vector":
         hits = _vector_candidates(request.query, top_k=10)
@@ -145,24 +149,23 @@ def run_query(request: QueryRequest) -> QueryResponse:
         selected_context = hits  # graph mode: all nodes, no reranking — demo noise
 
     elif request.mode == "hybrid_with_semantic_model":
-        semantic_interpretation = interpret(request.query)
-        retrieved_candidates = [
-            {"id": "stub-chunk-001", "text": "[stub] Retrieved candidate 1", "score": 0.91},
-            {"id": "stub-chunk-002", "text": "[stub] Retrieved candidate 2", "score": 0.87},
-        ]
-        selected_context = [
-            {"id": "stub-chunk-001", "text": "[stub] Selected context item 1"},
-        ]
+        from hybrid.orchestrator import run_hybrid
+
+        result = run_hybrid(request.query, use_semantic_model=True)
+        semantic_interpretation = result["semantic_interpretation"]
+        retrieved_candidates = result["retrieved_candidates"]
+        selected_context = result["selected_context"]
+        excluded_relevant_items = result["excluded_relevant_items"]
 
     else:
-        # mode == "hybrid" — stubbed until Phase 11
-        retrieved_candidates = [
-            {"id": "stub-chunk-001", "text": "[stub] Retrieved candidate 1", "score": 0.91},
-            {"id": "stub-chunk-002", "text": "[stub] Retrieved candidate 2", "score": 0.87},
-        ]
-        selected_context = [
-            {"id": "stub-chunk-001", "text": "[stub] Selected context item 1"},
-        ]
+        # mode == "hybrid"
+        from hybrid.orchestrator import run_hybrid
+
+        result = run_hybrid(request.query, use_semantic_model=False)
+        semantic_interpretation = result["semantic_interpretation"]
+        retrieved_candidates = result["retrieved_candidates"]
+        selected_context = result["selected_context"]
+        excluded_relevant_items = result["excluded_relevant_items"]
 
     return QueryResponse(
         query=request.query,
@@ -172,8 +175,8 @@ def run_query(request: QueryRequest) -> QueryResponse:
         retrieved_candidates=retrieved_candidates,
         selected_context=selected_context,
         answer_text=(
-            "[Phase 8 stub] No answer generated yet. "
-            "Orchestration will be implemented in Phase 11."
+            "[Phase 9 stub] No answer generated yet. "
+            "Claims and answer generation will be implemented in Phase 10."
         ),
         claims=[
             ClaimStub(
@@ -186,10 +189,5 @@ def run_query(request: QueryRequest) -> QueryResponse:
         evidence_links=[],
         provenance_links=[],
         lineage_links=[],
-        excluded_relevant_items=[
-            {
-                "id": "stub-missed-001",
-                "reason": "[stub] Would be missed by vector-only retrieval",
-            }
-        ],
+        excluded_relevant_items=excluded_relevant_items,
     )
