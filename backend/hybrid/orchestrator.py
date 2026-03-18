@@ -18,15 +18,24 @@ The critical design difference between Phase 8 (graph-only) and Phase 9
 (hybrid) is the origin of graph anchors. In Phase 8, anchors are keyword-based
 (e.g. "jwt" → ADR-001). Here, anchors are the top-5 unique doc_ids from the
 vector search — entirely query-driven and evidence-grounded.
+
+Phase 12: An optional ``recorder`` (TraceRecorder) can be passed in; when
+present, each sub-step (vector_search, semantic_interpretation, graph_expansion,
+reranking) records a sequential span for the execution trace panel.
 """
 
 from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from graph.traverser import graph_search
 from hybrid.reranker import hybrid_rerank
 from models.semantic import SemanticInterpretation
 from semantic.interpreter import interpret
 from vector.searcher import vector_search
+
+if TYPE_CHECKING:
+    from trace.recorder import TraceRecorder
 
 
 def run_hybrid(
@@ -36,6 +45,7 @@ def run_hybrid(
     top_k: int = 5,
     vector_top_k: int = 10,
     graph_max_hops: int = 1,
+    recorder: TraceRecorder | None = None,
 ) -> dict:
     """Run the full hybrid pipeline and return a structured result dict.
 
@@ -48,6 +58,8 @@ def run_hybrid(
         vector_top_k:       Number of top chunk hits from vector search. Default 10.
         graph_max_hops:     BFS depth for graph expansion. Default 1 (immediate
                             neighbours only — keeps expansion tight and focused).
+        recorder:           Optional TraceRecorder (Phase 12). When provided, each
+                            sub-step records a sequential span.
 
     Returns:
         A dict with keys:
@@ -68,15 +80,49 @@ def run_hybrid(
       9. Return structured result
     """
     # Step 1: Vector search
-    vector_hits: list[dict] = vector_search(query, top_k=vector_top_k)
+    if recorder:
+        with recorder.span(
+            "vector_search",
+            {"query": query[:120], "top_k": vector_top_k},
+        ) as sv:
+            vector_hits: list[dict] = vector_search(query, top_k=vector_top_k)
+            top = vector_hits[0] if vector_hits else {}
+            sv.set_outputs(
+                {
+                    "hits_count": len(vector_hits),
+                    "top_hit": top.get("doc_id") or top.get("chunk_id", "—"),
+                    "top_score": round(top.get("score", 0.0), 4) if vector_hits else None,
+                }
+            )
+    else:
+        vector_hits = vector_search(query, top_k=vector_top_k)
 
     # Step 2 & 3: Optional semantic interpretation + exclusion
     semantic_interpretation: SemanticInterpretation | None = None
     excluded_doc_ids: list[str] = []
 
     if use_semantic_model:
-        semantic_interpretation = interpret(query)
-        excluded_doc_ids = semantic_interpretation.excluded_doc_ids
+        if recorder:
+            with recorder.span(
+                "semantic_interpretation",
+                {"query": query[:120]},
+                notes="Alias resolution and concept-mismatch exclusion",
+            ) as ss:
+                semantic_interpretation = interpret(query)
+                excluded_doc_ids = semantic_interpretation.excluded_doc_ids
+                ss.set_outputs(
+                    {
+                        "canonical_concepts": semantic_interpretation.canonical_concepts,
+                        "resolved_aliases_count": len(
+                            semantic_interpretation.resolved_aliases
+                        ),
+                        "warnings_count": len(semantic_interpretation.semantic_warnings),
+                        "excluded_doc_ids": excluded_doc_ids,
+                    }
+                )
+        else:
+            semantic_interpretation = interpret(query)
+            excluded_doc_ids = semantic_interpretation.excluded_doc_ids
 
     excluded_set = set(excluded_doc_ids)
 
@@ -94,7 +140,23 @@ def run_hybrid(
 
     # Step 5: Graph expansion from top-5 unique vector doc_ids
     graph_nodes: list[dict] = []
-    if graph_seed_ids:
+    if recorder:
+        with recorder.span(
+            "graph_expansion",
+            {
+                "seed_doc_ids": graph_seed_ids,
+                "max_hops": graph_max_hops,
+            },
+        ) as sg:
+            if graph_seed_ids:
+                graph_nodes = graph_search(graph_seed_ids, max_hops=graph_max_hops)
+            sg.set_outputs(
+                {
+                    "nodes_count": len(graph_nodes),
+                    "doc_ids": list({n["doc_id"] for n in graph_nodes if "doc_id" in n}),
+                }
+            )
+    elif graph_seed_ids:
         graph_nodes = graph_search(graph_seed_ids, max_hops=graph_max_hops)
 
     # Step 6: [semantic only] Remove excluded doc_ids from graph nodes
@@ -112,12 +174,35 @@ def run_hybrid(
     )
 
     # Step 8: Rerank
-    selected_context, excluded_relevant_items = hybrid_rerank(
-        vector_hits=vector_hits,
-        graph_nodes=graph_nodes,
-        top_k=top_k,
-        excluded_doc_ids=excluded_doc_ids,
-    )
+    if recorder:
+        with recorder.span(
+            "reranking",
+            {
+                "candidates_count": len(all_candidate_doc_ids),
+                "top_k": top_k,
+                "doc_type_weighted": True,
+            },
+        ) as sr:
+            selected_context, excluded_relevant_items = hybrid_rerank(
+                vector_hits=vector_hits,
+                graph_nodes=graph_nodes,
+                top_k=top_k,
+                excluded_doc_ids=excluded_doc_ids,
+            )
+            sr.set_outputs(
+                {
+                    "selected_count": len(selected_context),
+                    "excluded_count": len(excluded_relevant_items),
+                    "selected_doc_ids": [c.get("doc_id", "") for c in selected_context],
+                }
+            )
+    else:
+        selected_context, excluded_relevant_items = hybrid_rerank(
+            vector_hits=vector_hits,
+            graph_nodes=graph_nodes,
+            top_k=top_k,
+            excluded_doc_ids=excluded_doc_ids,
+        )
 
     return {
         "semantic_interpretation": semantic_interpretation,

@@ -118,6 +118,16 @@ export interface LineageEvent {
   notes?: string | null;
 }
 
+// ── Trace span (Phase 12) ─────────────────────────────────────────────────────
+export interface TraceSpan {
+  span_id: string;
+  span_name: string;
+  duration_ms: number;
+  inputs: Record<string, unknown>;
+  outputs: Record<string, unknown>;
+  notes?: string | null;
+}
+
 export interface QueryResult {
   query: string;
   mode: RetrievalMode;
@@ -131,6 +141,7 @@ export interface QueryResult {
   provenance_links: ProvenanceRecord[];
   lineage_links: LineageEvent[];
   excluded_relevant_items: ExcludedItem[];
+  trace_spans: TraceSpan[];
   phase: string;
   note?: string;
 }

@@ -186,11 +186,11 @@ class TestRunQueryFacade:
         }
         assert required_keys.issubset(result.keys())
 
-    def test_phase_is_11(self):
+    def test_phase_is_11_or_later(self):
         from orchestration import run_query
 
         result = run_query(DEMO_QUERIES["q1"], mode="hybrid")
-        assert result["phase"] == "11"
+        assert int(result["phase"]) >= 11
 
     def test_query_echoed_back(self):
         from orchestration import run_query
@@ -296,12 +296,12 @@ class TestRunQueryFacade:
             "Q3 lineage chain should include semantic_interpretation stage (SC-L3)"
         )
 
-    def test_all_four_modes_return_phase_11(self):
+    def test_all_four_modes_return_phase_11_or_later(self):
         from orchestration import run_query
 
         for mode in ("vector", "graph", "hybrid", "hybrid_with_semantic_model"):
             result = run_query(DEMO_QUERIES["q1"], mode=mode)
-            assert result["phase"] == "11", f"Expected phase='11' for mode={mode}"
+            assert int(result["phase"]) >= 11, f"Expected phase>='11' for mode={mode}"
 
     def test_trace_id_is_uuid_string(self):
         import re

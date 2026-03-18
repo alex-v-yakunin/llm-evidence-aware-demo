@@ -1,12 +1,13 @@
-"""Orchestration runner — clean Phase 7–11 query-to-answer facade.
+"""Orchestration runner — clean Phase 7–12 query-to-answer facade.
 
 ``run_query(query, mode)`` drives the full pipeline:
 
   1. Semantic interpretation (if mode includes semantic model)
-  2. Retrieval  (vector / graph / hybrid)
+  2. Retrieval  (vector / graph / hybrid), with per-step trace spans
   3. Evidence selection & answer assembly (Phase 10 registry)
   4. Provenance links for selected context documents
   5. Claim-based upstream lineage traversal (Phase 11, SC-L2/L3)
+  6. Execution trace spans (Phase 12)
 
 The function returns a plain ``dict`` matching the ``QueryResponse`` schema so
 that tests, demo scripts, and the API endpoint can all consume it without
@@ -37,18 +38,22 @@ def run_query(
                interpretation and concept-mismatch exclusion.
 
     Returns:
-        Dict with keys matching ``QueryResponse``:
+        Dict with keys matching ``QueryResponse`` (Phase 12):
         ``query``, ``mode``, ``trace_id``, ``semantic_interpretation``,
         ``retrieved_candidates``, ``selected_context``, ``answer_text``,
         ``claims``, ``evidence_links``, ``provenance_links``,
-        ``lineage_links``, ``excluded_relevant_items``, ``phase``, ``note``.
+        ``lineage_links``, ``excluded_relevant_items``, ``trace_spans``,
+        ``phase``, ``note``.
     """
-    from api.query import _graph_candidates, _vector_candidates
+    from trace.recorder import TraceRecorder
+
+    from api.query import _graph_candidates, _resolve_anchors, _vector_candidates
     from evidence.linker import build_lineage_links_for_claims, build_provenance_links
     from evidence.selector import select_evidence
     from models.semantic import SemanticInterpretation
 
     trace_id = str(uuid.uuid4())
+    recorder = TraceRecorder()
 
     semantic_interpretation: SemanticInterpretation | None = None
     retrieved_candidates: list[dict] = []
@@ -56,19 +61,42 @@ def run_query(
     excluded_relevant_items: list[dict] = []
 
     if mode == "vector":
-        hits = _vector_candidates(query, top_k=10)
+        with recorder.span(
+            "vector_search",
+            {"query": query[:120], "top_k": 10},
+        ) as s:
+            hits = _vector_candidates(query, top_k=10)
+            top = hits[0] if hits else {}
+            s.set_outputs(
+                {
+                    "hits_count": len(hits),
+                    "top_hit": top.get("doc_id") or top.get("chunk_id", "—"),
+                    "top_score": round(top.get("score", 0.0), 4) if hits else None,
+                }
+            )
         retrieved_candidates = hits
         selected_context = hits[:5]
 
     elif mode == "graph":
-        hits = _graph_candidates(query, max_hops=2)
+        anchors = _resolve_anchors(query)
+        with recorder.span(
+            "graph_expansion",
+            {"anchor_ids": anchors, "max_hops": 2},
+        ) as s:
+            hits = _graph_candidates(query, max_hops=2)
+            s.set_outputs(
+                {
+                    "nodes_count": len(hits),
+                    "doc_ids": list({h.get("doc_id", "") for h in hits if "doc_id" in h}),
+                }
+            )
         retrieved_candidates = hits
         selected_context = hits
 
     elif mode == "hybrid_with_semantic_model":
         from hybrid.orchestrator import run_hybrid
 
-        result = run_hybrid(query, use_semantic_model=True)
+        result = run_hybrid(query, use_semantic_model=True, recorder=recorder)
         semantic_interpretation = result["semantic_interpretation"]
         retrieved_candidates = result["retrieved_candidates"]
         selected_context = result["selected_context"]
@@ -77,13 +105,34 @@ def run_query(
     else:
         from hybrid.orchestrator import run_hybrid
 
-        result = run_hybrid(query, use_semantic_model=False)
+        result = run_hybrid(query, use_semantic_model=False, recorder=recorder)
         semantic_interpretation = result["semantic_interpretation"]
         retrieved_candidates = result["retrieved_candidates"]
         selected_context = result["selected_context"]
         excluded_relevant_items = result["excluded_relevant_items"]
 
-    ev = select_evidence(query, mode, selected_context)
+    with recorder.span(
+        "evidence_selection",
+        {
+            "mode": mode,
+            "context_docs": [c.get("doc_id", "") for c in selected_context if "doc_id" in c],
+        },
+    ) as s:
+        ev = select_evidence(query, mode, selected_context)
+        claims = ev["claims"]
+        support_counts: dict[str, int] = {"strong_support": 0, "partial_support": 0, "weak_support": 0, "unsupported": 0}
+        for c in claims:
+            strength = c.get("support_strength", "unsupported")
+            support_counts[strength] = support_counts.get(strength, 0) + 1
+        s.set_outputs(
+            {
+                "claims_count": len(claims),
+                "strong_support": support_counts["strong_support"],
+                "partial_support": support_counts["partial_support"],
+                "unsupported": support_counts["unsupported"],
+            }
+        )
+
     prov_doc_ids = [c["doc_id"] for c in selected_context if "doc_id" in c]
 
     return {
@@ -96,14 +145,15 @@ def run_query(
         "retrieved_candidates": retrieved_candidates,
         "selected_context": selected_context,
         "answer_text": ev["answer_text"],
-        "claims": ev["claims"],
+        "claims": claims,
         "evidence_links": ev["evidence_links"],
         "provenance_links": build_provenance_links(prov_doc_ids),
-        "lineage_links": build_lineage_links_for_claims(ev["claims"]),
+        "lineage_links": build_lineage_links_for_claims(claims),
         "excluded_relevant_items": excluded_relevant_items,
-        "phase": "11",
+        "trace_spans": recorder.build(),
+        "phase": "12",
         "note": (
-            "Phase 11: claim-based lineage — upstream_lineage() traversal per "
-            "anchor claim gives full answer-to-source chain (SC-L2, SC-L3)."
+            "Phase 12: execution trace spans live — per-step timing and metadata "
+            "for every pipeline stage."
         ),
     }

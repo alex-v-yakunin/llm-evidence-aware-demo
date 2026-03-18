@@ -1,4 +1,4 @@
-"""Query endpoint — Phase 11: claim-based lineage upgrade.
+"""Query endpoint — Phase 12: execution trace spans added to every response.
 
 Phase progression:
   Phase 6: SemanticInterpretation is live for hybrid_with_semantic_model mode.
@@ -7,6 +7,7 @@ Phase progression:
   Phase 9: Hybrid fusion (vector + graph expansion + doc-type reranking) wired.
   Phase 10: Claims, answer text, evidence links, provenance/lineage all wired.
   Phase 11: lineage_links upgraded to claim-based upstream_lineage() traversal.
+  Phase 12: trace_spans added — per-step execution trace for every mode.
 """
 
 import uuid
@@ -51,10 +52,11 @@ class QueryResponse(BaseModel):
     provenance_links: list[dict]
     lineage_links: list[dict]
     excluded_relevant_items: list[dict]
-    phase: str = "11"
+    trace_spans: list[dict]
+    phase: str = "12"
     note: str = (
-        "Phase 11: claim-based lineage — upstream_lineage() traversal per anchor "
-        "claim gives full answer-to-source chain (SC-L2, SC-L3)."
+        "Phase 12: execution trace spans live — per-step timing and metadata "
+        "for every pipeline stage."
     )
 
 
@@ -78,16 +80,7 @@ def _vector_candidates(query: str, top_k: int = 10) -> list[dict]:
 
 
 def _resolve_anchors(query: str) -> list[str]:
-    """Keyword-based anchor resolution for demo queries.
-
-    Deterministically maps query text to graph anchor doc IDs. This is
-    intentionally simple — Phase 11 (hybrid orchestration) will replace this
-    with vector-seeded anchors.
-
-    Q1 anchors to ADR-001 (JWT auth decision)
-    Q2 anchors to ADR-007 (current payment processing decision)
-    Q3 anchors to SYS-007 (CDNService)
-    """
+    """Keyword-based anchor resolution for demo queries."""
     q = query.lower()
     anchors: list[str] = []
 
@@ -120,18 +113,21 @@ def _graph_candidates(query: str, max_hops: int = 2) -> list[dict]:
 def run_query(request: QueryRequest) -> QueryResponse:
     """Run a query through the evidence-aware retrieval pipeline.
 
-    Phase 9:
-      - mode=='vector': real vector search (top-10 candidates, top-5 context).
-        Falls back gracefully if the index has not been built yet.
-      - mode=='graph': real BFS graph traversal (max_hops=2, unranked, all
-        traversal nodes returned). No scoring — the noise is the demo point.
-      - mode=='hybrid': real hybrid pipeline (vector + graph expansion +
-        doc-type-weighted reranking, no semantic filtering).
-      - mode=='hybrid_with_semantic_model': full pipeline with semantic
-        interpretation, exclusion of mismatched docs, graph expansion from
-        remaining seeds, and reranking.
+    Phase 12: every response includes ``trace_spans`` — a sequential list of
+    per-step execution spans (span_name, duration_ms, inputs, outputs).
+
+    Spans produced per mode:
+      vector:                      vector_search, evidence_selection
+      graph:                       graph_expansion, evidence_selection
+      hybrid:                      vector_search, graph_expansion, reranking,
+                                   evidence_selection
+      hybrid_with_semantic_model:  vector_search, semantic_interpretation,
+                                   graph_expansion, reranking, evidence_selection
     """
+    from trace.recorder import TraceRecorder
+
     trace_id = str(uuid.uuid4())
+    recorder = TraceRecorder()
 
     semantic_interpretation: SemanticInterpretation | None = None
     retrieved_candidates: list[dict] = []
@@ -139,19 +135,46 @@ def run_query(request: QueryRequest) -> QueryResponse:
     excluded_relevant_items: list[dict] = []
 
     if request.mode == "vector":
-        hits = _vector_candidates(request.query, top_k=10)
+        with recorder.span(
+            "vector_search",
+            {"query": request.query[:120], "top_k": 10},
+        ) as s:
+            hits = _vector_candidates(request.query, top_k=10)
+            top = hits[0] if hits else {}
+            s.set_outputs(
+                {
+                    "hits_count": len(hits),
+                    "top_hit": top.get("doc_id") or top.get("chunk_id", "—"),
+                    "top_score": round(top.get("score", 0.0), 4) if hits else None,
+                }
+            )
         retrieved_candidates = hits
         selected_context = hits[:5]
 
     elif request.mode == "graph":
-        hits = _graph_candidates(request.query, max_hops=2)
+        anchors = _resolve_anchors(request.query)
+        with recorder.span(
+            "graph_expansion",
+            {"anchor_ids": anchors, "max_hops": 2},
+        ) as s:
+            hits = _graph_candidates(request.query, max_hops=2)
+            s.set_outputs(
+                {
+                    "nodes_count": len(hits),
+                    "doc_ids": list({h.get("doc_id", "") for h in hits if "doc_id" in h}),
+                }
+            )
         retrieved_candidates = hits
-        selected_context = hits  # graph mode: all nodes, no reranking — demo noise
+        selected_context = hits
 
     elif request.mode == "hybrid_with_semantic_model":
         from hybrid.orchestrator import run_hybrid
 
-        result = run_hybrid(request.query, use_semantic_model=True)
+        result = run_hybrid(
+            request.query,
+            use_semantic_model=True,
+            recorder=recorder,
+        )
         semantic_interpretation = result["semantic_interpretation"]
         retrieved_candidates = result["retrieved_candidates"]
         selected_context = result["selected_context"]
@@ -161,7 +184,11 @@ def run_query(request: QueryRequest) -> QueryResponse:
         # mode == "hybrid"
         from hybrid.orchestrator import run_hybrid
 
-        result = run_hybrid(request.query, use_semantic_model=False)
+        result = run_hybrid(
+            request.query,
+            use_semantic_model=False,
+            recorder=recorder,
+        )
         semantic_interpretation = result["semantic_interpretation"]
         retrieved_candidates = result["retrieved_candidates"]
         selected_context = result["selected_context"]
@@ -171,7 +198,26 @@ def run_query(request: QueryRequest) -> QueryResponse:
     from evidence.linker import build_lineage_links_for_claims, build_provenance_links
     from evidence.selector import select_evidence
 
-    ev = select_evidence(request.query, request.mode, selected_context)
+    with recorder.span(
+        "evidence_selection",
+        {
+            "query_id": _identify_query_id(request.query),
+            "mode": request.mode,
+            "context_docs": [c.get("doc_id", "") for c in selected_context if "doc_id" in c],
+        },
+    ) as s:
+        ev = select_evidence(request.query, request.mode, selected_context)
+        claims = ev["claims"]
+        support_counts = _count_support(claims)
+        s.set_outputs(
+            {
+                "claims_count": len(claims),
+                "strong_support": support_counts["strong_support"],
+                "partial_support": support_counts["partial_support"],
+                "unsupported": support_counts["unsupported"],
+            }
+        )
+
     prov_doc_ids = [c["doc_id"] for c in selected_context if "doc_id" in c]
 
     return QueryResponse(
@@ -182,9 +228,40 @@ def run_query(request: QueryRequest) -> QueryResponse:
         retrieved_candidates=retrieved_candidates,
         selected_context=selected_context,
         answer_text=ev["answer_text"],
-        claims=[ClaimStub(**c) for c in ev["claims"]],
+        claims=[ClaimStub(**c) for c in claims],
         evidence_links=ev["evidence_links"],
         provenance_links=build_provenance_links(prov_doc_ids),
-        lineage_links=build_lineage_links_for_claims(ev["claims"]),
+        lineage_links=build_lineage_links_for_claims(claims),
         excluded_relevant_items=excluded_relevant_items,
+        trace_spans=recorder.build(),
     )
+
+
+# ---------------------------------------------------------------------------
+# Internal helpers
+# ---------------------------------------------------------------------------
+
+
+def _identify_query_id(query: str) -> str:
+    """Map a raw query string to Q1/Q2/Q3 for trace span inputs."""
+    q = query.lower()
+    if "jwt" in q or "authentication" in q:
+        return "Q1"
+    if "payment" in q or "replaced" in q or "supersed" in q:
+        return "Q2"
+    if "cdn" in q or "subscriber" in q or "content delivery" in q:
+        return "Q3"
+    return "unknown"
+
+
+def _count_support(claims: list[dict]) -> dict:
+    counts: dict[str, int] = {
+        "strong_support": 0,
+        "partial_support": 0,
+        "weak_support": 0,
+        "unsupported": 0,
+    }
+    for c in claims:
+        strength = c.get("support_strength", "unsupported")
+        counts[strength] = counts.get(strength, 0) + 1
+    return counts

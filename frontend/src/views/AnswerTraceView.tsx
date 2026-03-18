@@ -1,6 +1,8 @@
 import PlaceholderPanel from "../components/PlaceholderPanel";
-import type { SupportStrength } from "../state/queryStore";
+import type { SupportStrength, TraceSpan } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
+
+// ── Support strength ──────────────────────────────────────────────────────────
 
 const SUPPORT_BADGE: Record<SupportStrength, string> = {
   strong_support: "badge-green",
@@ -9,10 +11,127 @@ const SUPPORT_BADGE: Record<SupportStrength, string> = {
   unsupported: "badge-red",
 };
 
+// ── Span step color map ───────────────────────────────────────────────────────
+
+const SPAN_BADGE: Record<string, string> = {
+  vector_search: "badge bg-demo-accent-amber/20 text-demo-accent-amber",
+  graph_expansion: "badge bg-demo-accent-cyan/20 text-demo-accent-cyan",
+  reranking: "badge bg-demo-accent-green/20 text-demo-accent-green",
+  semantic_interpretation: "badge bg-demo-accent-violet/20 text-demo-accent-violet",
+  evidence_selection: "badge bg-demo-accent/20 text-demo-accent",
+};
+
+function spanBadgeClass(spanName: string): string {
+  return SPAN_BADGE[spanName] ?? "badge bg-demo-muted/20 text-demo-text-muted";
+}
+
+const SPAN_DOT: Record<string, string> = {
+  vector_search: "border-demo-accent-amber bg-demo-accent-amber/20",
+  graph_expansion: "border-demo-accent-cyan bg-demo-accent-cyan/20",
+  reranking: "border-demo-accent-green bg-demo-accent-green/20",
+  semantic_interpretation: "border-demo-accent-violet bg-demo-accent-violet/30",
+  evidence_selection: "border-demo-accent bg-demo-accent/20",
+};
+
+function spanDotClass(spanName: string): string {
+  return SPAN_DOT[spanName] ?? "border-demo-border bg-demo-bg";
+}
+
+// ── Format helpers ────────────────────────────────────────────────────────────
+
+function formatDuration(ms: number): string {
+  if (ms < 1) return `${(ms).toFixed(2)} ms`;
+  if (ms < 1000) return `${ms.toFixed(1)} ms`;
+  return `${(ms / 1000).toFixed(2)} s`;
+}
+
+function formatValue(v: unknown): string {
+  if (v === null || v === undefined) return "—";
+  if (Array.isArray(v)) {
+    if (v.length === 0) return "[]";
+    if (v.length <= 4) return v.join(", ");
+    return `${v.slice(0, 3).join(", ")} +${v.length - 3} more`;
+  }
+  return String(v);
+}
+
+// ── Metadata grid (inputs / outputs) ─────────────────────────────────────────
+
+function MetaGrid({ data, label }: { data: Record<string, unknown>; label: string }) {
+  const entries = Object.entries(data).filter(([, v]) => v !== null && v !== undefined);
+  if (entries.length === 0) return null;
+
+  return (
+    <div>
+      <p className="text-[10px] uppercase tracking-wider text-demo-text-muted font-medium mb-1">
+        {label}
+      </p>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+        {entries.map(([k, v]) => (
+          <div key={k} className="flex items-baseline gap-1 min-w-0">
+            <span className="text-[10px] text-demo-text-muted shrink-0">{k}:</span>
+            <span
+              className="text-[10px] font-mono text-demo-text truncate"
+              title={formatValue(v)}
+            >
+              {formatValue(v)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Single span row ───────────────────────────────────────────────────────────
+
+function SpanRow({ span, isLast }: { span: TraceSpan; isLast: boolean }) {
+  return (
+    <div className="flex gap-3">
+      {/* Timeline dot + connector */}
+      <div className="flex flex-col items-center shrink-0">
+        <div
+          className={[
+            "w-3 h-3 rounded-full border-2 mt-0.5",
+            spanDotClass(span.span_name),
+          ].join(" ")}
+        />
+        {!isLast && <div className="w-px flex-1 bg-demo-border mt-1" />}
+      </div>
+
+      {/* Content */}
+      <div className="pb-4 flex-1 min-w-0 space-y-2">
+        {/* Header row */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className={spanBadgeClass(span.span_name)}>
+            {span.span_name.replace(/_/g, " ")}
+          </span>
+          <span className="badge bg-demo-muted/20 text-demo-text-muted text-xs font-mono">
+            {formatDuration(span.duration_ms)}
+          </span>
+          {span.notes && (
+            <span className="text-xs text-demo-text-muted italic truncate">{span.notes}</span>
+          )}
+        </div>
+
+        {/* Inputs / Outputs */}
+        <div className="grid grid-cols-2 gap-3">
+          <MetaGrid data={span.inputs} label="inputs" />
+          <MetaGrid data={span.outputs} label="outputs" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main view ─────────────────────────────────────────────────────────────────
+
 export default function AnswerTraceView() {
   const { result } = useQueryStore();
 
   if (result) {
+    const totalMs = result.trace_spans.reduce((acc, s) => acc + s.duration_ms, 0);
+
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
@@ -43,9 +162,7 @@ export default function AnswerTraceView() {
         {/* Claims */}
         {result.claims.length > 0 && (
           <div className="panel">
-            <p className="panel-title">
-              Claims ({result.claims.length})
-            </p>
+            <p className="panel-title">Claims ({result.claims.length})</p>
             <div className="space-y-2">
               {result.claims.map((claim) => (
                 <div
@@ -67,14 +184,32 @@ export default function AnswerTraceView() {
           </div>
         )}
 
-        {/* Execution trace placeholder — Phase 12 */}
-        <div className="panel border-demo-border/50">
-          <p className="panel-title text-demo-text-muted">Execution Trace</p>
-          <p className="text-demo-sm text-demo-text-muted">
-            Step-by-step execution trace will be visible in Phase 12. Each span (semantic
-            interpretation, vector retrieval, graph expansion, reranking, evidence assembly)
-            will appear here with latency and key metadata.
-          </p>
+        {/* Execution trace */}
+        <div className="panel">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <p className="panel-title mb-0">
+              Execution Trace ({result.trace_spans.length} spans)
+            </p>
+            {totalMs > 0 && (
+              <span className="badge bg-demo-muted/20 text-demo-text-muted text-xs font-mono">
+                total {formatDuration(totalMs)}
+              </span>
+            )}
+          </div>
+
+          {result.trace_spans.length === 0 ? (
+            <p className="text-demo-sm text-demo-text-muted">No trace spans recorded.</p>
+          ) : (
+            <div>
+              {result.trace_spans.map((span, i) => (
+                <SpanRow
+                  key={span.span_id + i}
+                  span={span}
+                  isLast={i === result.trace_spans.length - 1}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -84,14 +219,14 @@ export default function AnswerTraceView() {
     <PlaceholderPanel
       title="Answer / Trace"
       phase="Phases 11–12"
-      purpose="Shows the final answer with its claims, the full execution trace step by step, and which evidence was excluded or missed in the current mode."
+      purpose="Shows the final answer with its claims and the step-by-step execution trace — name, duration, inputs, and outputs for every pipeline stage."
       accentColor="text-demo-text"
       willShow={[
         "Final answer text assembled from claim support",
         "Answer decomposed into individual verifiable claims",
         "Support strength per claim across retrieval modes",
-        "Execution trace: query → semantic → retrieval → evidence → answer (Phase 12)",
-        "Excluded / missed evidence items",
+        "Execution trace: each pipeline step with timing and key metadata",
+        "Steps shown: vector_search, semantic_interpretation, graph_expansion, reranking, evidence_selection",
       ]}
     />
   );
