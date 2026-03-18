@@ -14,16 +14,18 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
+    "cytoscape": "^3.29.2",
+    "plotly.js": "^2.33.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.23.1",
-    "zustand": "^4.5.2",
-    "plotly.js": "^2.33.0",
     "react-plotly.js": "^2.6.0",
-    "cytoscape": "^3.29.2",
-    "clsx": "^2.1.1"
+    "react-router-dom": "^6.23.1",
+    "zustand": "^4.5.2"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
     "@types/cytoscape": "^3.21.7",
     "@types/plotly.js": "^2.33.0",
     "@types/react": "^18.3.3",

@@ -132,7 +132,7 @@ export default function Layout() {
       {/* ── Footer ──────────────────────────────────────────────────────── */}
       <footer className="bg-demo-surface border-t border-demo-border px-6 py-2 shrink-0">
         <div className="max-w-screen-2xl mx-auto flex items-center justify-between text-xs text-demo-text-muted">
-          <span>Phase 14 — Corpus Visualization</span>
+          <span>Phase 15 — Demo UI</span>
           <span>Backend: localhost:8000 · Phoenix: localhost:6006</span>
         </div>
       </footer>

@@ -24,6 +24,13 @@ function stageBadgeClass(stageName: string): string {
   return STAGE_BADGE[stageName] ?? "badge bg-demo-muted/20 text-demo-text-muted";
 }
 
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function intersect(a: string[], b: string[]): string[] {
+  const setB = new Set(b);
+  return a.filter((id) => setB.has(id));
+}
+
 // ── Provenance card ───────────────────────────────────────────────────────────
 
 function ProvenanceCard({ record }: { record: ProvenanceRecord }) {
@@ -88,16 +95,24 @@ function ProvenanceCard({ record }: { record: ProvenanceRecord }) {
 
 function LineageEventRow({
   event,
+  nextEvent,
   isLast,
 }: {
   event: LineageEvent;
+  nextEvent?: LineageEvent;
   isLast: boolean;
 }) {
   const isSemantic = event.stage_name === "semantic_interpretation";
 
+  // Edge IDs = IDs in this event's input_object_ids that were produced by the
+  // next event's output_object_ids — visualises the flow "next produced → this consumed"
+  const edgeIds = nextEvent
+    ? intersect(event.input_object_ids, nextEvent.output_object_ids)
+    : [];
+
   return (
     <div className="flex gap-3">
-      {/* Connector line */}
+      {/* Connector column */}
       <div className="flex flex-col items-center">
         <div
           className={[
@@ -108,7 +123,34 @@ function LineageEventRow({
           ].join(" ")}
         />
         {!isLast && (
-          <div className="w-px flex-1 bg-demo-border mt-1" />
+          <div className="flex flex-col items-center w-full flex-1 mt-1">
+            {/* Top segment of connector line */}
+            <div className="w-px flex-1 bg-demo-border" />
+            {/* Edge-ID pills — show which object IDs flowed between this stage
+                and the next (earlier) stage in the upstream chain */}
+            {edgeIds.length > 0 && (
+              <div
+                className="flex flex-col gap-0.5 py-1 items-center"
+                data-testid="edge-ids"
+              >
+                {edgeIds.slice(0, 3).map((id) => (
+                  <span
+                    key={id}
+                    className="font-mono text-[9px] text-demo-accent-cyan/80 bg-demo-accent-cyan/10 border border-demo-accent-cyan/20 rounded px-1 whitespace-nowrap"
+                  >
+                    {id}
+                  </span>
+                ))}
+                {edgeIds.length > 3 && (
+                  <span className="text-[9px] text-demo-text-muted">
+                    +{edgeIds.length - 3}
+                  </span>
+                )}
+              </div>
+            )}
+            {/* Bottom segment of connector line */}
+            <div className="w-px flex-1 bg-demo-border" />
+          </div>
         )}
       </div>
 
@@ -121,6 +163,7 @@ function LineageEventRow({
             : "",
         ].join(" ")}
       >
+        {/* Stage badge + job ID */}
         <div className="flex items-center gap-2 flex-wrap mb-1">
           <span className={stageBadgeClass(event.stage_name)}>
             {event.stage_name.replace(/_/g, " ")}
@@ -132,26 +175,56 @@ function LineageEventRow({
           )}
         </div>
 
+        {/* Notes */}
         {event.notes && (
-          <p className="text-xs text-demo-text leading-relaxed">{event.notes}</p>
+          <p className="text-xs text-demo-text leading-relaxed mb-1">{event.notes}</p>
         )}
 
-        {/* Object IDs */}
-        <div className="mt-1 flex flex-wrap gap-1">
-          {event.output_object_ids.slice(0, 4).map((id) => (
-            <span
-              key={id}
-              className="text-[10px] font-mono text-demo-text-muted bg-demo-bg rounded px-1"
-            >
-              {id}
+        {/* Consumed (input) IDs */}
+        {event.input_object_ids.length > 0 && (
+          <div className="mt-1 flex flex-wrap items-center gap-1">
+            <span className="text-[9px] text-demo-text-muted uppercase tracking-wider mr-0.5">
+              ← in
             </span>
-          ))}
-          {event.output_object_ids.length > 4 && (
-            <span className="text-[10px] text-demo-text-muted">
-              +{event.output_object_ids.length - 4} more
+            {event.input_object_ids.slice(0, 4).map((id) => (
+              <span
+                key={id}
+                data-testid="input-id"
+                className="text-[10px] font-mono text-demo-accent-cyan/70 bg-demo-accent-cyan/5 border border-demo-accent-cyan/15 rounded px-1"
+              >
+                {id}
+              </span>
+            ))}
+            {event.input_object_ids.length > 4 && (
+              <span className="text-[10px] text-demo-text-muted">
+                +{event.input_object_ids.length - 4}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Produced (output) IDs */}
+        {event.output_object_ids.length > 0 && (
+          <div className="mt-1 flex flex-wrap items-center gap-1">
+            <span className="text-[9px] text-demo-text-muted uppercase tracking-wider mr-0.5">
+              → out
             </span>
-          )}
-        </div>
+            {event.output_object_ids.slice(0, 4).map((id) => (
+              <span
+                key={id}
+                data-testid="output-id"
+                className="text-[10px] font-mono text-demo-accent-green/70 bg-demo-accent-green/5 border border-demo-accent-green/15 rounded px-1"
+              >
+                {id}
+              </span>
+            ))}
+            {event.output_object_ids.length > 4 && (
+              <span className="text-[10px] text-demo-text-muted">
+                +{event.output_object_ids.length - 4}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -236,6 +309,7 @@ export default function ProvenanceLineageView() {
                   <LineageEventRow
                     key={ev.event_id}
                     event={ev}
+                    nextEvent={result.lineage_links[i + 1]}
                     isLast={i === result.lineage_links.length - 1}
                   />
                 ))}
