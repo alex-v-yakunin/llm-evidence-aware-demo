@@ -1,12 +1,11 @@
-"""Query endpoint — Phase 9: hybrid retrieval live for mode=='hybrid' and
-mode=='hybrid_with_semantic_model'.
+"""Query endpoint — Phase 10: evidence model live for all retrieval modes.
 
 Phase progression:
   Phase 6: SemanticInterpretation is live for hybrid_with_semantic_model mode.
   Phase 7: Vector retrieval is live for mode=='vector'.
   Phase 8: Graph traversal is live for mode=='graph'.
   Phase 9: Hybrid fusion (vector + graph expansion + doc-type reranking) wired.
-  Phase 10: Claims, answer text, evidence links, provenance/lineage will be wired.
+  Phase 10: Claims, answer text, evidence links, provenance/lineage all wired.
 """
 
 import uuid
@@ -51,10 +50,10 @@ class QueryResponse(BaseModel):
     provenance_links: list[dict]
     lineage_links: list[dict]
     excluded_relevant_items: list[dict]
-    phase: str = "9"
+    phase: str = "10"
     note: str = (
-        "Phase 9: hybrid retrieval (vector + graph + reranking) is live. "
-        "Claims, answer generation, provenance, and lineage wired in Phase 10."
+        "Phase 10: evidence model live — claims, evidence links, provenance, "
+        "and lineage populated for all retrieval modes."
     )
 
 
@@ -167,6 +166,13 @@ def run_query(request: QueryRequest) -> QueryResponse:
         selected_context = result["selected_context"]
         excluded_relevant_items = result["excluded_relevant_items"]
 
+    # Evidence model (Phase 10) — deterministic, registry-driven
+    from evidence.linker import build_lineage_links, build_provenance_links
+    from evidence.selector import select_evidence
+
+    ev = select_evidence(request.query, request.mode, selected_context)
+    prov_doc_ids = [c["doc_id"] for c in selected_context if "doc_id" in c]
+
     return QueryResponse(
         query=request.query,
         mode=request.mode,
@@ -174,20 +180,10 @@ def run_query(request: QueryRequest) -> QueryResponse:
         semantic_interpretation=semantic_interpretation,
         retrieved_candidates=retrieved_candidates,
         selected_context=selected_context,
-        answer_text=(
-            "[Phase 9 stub] No answer generated yet. "
-            "Claims and answer generation will be implemented in Phase 10."
-        ),
-        claims=[
-            ClaimStub(
-                claim_id="stub-claim-001",
-                claim_text="[stub] Example claim derived from the query.",
-                support_strength="unsupported",
-                evidence_ids=[],
-            )
-        ],
-        evidence_links=[],
-        provenance_links=[],
-        lineage_links=[],
+        answer_text=ev["answer_text"],
+        claims=[ClaimStub(**c) for c in ev["claims"]],
+        evidence_links=ev["evidence_links"],
+        provenance_links=build_provenance_links(prov_doc_ids),
+        lineage_links=build_lineage_links(prov_doc_ids),
         excluded_relevant_items=excluded_relevant_items,
     )
