@@ -39,3 +39,6 @@ frontend/.npm
 # Large runtime artifacts not needed at build time
 artifacts/
 docs/
+
+# Tests — not needed inside the backend runtime image
+tests/
