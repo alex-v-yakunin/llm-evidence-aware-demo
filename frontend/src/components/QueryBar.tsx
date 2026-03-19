@@ -15,7 +15,8 @@ export default function QueryBar() {
     if (!query.trim() || isLoading) return;
 
     setLoading(true);
-    setError(null);
+    // Yield to the browser so it can paint the skeleton before the fetch fires.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     try {
       const result = await runQuery({ query: query.trim(), mode });
       setResult(result);
