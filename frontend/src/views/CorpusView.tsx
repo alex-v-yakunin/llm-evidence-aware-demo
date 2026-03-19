@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQueryStore } from "../state/queryStore";
 import EmbeddingMapPanel from "./EmbeddingMapPanel";
 import GraphMapPanel from "./GraphMapPanel";
@@ -6,16 +7,18 @@ import GraphMapPanel from "./GraphMapPanel";
 type CorpusViewMode = "embedding" | "graph";
 
 export default function CorpusView() {
+  const { t } = useTranslation();
   const [viewMode, setViewMode] = useState<CorpusViewMode>("embedding");
   const result = useQueryStore((s) => s.result);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-demo-2xl font-bold text-demo-accent-cyan">Corpus</h2>
+    <div className="flex flex-col h-full min-h-0">
+      <div className="flex items-center justify-between shrink-0 mb-4">
+        <h2 className="text-demo-2xl font-bold text-demo-accent-cyan" title={t("corpus.titleTitle")}>{t("corpus.title")}</h2>
         <div className="flex gap-2">
           <button
             onClick={() => setViewMode("embedding")}
+            title={t("corpus.embeddingMapTitle")}
             className={[
               "px-4 py-1.5 rounded border text-demo-sm font-medium transition-colors",
               viewMode === "embedding"
@@ -23,10 +26,11 @@ export default function CorpusView() {
                 : "text-demo-text-muted border-demo-border hover:border-demo-muted",
             ].join(" ")}
           >
-            Embedding Map (UMAP)
+            {t("corpus.embeddingMap")}
           </button>
           <button
             onClick={() => setViewMode("graph")}
+            title={t("corpus.graphMapTitle")}
             className={[
               "px-4 py-1.5 rounded border text-demo-sm font-medium transition-colors",
               viewMode === "graph"
@@ -34,16 +38,18 @@ export default function CorpusView() {
                 : "text-demo-text-muted border-demo-border hover:border-demo-muted",
             ].join(" ")}
           >
-            Graph Map
+            {t("corpus.graphMap")}
           </button>
         </div>
       </div>
 
-      {viewMode === "embedding" ? (
-        <EmbeddingMapPanel result={result} />
-      ) : (
-        <GraphMapPanel result={result} />
-      )}
+      <div className="flex-1 min-h-0 flex flex-col">
+        {viewMode === "embedding" ? (
+          <EmbeddingMapPanel result={result} />
+        ) : (
+          <GraphMapPanel result={result} />
+        )}
+      </div>
     </div>
   );
 }

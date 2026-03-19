@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
 import type { LineageEvent, ProvenanceRecord } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
@@ -34,6 +35,7 @@ function intersect(a: string[], b: string[]): string[] {
 // ── Provenance card ───────────────────────────────────────────────────────────
 
 function ProvenanceCard({ record }: { record: ProvenanceRecord }) {
+  const { t } = useTranslation();
   const hasTrustNote = record.trust_note != null && record.trust_note !== "";
 
   return (
@@ -80,7 +82,7 @@ function ProvenanceCard({ record }: { record: ProvenanceRecord }) {
 
       {/* Trust note (SC-P3/P4) — amber highlighted when present */}
       {hasTrustNote && (
-        <div className="flex gap-2 rounded bg-demo-accent-amber/10 border border-demo-accent-amber/30 p-2">
+        <div className="flex gap-2 rounded bg-demo-accent-amber/10 border border-demo-accent-amber/30 p-2" title={t("provenance.trustNoteBlockTitle")}>
           <span className="text-demo-accent-amber text-sm shrink-0">⚠</span>
           <p className="text-xs text-demo-accent-amber leading-relaxed">
             {record.trust_note}
@@ -233,6 +235,7 @@ function LineageEventRow({
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export default function ProvenanceLineageView() {
+  const { t } = useTranslation();
   const { result } = useQueryStore();
 
   const hasData =
@@ -249,29 +252,28 @@ export default function ProvenanceLineageView() {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-demo-2xl font-bold text-demo-accent-violet">
-            Provenance / Lineage
+          <h2 className="text-demo-2xl font-bold text-demo-accent-violet" title={t("provenance.titleTitle")}>
+            {t("provenance.title")}
           </h2>
           <div className="flex items-center gap-2 flex-wrap">
             {trustNoteCount > 0 && (
-              <span className="badge badge-amber">
-                {trustNoteCount} trust note{trustNoteCount !== 1 ? "s" : ""}
+              <span className="badge badge-amber" title={t("provenance.trustNotesTitle")}>
+                {trustNoteCount} {trustNoteCount === 1 ? t("provenance.trustNote") : t("provenance.trustNotes")}
               </span>
             )}
-            <span className="badge badge-violet">Phase {result.phase}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Provenance column */}
-          <div className="panel">
+          <div className="panel" title={t("provenance.provenanceTitle")}>
             <p className="panel-title text-demo-accent-violet">
-              Provenance ({result.provenance_links.length})
+              {t("provenance.provenance")} ({result.provenance_links.length})
             </p>
 
             {result.provenance_links.length === 0 ? (
               <p className="text-demo-sm text-demo-text-muted">
-                No provenance records for current context.
+                {t("provenance.noProvenance")}
               </p>
             ) : (
               <div className="space-y-3">
@@ -283,15 +285,15 @@ export default function ProvenanceLineageView() {
           </div>
 
           {/* Lineage column */}
-          <div className="panel">
+          <div className="panel" title={t("provenance.lineageTitle")}>
             <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
               <p className="panel-title text-demo-accent-violet mb-0">
-                Lineage ({result.lineage_links.length} events)
+                {t("provenance.lineage")} ({result.lineage_links.length} events)
               </p>
               {stageNames.length > 0 && (
                 <div className="flex flex-wrap gap-1">
                   {stageNames.map((s) => (
-                    <span key={s} className={`${stageBadgeClass(s)} text-[10px]`}>
+                    <span key={s} className={`${stageBadgeClass(s)} text-[10px]`} title={`${s.replace(/_/g, " ")}`}>
                       {s.replace(/_/g, " ")}
                     </span>
                   ))}
@@ -301,7 +303,7 @@ export default function ProvenanceLineageView() {
 
             {result.lineage_links.length === 0 ? (
               <p className="text-demo-sm text-demo-text-muted">
-                No lineage events for current context.
+                {t("provenance.noLineage")}
               </p>
             ) : (
               <div>
@@ -325,27 +327,25 @@ export default function ProvenanceLineageView() {
     <div className="space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <PlaceholderPanel
-          title="Provenance"
-          phase="Phase 4"
-          purpose="Shows where each evidence item came from: source document, extraction activity, producing agent, and trust notes."
+          title={t("provenance.provenance")}
+          purpose={t("placeholderContent.provenance.purpose")}
           accentColor="text-demo-accent-violet"
           willShow={[
-            "Source document and extraction activity",
-            "Producing agent (pipeline step or human)",
-            "Approving agent",
-            "Trust note — highlighted amber when authority is in question (ADR-003: dissolved Finance Committee)",
+            t("placeholderContent.provenance.item1"),
+            t("placeholderContent.provenance.item2"),
+            t("placeholderContent.provenance.item3"),
+            t("placeholderContent.provenance.item4"),
           ]}
         />
 
         <PlaceholderPanel
-          title="Lineage"
-          phase="Phase 5"
-          purpose="Shows how source data moved through the pipeline: ingestion → chunking → indexing → retrieval → evidence → answer."
+          title={t("provenance.lineage")}
+          purpose={t("placeholderContent.lineage.purpose")}
           accentColor="text-demo-accent-violet"
           willShow={[
-            "Stage chain: raw_ingestion → chunking → vector_indexing → retrieval_execution → evidence_selection",
-            "Semantic interpretation stage highlighted in Q3 (SC-L3)",
-            "Answer-to-source chain for Q2 (INC-002 → COM-001 → ADR-007)",
+            t("placeholderContent.lineage.item1"),
+            t("placeholderContent.lineage.item2"),
+            t("placeholderContent.lineage.item3"),
           ]}
         />
       </div>

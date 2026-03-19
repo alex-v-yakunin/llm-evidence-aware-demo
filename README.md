@@ -178,6 +178,17 @@ Full API documentation will be available at `http://localhost:8000/docs` once th
 
 ---
 
+## Documentation
+
+| Doc | Description |
+|-----|-------------|
+| [docs/demo_guide.md](docs/demo_guide.md) | **Step-by-step UI walkthrough** with examples and screenshot embeds ([PDF](docs/demo_guide.pdf)) |
+| [docs/demo_script.md](docs/demo_script.md) | Presenter script for the talk |
+| [docs/demo_queries.md](docs/demo_queries.md) | Canonical queries and expected behavior |
+| [docs/demo_screenshots/README.md](docs/demo_screenshots/README.md) | Screenshot checklist |
+
+---
+
 ## Troubleshooting
 
 **`make run-demo` hangs or fails:**

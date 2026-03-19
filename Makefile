@@ -39,7 +39,7 @@ run-backend:
 
 run-frontend:
 	@echo "==> Starting frontend on http://localhost:5173 ..."
-	cd frontend && npm run dev
+	cd frontend && npm run dev || true
 
 run-demo:
 	@echo "==> Starting backend and frontend concurrently..."
@@ -60,7 +60,7 @@ run-visualization:
 
 run-observability:
 	@echo "==> Starting Phoenix observability on http://localhost:6006 ..."
-	cd backend && uv run python -m phoenix.server.main --port 6006
+	cd backend && uv run phoenix serve --port 6006
 
 # ── Test ────────────────────────────────────────────────────
 test: test-backend test-frontend

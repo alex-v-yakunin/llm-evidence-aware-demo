@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
 import type { Claim, EvidenceLink, SupportStrength } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
@@ -11,18 +12,12 @@ const SUPPORT_BADGE: Record<SupportStrength, string> = {
   unsupported: "badge-red",
 };
 
-const SUPPORT_LABEL: Record<SupportStrength, string> = {
-  strong_support: "Strong",
-  partial_support: "Partial",
-  weak_support: "Weak",
-  unsupported: "Unsupported",
-};
-
 // ── Evidence sub-items ────────────────────────────────────────────────────────
 
 function ChunkEvidenceRow({ link }: { link: EvidenceLink }) {
+  const { t } = useTranslation();
   return (
-    <div className="rounded bg-demo-bg p-2.5 border border-demo-accent-green/20 space-y-1">
+    <div className="rounded bg-demo-bg p-2.5 border border-demo-accent-green/20 space-y-1" title={t("evidence.chunkTitle")}>
       <div className="flex items-center gap-2 flex-wrap">
         <span className="badge badge-green text-xs">{link.doc_id}</span>
         {link.doc_type && (
@@ -46,8 +41,9 @@ function ChunkEvidenceRow({ link }: { link: EvidenceLink }) {
 }
 
 function RelationEvidenceRow({ link }: { link: EvidenceLink }) {
+  const { t } = useTranslation();
   return (
-    <div className="rounded bg-demo-bg p-2.5 border border-demo-accent-cyan/20 flex items-center gap-2 flex-wrap">
+    <div className="rounded bg-demo-bg p-2.5 border border-demo-accent-cyan/20 flex items-center gap-2 flex-wrap" title={t("evidence.relationTitle")}>
       <span className="badge bg-demo-accent-cyan/15 text-demo-accent-cyan text-xs shrink-0">
         relation
       </span>
@@ -61,12 +57,13 @@ function RelationEvidenceRow({ link }: { link: EvidenceLink }) {
 }
 
 function MissingEvidenceRow({ link }: { link: EvidenceLink }) {
+  const { t } = useTranslation();
   return (
-    <div className="rounded bg-demo-accent-amber/5 p-2.5 border border-demo-accent-amber/30 space-y-1">
+    <div className="rounded bg-demo-accent-amber/5 p-2.5 border border-demo-accent-amber/30 space-y-1" title={t("evidence.evidenceNotRetrievedTitle")}>
       <div className="flex items-center gap-1.5">
         <span className="text-demo-accent-amber text-xs">⚠</span>
         <span className="text-xs font-medium text-demo-accent-amber">
-          Evidence not retrieved in this mode
+          {t("evidence.evidenceNotRetrieved")}
         </span>
       </div>
       {link.reason && (
@@ -107,6 +104,7 @@ function ClaimCard({
   claim: Claim;
   evidenceLinks: EvidenceLink[];
 }) {
+  const { t } = useTranslation();
   const linksForClaim = evidenceLinks.filter((l) => l.claim_id === claim.claim_id);
 
   return (
@@ -117,8 +115,9 @@ function ClaimCard({
         </p>
         <span
           className={`badge ${SUPPORT_BADGE[claim.support_strength]} shrink-0`}
+          title={t(`support.${claim.support_strength}_tooltip`)}
         >
-          {SUPPORT_LABEL[claim.support_strength]}
+          {t(`support.${claim.support_strength}`)}
         </span>
       </div>
 
@@ -143,6 +142,7 @@ function ClaimCard({
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export default function EvidenceView() {
+  const { t } = useTranslation();
   const { result } = useQueryStore();
 
   if (result && result.claims.length > 0) {
@@ -156,19 +156,18 @@ export default function EvidenceView() {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-demo-2xl font-bold text-demo-accent-green">Evidence</h2>
+          <h2 className="text-demo-2xl font-bold text-demo-accent-green" title={t("evidence.titleTitle")}>{t("evidence.title")}</h2>
           <div className="flex items-center gap-2 flex-wrap">
             {strongCount > 0 && (
-              <span className="badge badge-green">
-                {strongCount} strong
+              <span className="badge badge-green" title={t("evidence.strongTitle")}>
+                {strongCount} {t("evidence.strong")}
               </span>
             )}
             {unsupportedCount > 0 && (
-              <span className="badge badge-red">
-                {unsupportedCount} unsupported
+              <span className="badge badge-red" title={t("evidence.unsupportedTitle")}>
+                {unsupportedCount} {t("evidence.unsupported")}
               </span>
             )}
-            <span className="badge badge-green">Phase {result.phase}</span>
           </div>
         </div>
 
@@ -187,16 +186,15 @@ export default function EvidenceView() {
 
   return (
     <PlaceholderPanel
-      title="Evidence"
-      phase="Phase 10"
-      purpose="Shows claim-by-claim evidence support: what chunks and relations support each claim, support strength, and what claims are unsupported."
+      title={t("evidence.title")}
+      purpose={t("placeholderContent.evidence.purpose")}
       accentColor="text-demo-accent-green"
       willShow={[
-        "Each answer decomposed into individual claims",
-        "Support strength per claim: strong / partial / weak / unsupported",
-        "Source chunks linked to each claim with text excerpts",
-        "Supporting graph relations per claim (SC-E6)",
-        "Unsupported claims with explanation of why evidence is missing",
+        t("placeholderContent.evidence.item1"),
+        t("placeholderContent.evidence.item2"),
+        t("placeholderContent.evidence.item3"),
+        t("placeholderContent.evidence.item4"),
+        t("placeholderContent.evidence.item5"),
       ]}
     />
   );

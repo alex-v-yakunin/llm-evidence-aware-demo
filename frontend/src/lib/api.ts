@@ -33,7 +33,7 @@ export interface HealthResponse {
 }
 
 export function checkHealth(): Promise<HealthResponse> {
-  return request<HealthResponse>("/health");
+  return request<HealthResponse>("/api/health");
 }
 
 export interface QueryRequest {
@@ -42,7 +42,7 @@ export interface QueryRequest {
 }
 
 export function runQuery(req: QueryRequest): Promise<QueryResult> {
-  return request<QueryResult>("/query", {
+  return request<QueryResult>("/api/query", {
     method: "POST",
     body: JSON.stringify(req),
   });

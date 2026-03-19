@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { useTranslation } from "react-i18next";
 import { RETRIEVAL_MODES, RetrievalMode, useQueryStore } from "../state/queryStore";
 
 interface ModeSelectorProps {
@@ -20,12 +21,20 @@ const MODE_COLORS_ACTIVE: Record<RetrievalMode, string> = {
   hybrid_with_semantic_model: "bg-demo-accent/20 text-demo-accent border-demo-accent",
 };
 
+const MODE_I18N_KEY: Record<RetrievalMode, string> = {
+  vector: "vector",
+  graph: "graph",
+  hybrid: "hybrid",
+  hybrid_with_semantic_model: "hybrid_semantic",
+};
+
 export default function ModeSelector({ disabled = false }: ModeSelectorProps) {
+  const { t } = useTranslation();
   const { mode, setMode } = useQueryStore();
 
   return (
     <div className="flex gap-2 flex-wrap">
-      {RETRIEVAL_MODES.map(({ value, label }) => (
+      {RETRIEVAL_MODES.map(({ value }) => (
         <button
           key={value}
           onClick={() => setMode(value)}
@@ -35,9 +44,9 @@ export default function ModeSelector({ disabled = false }: ModeSelectorProps) {
             "disabled:opacity-40 disabled:cursor-not-allowed",
             mode === value ? MODE_COLORS_ACTIVE[value] : MODE_COLORS[value]
           )}
-          title={`Retrieval mode: ${label}`}
+          title={t(`modes.${MODE_I18N_KEY[value]}.title`)}
         >
-          {label}
+          {t(`modes.${MODE_I18N_KEY[value]}.label`)}
         </button>
       ))}
     </div>

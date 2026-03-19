@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next";
+
 interface PlaceholderPanelProps {
   title: string;
-  phase: string;
   purpose: string;
   willShow: string[];
   accentColor?: string;
@@ -8,11 +9,11 @@ interface PlaceholderPanelProps {
 
 export default function PlaceholderPanel({
   title,
-  phase,
   purpose,
   willShow,
   accentColor = "text-demo-accent",
 }: PlaceholderPanelProps) {
+  const { t } = useTranslation();
   return (
     <div className="panel h-full min-h-[400px] flex flex-col gap-4">
       <div className="flex items-start justify-between">
@@ -20,14 +21,11 @@ export default function PlaceholderPanel({
           <h2 className={`text-demo-2xl font-bold ${accentColor}`}>{title}</h2>
           <p className="text-demo-sm text-demo-text-muted mt-1">{purpose}</p>
         </div>
-        <span className="badge badge-accent whitespace-nowrap shrink-0 ml-4">
-          Implemented in {phase}
-        </span>
       </div>
 
       <div className="border border-demo-border rounded-lg p-4 bg-demo-bg/50">
         <p className="text-demo-sm font-medium text-demo-text-muted mb-3 uppercase tracking-wider">
-          This panel will show:
+          {t("placeholder.thisPanelWillShow")}
         </p>
         <ul className="space-y-2">
           {willShow.map((item, i) => (
@@ -41,11 +39,7 @@ export default function PlaceholderPanel({
 
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center text-demo-text-muted">
-          <div className="text-5xl mb-3 opacity-20">⬡</div>
-          <p className="text-demo-sm">Panel content will be populated in {phase}.</p>
-          <p className="text-demo-sm mt-1">
-            Run a query to see stub data from the Phase 0 backend.
-          </p>
+          <div className="text-5xl opacity-20">⬡</div>
         </div>
       </div>
     </div>

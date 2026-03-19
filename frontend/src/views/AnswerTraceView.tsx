@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
 import type { SupportStrength, TraceSpan } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
@@ -86,6 +87,8 @@ function MetaGrid({ data, label }: { data: Record<string, unknown>; label: strin
 // ── Single span row ───────────────────────────────────────────────────────────
 
 function SpanRow({ span, isLast }: { span: TraceSpan; isLast: boolean }) {
+  const { t } = useTranslation();
+  const title = t(`answer.span_${span.span_name}`);
   return (
     <div className="flex gap-3">
       {/* Timeline dot + connector */}
@@ -103,7 +106,10 @@ function SpanRow({ span, isLast }: { span: TraceSpan; isLast: boolean }) {
       <div className="pb-4 flex-1 min-w-0 space-y-2">
         {/* Header row */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className={spanBadgeClass(span.span_name)}>
+          <span
+            className={spanBadgeClass(span.span_name)}
+            title={title}
+          >
             {span.span_name.replace(/_/g, " ")}
           </span>
           <span className="badge bg-demo-muted/20 text-demo-text-muted text-xs font-mono">
@@ -127,6 +133,7 @@ function SpanRow({ span, isLast }: { span: TraceSpan; isLast: boolean }) {
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export default function AnswerTraceView() {
+  const { t } = useTranslation();
   const { result } = useQueryStore();
 
   if (result) {
@@ -135,34 +142,26 @@ export default function AnswerTraceView() {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="text-demo-2xl font-bold text-demo-text">Answer / Trace</h2>
+          <h2 className="text-demo-2xl font-bold text-demo-text" title={t("answer.titleTitle")}>{t("answer.title")}</h2>
           <div className="flex gap-2 flex-wrap">
-            <span className="badge bg-demo-muted/30 text-demo-text-muted font-mono text-xs">
+            <span className="badge bg-demo-muted/30 text-demo-text-muted font-mono text-xs" title={t("answer.traceIdTitle")}>
               {result.trace_id}
             </span>
-            <span className="badge badge-accent">Phase {result.phase}</span>
           </div>
         </div>
 
         {/* Answer text */}
-        <div className="panel border-l-4 border-l-demo-accent/60">
+        <div className="panel border-l-4 border-l-demo-accent/60" title={t("answer.answerTitle")}>
           <p className="text-demo-sm text-demo-text-muted mb-2 uppercase tracking-wider font-medium">
-            Answer
+            {t("answer.answer")}
           </p>
           <p className="text-demo-lg text-demo-text leading-relaxed">{result.answer_text}</p>
         </div>
 
-        {/* Phase note */}
-        {result.note && (
-          <div className="panel bg-demo-accent/5 border-demo-accent/20">
-            <p className="text-demo-sm text-demo-accent">{result.note}</p>
-          </div>
-        )}
-
         {/* Claims */}
         {result.claims.length > 0 && (
-          <div className="panel">
-            <p className="panel-title">Claims ({result.claims.length})</p>
+          <div className="panel" title={t("answer.claimsTitle")}>
+            <p className="panel-title">{t("answer.claims")} ({result.claims.length})</p>
             <div className="space-y-2">
               {result.claims.map((claim) => (
                 <div
@@ -185,20 +184,20 @@ export default function AnswerTraceView() {
         )}
 
         {/* Execution trace */}
-        <div className="panel">
+        <div className="panel" title={t("answer.executionTraceTitle")}>
           <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
             <p className="panel-title mb-0">
-              Execution Trace ({result.trace_spans.length} spans)
+              {t("answer.executionTrace")} ({result.trace_spans.length} spans)
             </p>
             {totalMs > 0 && (
               <span className="badge bg-demo-muted/20 text-demo-text-muted text-xs font-mono">
-                total {formatDuration(totalMs)}
+                {t("answer.total")} {formatDuration(totalMs)}
               </span>
             )}
           </div>
 
           {result.trace_spans.length === 0 ? (
-            <p className="text-demo-sm text-demo-text-muted">No trace spans recorded.</p>
+            <p className="text-demo-sm text-demo-text-muted">{t("answer.noTrace")}</p>
           ) : (
             <div>
               {result.trace_spans.map((span, i) => (
@@ -217,16 +216,15 @@ export default function AnswerTraceView() {
 
   return (
     <PlaceholderPanel
-      title="Answer / Trace"
-      phase="Phases 11–12"
-      purpose="Shows the final answer with its claims and the step-by-step execution trace — name, duration, inputs, and outputs for every pipeline stage."
+      title={t("answer.title")}
+      purpose={t("placeholderContent.answer.purpose")}
       accentColor="text-demo-text"
       willShow={[
-        "Final answer text assembled from claim support",
-        "Answer decomposed into individual verifiable claims",
-        "Support strength per claim across retrieval modes",
-        "Execution trace: each pipeline step with timing and key metadata",
-        "Steps shown: vector_search, semantic_interpretation, graph_expansion, reranking, evidence_selection",
+        t("placeholderContent.answer.item1"),
+        t("placeholderContent.answer.item2"),
+        t("placeholderContent.answer.item3"),
+        t("placeholderContent.answer.item4"),
+        t("placeholderContent.answer.item5"),
       ]}
     />
   );

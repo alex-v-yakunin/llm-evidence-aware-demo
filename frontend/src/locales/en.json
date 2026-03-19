@@ -1,0 +1,230 @@
+{
+  "common": {
+    "appTitle": "LLM Evidence-Aware Demo",
+    "subtitle": "Vector · Graph · Hybrid · Semantic Model · Evidence · Provenance · Lineage · Trace",
+    "running": "Running...",
+    "error": "Error",
+    "trace": "Trace",
+    "mode": "Mode",
+    "footerBackend": "Backend: localhost:8000 · Phoenix: localhost:6006"
+  },
+  "nav": {
+    "semantic": {
+      "label": "Semantic Interpretation",
+      "shortLabel": "Semantic",
+      "title": "Query normalized to canonical concepts, aliases and warnings (Hybrid + Semantic Model only)"
+    },
+    "retrieval": {
+      "label": "Retrieval",
+      "shortLabel": "Retrieval",
+      "title": "Search candidates, final context, and excluded/missed items"
+    },
+    "corpus": {
+      "label": "Corpus",
+      "shortLabel": "Corpus",
+      "title": "Embedding map (UMAP) or graph of document links"
+    },
+    "evidence": {
+      "label": "Evidence",
+      "shortLabel": "Evidence",
+      "title": "Claims and linked evidence: chunk, relation, missing"
+    },
+    "provenance": {
+      "label": "Provenance / Lineage",
+      "shortLabel": "Provenance",
+      "title": "Document provenance and pipeline chain from source to answer"
+    },
+    "answer": {
+      "label": "Answer / Trace",
+      "shortLabel": "Answer",
+      "title": "Answer text, claims, and full execution trace"
+    }
+  },
+  "queryBar": {
+    "modeLabel": "Mode:",
+    "modeTitle": "Retrieval mode: vector-only, graph-only, hybrid, or hybrid with semantic model",
+    "placeholder": "Enter a query, or select a preset below...",
+    "presets": "Presets",
+    "presetsTitle": "Select one of three demo queries (Query 1: JWT/risks, Query 2: payment replacement, Query 3: CDN/subscribers)",
+    "run": "Run",
+    "runTitle": "Execute query in the selected mode and refresh all tabs"
+  },
+  "modes": {
+    "vector": {
+      "label": "Vector Only",
+      "title": "Vector-only search by embeddings. May miss relevant docs with different wording."
+    },
+    "graph": {
+      "label": "Graph Only",
+      "title": "Graph traversal from anchor. Returns many nodes, some weakly relevant to the answer."
+    },
+    "hybrid": {
+      "label": "Hybrid",
+      "title": "Vector seeds + graph expansion + reranking. Recovers what vector missed."
+    },
+    "hybrid_semantic": {
+      "label": "Hybrid + Semantic Model",
+      "title": "Hybrid + query normalization; may exclude docs by domain (e.g. ADR-005 for Q3)."
+    }
+  },
+  "retrieval": {
+    "title": "Retrieval",
+    "retrievedCandidates": "Retrieved Candidates",
+    "retrievedCandidatesTitle": "All candidates returned by search before reranking",
+    "selectedContext": "Selected Context",
+    "selectedContextTitle": "Final context (top-k after reranking) passed to evidence selection",
+    "excludedMissed": "Excluded / Missed",
+    "excludedMissedTitle": "Relevant documents not in context: semantic_exclusion or low_rerank_score. Only in Hybrid modes.",
+    "noCandidates": "No candidates.",
+    "noContext": "No context selected.",
+    "noExcluded": "No items excluded in this mode.",
+    "modeTitle": "Current retrieval mode for this run",
+    "docTypeTitle": "Document type: ADR, incident, system, policy, committee",
+    "sourceVectorTitle": "In context via vector search",
+    "sourceGraphTitle": "Added via graph expansion from vector seed",
+    "hopTitle": "Graph distance from anchor in hops",
+    "rankTitle": "Position in final ranked list",
+    "scoreTitle": "Final score after reranking",
+    "reasonSemanticTitle": "Excluded by semantic model (different domain/metric)",
+    "reasonLowRankTitle": "Not in top-k after reranking"
+  },
+  "corpus": {
+    "title": "Corpus",
+    "titleTitle": "Corpus view: embedding map (UMAP) or graph",
+    "embeddingMap": "Embedding Map (UMAP)",
+    "embeddingMapTitle": "2D projection of documents by embeddings; current context highlighted with gold ring",
+    "graphMap": "Graph Map",
+    "graphMapTitle": "Knowledge graph: nodes = documents, edges = relations; context nodes highlighted"
+  },
+  "semantic": {
+    "title": "Semantic Interpretation",
+    "rawQuery": "Raw Query",
+    "rawQueryTitle": "User query text before normalization",
+    "canonicalConcepts": "Canonical Concepts",
+    "canonicalConceptsTitle": "Concepts from semantic model matched to query",
+    "resolvedAliases": "Resolved Aliases",
+    "resolvedAliasesTitle": "Query terms mapped to canonical form",
+    "semanticWarnings": "Semantic Warnings",
+    "semanticWarningsTitle": "Ambiguity or synonym warnings",
+    "none": "None",
+    "noWarnings": "No warnings",
+    "notes": "Notes"
+  },
+  "evidence": {
+    "title": "Evidence",
+    "titleTitle": "Answer split into claims with linked evidence",
+    "strong": "strong",
+    "strongTitle": "Claims with full evidence support",
+    "unsupported": "unsupported",
+    "unsupportedTitle": "Claims with no evidence in current context",
+    "evidenceNotRetrieved": "Evidence not retrieved in this mode",
+    "evidenceNotRetrievedTitle": "Required document not in context for this mode",
+    "chunkTitle": "Evidence from document text chunk",
+    "relationTitle": "Evidence from graph relation: source → type → target"
+  },
+  "support": {
+    "strong_support": "Strong",
+    "partial_support": "Partial",
+    "weak_support": "Weak",
+    "unsupported": "Unsupported",
+    "strong_tooltip": "Claim fully supported by evidence",
+    "partial_tooltip": "Partial support or mixed context",
+    "weak_tooltip": "Weak support",
+    "unsupported_tooltip": "Evidence not found in current retrieval mode"
+  },
+  "provenance": {
+    "title": "Provenance / Lineage",
+    "titleTitle": "Provenance: document origin. Lineage: pipeline chain to answer.",
+    "trustNote": "trust note",
+    "trustNotes": "trust notes",
+    "trustNotesTitle": "Documents with a trust note (e.g. dissolved approving authority)",
+    "provenance": "Provenance",
+    "provenanceTitle": "Origin metadata for each context document; trust note affects trust",
+    "lineage": "Lineage",
+    "lineageTitle": "Pipeline event chain from answer back to source",
+    "noProvenance": "No provenance records for current context.",
+    "noLineage": "No lineage events for current context.",
+    "trustNoteBlockTitle": "Trust note: may affect how much to rely on this source"
+  },
+  "answer": {
+    "title": "Answer / Trace",
+    "titleTitle": "Final answer, claims, and step-by-step pipeline trace",
+    "traceIdTitle": "Unique id for this query run",
+    "answer": "Answer",
+    "answerTitle": "Answer text built from claims and evidence",
+    "claims": "Claims",
+    "claimsTitle": "Answer decomposed into claims with support strength",
+    "executionTrace": "Execution Trace",
+    "executionTraceTitle": "Pipeline steps with duration and inputs/outputs",
+    "total": "total",
+    "noTrace": "No trace spans recorded.",
+    "span_vector_search": "Vector search by query embeddings",
+    "span_semantic_interpretation": "Query normalization and domain exclusion",
+    "span_graph_expansion": "Expansion from vector seeds along graph edges",
+    "span_reranking": "Reranking and top-k selection",
+    "span_evidence_selection": "Matching claims to evidence from context"
+  },
+  "embeddingMap": {
+    "loading": "Loading embedding map…",
+    "notBuilt": "Visualization not built yet",
+    "notBuiltHint": "Run make run-visualization to generate UMAP coordinates.",
+    "error": "Failed to load embedding map."
+  },
+  "graphMap": {
+    "loading": "Loading graph…",
+    "error": "Failed to load knowledge graph.",
+    "selectedContext": "Selected context"
+  },
+  "placeholder": {
+    "thisPanelWillShow": "This panel will show:"
+  },
+  "placeholderContent": {
+    "retrieval": {
+      "purpose": "Shows what was retrieved in each mode: vector similarity hits, graph-expanded hits, the final packed context, and items that were excluded or missed.",
+      "item1": "Vector similarity hits with scores and rank order",
+      "item2": "Graph-expanded hits with traversal path and hop distance",
+      "item3": "Final packed context after reranking",
+      "item4": "Excluded relevant items (key for showing mode differences)",
+      "item5": "Doc type badges (ADR, incident, system, committee, policy)",
+      "item6": "Source badge (vector vs graph_recovery)"
+    },
+    "semantic": {
+      "purpose": "Shows how the raw user query is mapped to canonical concepts, which entities and metrics are selected, and what ambiguity was resolved before retrieval begins.",
+      "item1": "Raw query text",
+      "item2": "Canonical concepts matched from the semantic model",
+      "item3": "Resolved aliases and synonym mappings",
+      "item4": "Ambiguity warnings and resolution notes",
+      "item5": "Interpretation priority and confidence",
+      "item6": "Which canonical terms are passed to downstream retrieval"
+    },
+    "evidence": {
+      "purpose": "Shows claim-by-claim evidence support: what chunks and relations support each claim, support strength, and what claims are unsupported.",
+      "item1": "Each answer decomposed into individual claims",
+      "item2": "Support strength per claim: strong / partial / weak / unsupported",
+      "item3": "Source chunks linked to each claim with text excerpts",
+      "item4": "Supporting graph relations per claim (SC-E6)",
+      "item5": "Unsupported claims with explanation of why evidence is missing"
+    },
+    "provenance": {
+      "purpose": "Shows where each evidence item came from: source document, extraction activity, producing agent, and trust notes.",
+      "item1": "Source document and extraction activity",
+      "item2": "Producing agent (pipeline step or human)",
+      "item3": "Approving agent",
+      "item4": "Trust note — highlighted amber when authority is in question (ADR-003: dissolved Finance Committee)"
+    },
+    "lineage": {
+      "purpose": "Shows how source data moved through the pipeline: ingestion → chunking → indexing → retrieval → evidence → answer.",
+      "item1": "Stage chain: raw_ingestion → chunking → vector_indexing → retrieval_execution → evidence_selection",
+      "item2": "Semantic interpretation stage highlighted in Q3 (SC-L3)",
+      "item3": "Answer-to-source chain for Q2 (INC-002 → COM-001 → ADR-007)"
+    },
+    "answer": {
+      "purpose": "Shows the final answer with its claims and the step-by-step execution trace — name, duration, inputs, and outputs for every pipeline stage.",
+      "item1": "Final answer text assembled from claim support",
+      "item2": "Answer decomposed into individual verifiable claims",
+      "item3": "Support strength per claim across retrieval modes",
+      "item4": "Execution trace: each pipeline step with timing and key metadata",
+      "item5": "Steps shown: vector_search, semantic_interpretation, graph_expansion, reranking, evidence_selection"
+    }
+  }
+}

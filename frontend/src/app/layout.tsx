@@ -1,61 +1,29 @@
+import { useTranslation } from "react-i18next";
 import { NavLink, Outlet } from "react-router-dom";
+import ErrorBoundary from "../components/ErrorBoundary";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 import QueryBar from "../components/QueryBar";
+import ThemeToggle from "../components/ThemeToggle";
 import { useQueryStore } from "../state/queryStore";
 
-interface NavTab {
+interface NavTabConfig {
   to: string;
-  label: string;
-  shortLabel: string;
+  key: "semantic" | "retrieval" | "corpus" | "evidence" | "provenance" | "answer";
   color: string;
   activeColor: string;
 }
 
-const NAV_TABS: NavTab[] = [
-  {
-    to: "/semantic",
-    label: "Semantic Interpretation",
-    shortLabel: "Semantic",
-    color: "text-demo-text-muted hover:text-demo-accent",
-    activeColor: "text-demo-accent border-b-2 border-demo-accent",
-  },
-  {
-    to: "/retrieval",
-    label: "Retrieval",
-    shortLabel: "Retrieval",
-    color: "text-demo-text-muted hover:text-demo-accent-amber",
-    activeColor: "text-demo-accent-amber border-b-2 border-demo-accent-amber",
-  },
-  {
-    to: "/corpus",
-    label: "Corpus",
-    shortLabel: "Corpus",
-    color: "text-demo-text-muted hover:text-demo-accent-cyan",
-    activeColor: "text-demo-accent-cyan border-b-2 border-demo-accent-cyan",
-  },
-  {
-    to: "/evidence",
-    label: "Evidence",
-    shortLabel: "Evidence",
-    color: "text-demo-text-muted hover:text-demo-accent-green",
-    activeColor: "text-demo-accent-green border-b-2 border-demo-accent-green",
-  },
-  {
-    to: "/provenance",
-    label: "Provenance / Lineage",
-    shortLabel: "Provenance",
-    color: "text-demo-text-muted hover:text-demo-accent-violet",
-    activeColor: "text-demo-accent-violet border-b-2 border-demo-accent-violet",
-  },
-  {
-    to: "/answer",
-    label: "Answer / Trace",
-    shortLabel: "Answer",
-    color: "text-demo-text-muted hover:text-demo-text",
-    activeColor: "text-demo-text border-b-2 border-demo-text",
-  },
+const NAV_TABS: NavTabConfig[] = [
+  { to: "/semantic", key: "semantic", color: "text-demo-text-muted hover:text-demo-accent", activeColor: "text-demo-accent border-b-2 border-demo-accent" },
+  { to: "/retrieval", key: "retrieval", color: "text-demo-text-muted hover:text-demo-accent-amber", activeColor: "text-demo-accent-amber border-b-2 border-demo-accent-amber" },
+  { to: "/corpus", key: "corpus", color: "text-demo-text-muted hover:text-demo-accent-cyan", activeColor: "text-demo-accent-cyan border-b-2 border-demo-accent-cyan" },
+  { to: "/evidence", key: "evidence", color: "text-demo-text-muted hover:text-demo-accent-green", activeColor: "text-demo-accent-green border-b-2 border-demo-accent-green" },
+  { to: "/provenance", key: "provenance", color: "text-demo-text-muted hover:text-demo-accent-violet", activeColor: "text-demo-accent-violet border-b-2 border-demo-accent-violet" },
+  { to: "/answer", key: "answer", color: "text-demo-text-muted hover:text-demo-text", activeColor: "text-demo-text border-b-2 border-demo-text" },
 ];
 
 export default function Layout() {
+  const { t } = useTranslation();
   const { result, error, isLoading } = useQueryStore();
 
   return (
@@ -66,33 +34,35 @@ export default function Layout() {
           <div className="flex items-center gap-4 mb-4">
             <div>
               <h1 className="text-demo-xl font-bold text-demo-text tracking-tight">
-                LLM Evidence-Aware Demo
+                {t("common.appTitle")}
               </h1>
               <p className="text-xs text-demo-text-muted mt-0.5">
-                Vector · Graph · Hybrid · Semantic Model · Evidence · Provenance · Lineage · Trace
+                {t("common.subtitle")}
               </p>
             </div>
 
             {/* Status indicators */}
             <div className="ml-auto flex items-center gap-3">
               {isLoading && (
-                <span className="badge badge-accent animate-pulse">Running...</span>
+                <span className="badge badge-accent animate-pulse">{t("common.running")}</span>
               )}
               {error && (
                 <span className="badge badge-red" title={error}>
-                  Error
+                  {t("common.error")}
                 </span>
               )}
               {result && !isLoading && (
                 <span className="badge badge-green">
-                  Trace: {result.trace_id.slice(0, 8)}
+                  {t("common.trace")}: {result.trace_id.slice(0, 8)}
                 </span>
               )}
               {result && (
                 <span className="badge bg-demo-muted/30 text-demo-text-muted">
-                  Mode: {result.mode.replace(/_/g, " ")}
+                  {t("common.mode")}: {result.mode.replace(/_/g, " ")}
                 </span>
               )}
+              <LanguageSwitcher />
+              <ThemeToggle />
             </div>
           </div>
 
@@ -108,6 +78,7 @@ export default function Layout() {
             <NavLink
               key={tab.to}
               to={tab.to}
+              title={t(`nav.${tab.key}.title`)}
               className={({ isActive }) =>
                 [
                   "px-4 py-3 text-demo-sm font-medium whitespace-nowrap transition-colors duration-150",
@@ -115,8 +86,8 @@ export default function Layout() {
                 ].join(" ")
               }
             >
-              <span className="hidden sm:inline">{tab.label}</span>
-              <span className="sm:hidden">{tab.shortLabel}</span>
+              <span className="hidden sm:inline">{t(`nav.${tab.key}.label`)}</span>
+              <span className="sm:hidden">{t(`nav.${tab.key}.shortLabel`)}</span>
             </NavLink>
           ))}
         </div>
@@ -125,15 +96,16 @@ export default function Layout() {
       {/* ── Main content ────────────────────────────────────────────────── */}
       <main className="flex-1 overflow-auto px-6 py-5">
         <div className="max-w-screen-2xl mx-auto h-full">
-          <Outlet />
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </div>
       </main>
 
       {/* ── Footer ──────────────────────────────────────────────────────── */}
       <footer className="bg-demo-surface border-t border-demo-border px-6 py-2 shrink-0">
-        <div className="max-w-screen-2xl mx-auto flex items-center justify-between text-xs text-demo-text-muted">
-          <span>Phase 15 — Demo UI</span>
-          <span>Backend: localhost:8000 · Phoenix: localhost:6006</span>
+        <div className="max-w-screen-2xl mx-auto flex items-center justify-end text-xs text-demo-text-muted">
+          <span>{t("common.footerBackend")}</span>
         </div>
       </footer>
     </div>

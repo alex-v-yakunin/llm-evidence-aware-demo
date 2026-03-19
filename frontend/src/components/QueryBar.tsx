@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { DEMO_QUERIES, useQueryStore } from "../state/queryStore";
 import { runQuery } from "../lib/api";
 import ModeSelector from "./ModeSelector";
 
 export default function QueryBar() {
+  const { t } = useTranslation();
   const { query, mode, isLoading, setQuery, setLoading, setResult, setError } =
     useQueryStore();
   const [showPresets, setShowPresets] = useState(false);
@@ -31,8 +33,11 @@ export default function QueryBar() {
     <div className="flex flex-col gap-3">
       {/* Mode selector row */}
       <div className="flex items-center gap-3">
-        <span className="text-demo-sm text-demo-text-muted font-medium whitespace-nowrap">
-          Mode:
+        <span
+          className="text-demo-sm text-demo-text-muted font-medium whitespace-nowrap"
+          title={t("queryBar.modeTitle")}
+        >
+          {t("queryBar.modeLabel")}
         </span>
         <ModeSelector disabled={isLoading} />
       </div>
@@ -44,7 +49,7 @@ export default function QueryBar() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Enter a query, or select a preset below..."
+            placeholder={t("queryBar.placeholder")}
             disabled={isLoading}
             className={[
               "w-full px-4 py-2.5 rounded-lg border text-demo-base",
@@ -66,15 +71,16 @@ export default function QueryBar() {
             "bg-demo-surface border-demo-border text-demo-text-muted",
             "hover:border-demo-muted hover:text-demo-text transition-colors",
           ].join(" ")}
-          title="Select a preset demo query"
+          title={t("queryBar.presetsTitle")}
         >
-          Presets
+          {t("queryBar.presets")}
         </button>
 
         {/* Submit */}
         <button
           type="submit"
           disabled={isLoading || !query.trim()}
+          title={t("queryBar.runTitle")}
           className={[
             "px-5 py-2.5 rounded-lg text-demo-base font-semibold",
             "bg-demo-accent text-white",
@@ -83,7 +89,7 @@ export default function QueryBar() {
             "transition-colors duration-150",
           ].join(" ")}
         >
-          {isLoading ? "Running..." : "Run"}
+          {isLoading ? t("common.running") : t("queryBar.run")}
         </button>
       </form>
 

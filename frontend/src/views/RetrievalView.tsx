@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
 import type { ContextItem, ExcludedItem } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
@@ -49,6 +50,7 @@ function CandidateCard({
   item: ContextItem;
   borderClass?: string;
 }) {
+  const { t } = useTranslation();
   const score = itemScore(item);
   const text = itemText(item);
   const label = itemLabel(item);
@@ -62,25 +64,27 @@ function CandidateCard({
           {label}
         </span>
         {item.doc_type && (
-          <span className={docTypeBadge(item.doc_type)}>
+          <span className={docTypeBadge(item.doc_type)} title={t("retrieval.docTypeTitle")}>
             {item.doc_type}
           </span>
         )}
         {item.source && SOURCE_BADGE[item.source] && (
-          <span className={SOURCE_BADGE[item.source]}>{item.source}</span>
+          <span className={SOURCE_BADGE[item.source]} title={item.source === "vector" ? t("retrieval.sourceVectorTitle") : t("retrieval.sourceGraphTitle")}>
+            {item.source}
+          </span>
         )}
         {item.hop_distance != null && (
-          <span className="badge bg-demo-accent-cyan/10 text-demo-accent-cyan">
+          <span className="badge bg-demo-accent-cyan/10 text-demo-accent-cyan" title={t("retrieval.hopTitle")}>
             hop {item.hop_distance}
           </span>
         )}
         {item.rank != null && (
-          <span className="badge bg-demo-muted/20 text-demo-text-muted">
+          <span className="badge bg-demo-muted/20 text-demo-text-muted" title={t("retrieval.rankTitle")}>
             #{item.rank}
           </span>
         )}
         {score != null && (
-          <span className="badge badge-amber ml-auto shrink-0">
+          <span className="badge badge-amber ml-auto shrink-0" title={t("retrieval.scoreTitle")}>
             {score.toFixed(3)}
           </span>
         )}
@@ -102,6 +106,7 @@ function CandidateCard({
 // ── Excluded item card ────────────────────────────────────────────────────────
 
 function ExcludedCard({ item }: { item: ExcludedItem }) {
+  const { t } = useTranslation();
   return (
     <div className="bg-demo-bg/50 rounded p-3 border border-demo-accent-red/30 space-y-1">
       <div className="flex items-center gap-2 flex-wrap">
@@ -112,7 +117,9 @@ function ExcludedCard({ item }: { item: ExcludedItem }) {
           <span className={docTypeBadge(item.doc_type)}>{item.doc_type}</span>
         )}
       </div>
-      <p className="text-demo-sm text-demo-accent-red">{item.reason}</p>
+      <p className="text-demo-sm text-demo-accent-red" title={item.reason === "semantic_exclusion" ? t("retrieval.reasonSemanticTitle") : t("retrieval.reasonLowRankTitle")}>
+        {item.reason}
+      </p>
     </div>
   );
 }
@@ -120,6 +127,7 @@ function ExcludedCard({ item }: { item: ExcludedItem }) {
 // ── Main view ─────────────────────────────────────────────────────────────────
 
 export default function RetrievalView() {
+  const { t } = useTranslation();
   const { result } = useQueryStore();
 
   if (result) {
@@ -127,25 +135,24 @@ export default function RetrievalView() {
       <div className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="text-demo-2xl font-bold text-demo-accent-amber">
-            Retrieval
+            {t("retrieval.title")}
           </h2>
           <div className="flex items-center gap-2">
-            <span className="badge bg-demo-muted/30 text-demo-text-muted font-mono text-xs">
-              mode: {result.mode.replace(/_/g, " ")}
+            <span className="badge bg-demo-muted/30 text-demo-text-muted font-mono text-xs" title={t("retrieval.modeTitle")}>
+              {t("common.mode")}: {result.mode.replace(/_/g, " ")}
             </span>
-            <span className="badge badge-amber">Phase {result.phase}</span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Retrieved candidates */}
-          <div className="panel">
+          <div className="panel" title={t("retrieval.retrievedCandidatesTitle")}>
             <p className="panel-title text-demo-accent-amber">
-              Retrieved Candidates ({result.retrieved_candidates.length})
+              {t("retrieval.retrievedCandidates")} ({result.retrieved_candidates.length})
             </p>
             <div className="space-y-2">
               {result.retrieved_candidates.length === 0 ? (
-                <p className="text-demo-sm text-demo-text-muted">No candidates.</p>
+                <p className="text-demo-sm text-demo-text-muted">{t("retrieval.noCandidates")}</p>
               ) : (
                 result.retrieved_candidates.map((c, i) => (
                   <CandidateCard key={`${itemLabel(c)}-${i}`} item={c} />
@@ -155,13 +162,13 @@ export default function RetrievalView() {
           </div>
 
           {/* Selected context */}
-          <div className="panel">
+          <div className="panel" title={t("retrieval.selectedContextTitle")}>
             <p className="panel-title text-demo-accent-green">
-              Selected Context ({result.selected_context.length})
+              {t("retrieval.selectedContext")} ({result.selected_context.length})
             </p>
             <div className="space-y-2">
               {result.selected_context.length === 0 ? (
-                <p className="text-demo-sm text-demo-text-muted">No context selected.</p>
+                <p className="text-demo-sm text-demo-text-muted">{t("retrieval.noContext")}</p>
               ) : (
                 result.selected_context.map((c, i) => (
                   <CandidateCard
@@ -175,13 +182,13 @@ export default function RetrievalView() {
           </div>
 
           {/* Excluded / missed items */}
-          <div className="panel">
+          <div className="panel" title={t("retrieval.excludedMissedTitle")}>
             <p className="panel-title text-demo-accent-red">
-              Excluded / Missed ({result.excluded_relevant_items.length})
+              {t("retrieval.excludedMissed")} ({result.excluded_relevant_items.length})
             </p>
             {result.excluded_relevant_items.length === 0 ? (
               <p className="text-demo-sm text-demo-text-muted">
-                No items excluded in this mode.
+                {t("retrieval.noExcluded")}
               </p>
             ) : (
               <div className="space-y-2">
@@ -198,17 +205,16 @@ export default function RetrievalView() {
 
   return (
     <PlaceholderPanel
-      title="Retrieval"
-      phase="Phases 7–9"
-      purpose="Shows what was retrieved in each mode: vector similarity hits, graph-expanded hits, the final packed context, and items that were excluded or missed."
+      title={t("retrieval.title")}
+      purpose={t("placeholderContent.retrieval.purpose")}
       accentColor="text-demo-accent-amber"
       willShow={[
-        "Vector similarity hits with scores and rank order",
-        "Graph-expanded hits with traversal path and hop distance",
-        "Final packed context after reranking",
-        "Excluded relevant items (key for showing mode differences)",
-        "Doc type badges (ADR, incident, system, committee, policy)",
-        "Source badge (vector vs graph_recovery)",
+        t("placeholderContent.retrieval.item1"),
+        t("placeholderContent.retrieval.item2"),
+        t("placeholderContent.retrieval.item3"),
+        t("placeholderContent.retrieval.item4"),
+        t("placeholderContent.retrieval.item5"),
+        t("placeholderContent.retrieval.item6"),
       ]}
     />
   );

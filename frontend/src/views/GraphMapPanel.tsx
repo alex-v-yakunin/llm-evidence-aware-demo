@@ -10,6 +10,7 @@
 
 import cytoscape from "cytoscape";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { QueryResult } from "../state/queryStore";
 
 // ── API response types ────────────────────────────────────────────────────────
@@ -52,6 +53,7 @@ interface Props {
 }
 
 export default function GraphMapPanel({ result }: Props) {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<cytoscape.Core | null>(null);
   const [graphData, setGraphData] = useState<GraphData | null>(null);
@@ -173,10 +175,14 @@ export default function GraphMapPanel({ result }: Props) {
       maxZoom: 4,
     });
 
-    // Tooltip on hover
+    // Tooltip on hover: show full label + demo_role (e.g. graph_noise for weak relevance)
     cy.on("mouseover", "node", (evt) => {
       const node = evt.target as cytoscape.NodeSingular;
-      node.style("label", node.data("full_label") as string);
+      const role = node.data("demo_role") as string | undefined;
+      const fullLabel = node.data("full_label") as string;
+      const labelWithRole =
+        role && role !== "neutral" ? `${fullLabel} [${role.replace(/_/g, " ")}]` : fullLabel;
+      node.style("label", labelWithRole);
     });
     cy.on("mouseout", "node", (evt) => {
       const node = evt.target as cytoscape.NodeSingular;
@@ -185,13 +191,24 @@ export default function GraphMapPanel({ result }: Props) {
 
     cyRef.current = cy;
 
+    const container = containerRef.current;
+    const resizeObserver =
+      container &&
+      new ResizeObserver(() => {
+        cy.resize();
+      });
+    if (resizeObserver && container) resizeObserver.observe(container);
+
     return () => {
+      resizeObserver?.disconnect();
       cy.destroy();
       cyRef.current = null;
     };
   }, [status, graphData]);
 
-  // Apply highlights when result changes
+  // Apply highlights when result changes or when graph is (re)initialised.
+  // This ensures selected nodes are highlighted immediately after switching
+  // from Embedding Map to Graph Map without requiring another Run.
   useEffect(() => {
     const cy = cyRef.current;
     if (!cy) return;
@@ -219,12 +236,12 @@ export default function GraphMapPanel({ result }: Props) {
         });
       }
     });
-  }, [result]);
+  }, [result, status, graphData]);
 
   if (status === "loading") {
     return (
       <div className="flex items-center justify-center h-96 text-demo-text-muted text-demo-sm">
-        Loading graph…
+        {t("graphMap.loading")}
       </div>
     );
   }
@@ -232,15 +249,15 @@ export default function GraphMapPanel({ result }: Props) {
   if (status === "error") {
     return (
       <div className="flex items-center justify-center h-96 text-red-400 text-demo-sm">
-        Failed to load knowledge graph.
+        {t("graphMap.error")}
       </div>
     );
   }
 
   return (
-    <div className="w-full rounded-lg overflow-hidden border border-demo-border bg-demo-surface">
+    <div className="w-full h-full min-h-0 flex flex-col rounded-lg overflow-hidden border border-demo-border bg-demo-surface">
       {/* Legend */}
-      <div className="flex flex-wrap gap-3 px-4 py-2 border-b border-demo-border text-demo-xs">
+      <div className="flex flex-wrap gap-3 px-4 py-2 border-b border-demo-border text-demo-xs shrink-0">
         {(
           [
             ["adr", "ADR"],
@@ -263,8 +280,8 @@ export default function GraphMapPanel({ result }: Props) {
           <span className="text-amber-400">Selected context</span>
         </span>
       </div>
-      {/* Cytoscape container */}
-      <div ref={containerRef} style={{ width: "100%", height: "464px" }} />
+      {/* Cytoscape container — fills remaining height to bottom of page */}
+      <div ref={containerRef} className="flex-1 min-h-[400px] w-full" />
     </div>
   );
 }

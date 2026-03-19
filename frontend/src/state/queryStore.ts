@@ -15,12 +15,21 @@ export const RETRIEVAL_MODES: { value: RetrievalMode; label: string }[] = [
 ];
 
 // ── Response schema — mirrors backend QueryResponse ──────────────────────────
+export interface CanonicalConcept {
+  concept_id: string;
+  concept_type: string;
+  description: string;
+  aliases: string[];
+  excludes: string[];
+  excluded_doc_ids: string[];
+}
+
 export interface SemanticInterpretation {
   raw_query: string;
-  canonical_concepts: string[];
+  canonical_concepts: CanonicalConcept[];
   resolved_aliases: Record<string, string>;
   semantic_warnings: string[];
-  interpretation_notes: string;
+  interpretation_notes?: string;
 }
 
 export type SupportStrength =
