@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
+import { AnswerTraceSkeleton } from "../components/Skeleton";
 import type { SupportStrength, TraceSpan } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
 
@@ -134,7 +135,9 @@ function SpanRow({ span, isLast }: { span: TraceSpan; isLast: boolean }) {
 
 export default function AnswerTraceView() {
   const { t } = useTranslation();
-  const { result } = useQueryStore();
+  const { result, isLoading } = useQueryStore();
+
+  if (isLoading) return <AnswerTraceSkeleton />;
 
   if (result) {
     const totalMs = result.trace_spans.reduce((acc, s) => acc + s.duration_ms, 0);

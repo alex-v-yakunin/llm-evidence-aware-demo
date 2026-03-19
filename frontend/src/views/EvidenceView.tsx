@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
+import { EvidenceSkeleton } from "../components/Skeleton";
 import type { Claim, EvidenceLink, SupportStrength } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
 
@@ -143,7 +144,9 @@ function ClaimCard({
 
 export default function EvidenceView() {
   const { t } = useTranslation();
-  const { result } = useQueryStore();
+  const { result, isLoading } = useQueryStore();
+
+  if (isLoading) return <EvidenceSkeleton />;
 
   if (result && result.claims.length > 0) {
     const strongCount = result.claims.filter(

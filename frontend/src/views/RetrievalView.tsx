@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
+import { RetrievalSkeleton } from "../components/Skeleton";
 import type { ContextItem, ExcludedItem } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
 
@@ -128,7 +129,9 @@ function ExcludedCard({ item }: { item: ExcludedItem }) {
 
 export default function RetrievalView() {
   const { t } = useTranslation();
-  const { result } = useQueryStore();
+  const { result, isLoading } = useQueryStore();
+
+  if (isLoading) return <RetrievalSkeleton />;
 
   if (result) {
     return (

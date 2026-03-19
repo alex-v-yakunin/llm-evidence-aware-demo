@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
+import { ProvenanceSkeleton } from "../components/Skeleton";
 import type { LineageEvent, ProvenanceRecord } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
 
@@ -236,7 +237,9 @@ function LineageEventRow({
 
 export default function ProvenanceLineageView() {
   const { t } = useTranslation();
-  const { result } = useQueryStore();
+  const { result, isLoading } = useQueryStore();
+
+  if (isLoading) return <ProvenanceSkeleton />;
 
   const hasData =
     result &&

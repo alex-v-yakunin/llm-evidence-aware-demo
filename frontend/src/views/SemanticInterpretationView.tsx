@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import PlaceholderPanel from "../components/PlaceholderPanel";
+import { SemanticSkeleton } from "../components/Skeleton";
 import type { CanonicalConcept } from "../state/queryStore";
 import { useQueryStore } from "../state/queryStore";
 
@@ -60,8 +61,10 @@ function ConceptCard({ concept }: { concept: CanonicalConcept }) {
 
 export default function SemanticInterpretationView() {
   const { t } = useTranslation();
-  const { result } = useQueryStore();
+  const { result, isLoading } = useQueryStore();
   const si = result?.semantic_interpretation;
+
+  if (isLoading) return <SemanticSkeleton />;
 
   if (si) {
     return (
