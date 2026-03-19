@@ -1,0 +1,1795 @@
+{
+  "query": "Why was the original approach to payment processing replaced and what was the impact on downstream services?",
+  "mode": "graph",
+  "trace_id": "04a07c97-10f0-4f36-9d7a-2f2d5bf89030",
+  "semantic_interpretation": null,
+  "retrieved_candidates": [
+    {
+      "doc_id": "ADR-007",
+      "doc_type": "adr",
+      "hop_distance": 0,
+      "chunks": [
+        {
+          "chunk_id": "ADR-007:context",
+          "field_name": "context",
+          "text": "The payment incident documented in INC-002 (November 2022) exposed critical weaknesses in the synchronous payment integration originally adopted in ADR-003. Users experienced duplicate charges, payment timeouts, and subscription state inconsistencies caused by non-idempotent retry behaviour.\nThe Architecture Review Board convened in January 2023 (COM-001) to evaluate a more resilient approach. The options considered were: patching the existing synchronous integration with server-side idempotency keys, introducing an async queue-backed payment flow, and migrating to a managed billing platform.\nThe prior approach in ADR-003 \u2014 direct third-party integration with synchronous API calls \u2014 was found to be the root cause of the duplicate charge failures. That legacy design provided no protection against network-level retries generating multiple charges.",
+          "metadata": {
+            "title": "Async Payment Processing with Idempotency",
+            "status": "accepted",
+            "date": "2023-02-01",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006",
+              "SYS-008"
+            ],
+            "supersedes": "ADR-003",
+            "approved_by": "COM-001",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-007:decision",
+          "field_name": "decision",
+          "text": "Replace the synchronous payment integration from ADR-003 with an asynchronous, idempotency-safe payment processing pipeline. The PaymentService (SYS-005) will enqueue payment jobs with a deterministic idempotency key (derived from user_id + subscription_period + amount). The LedgerService (SYS-006) will validate idempotency before committing any transaction.\nAll payment operations are async. The user receives an immediate acknowledgment; final payment confirmation is delivered via the NotificationService (SYS-008) once the transaction settles.\nIdempotency keys are stored in the LedgerService for a minimum of 7 days. Any retry of a payment attempt within that window will be detected and deduplicated without double-charging.",
+          "metadata": {
+            "title": "Async Payment Processing with Idempotency",
+            "status": "accepted",
+            "date": "2023-02-01",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006",
+              "SYS-008"
+            ],
+            "supersedes": "ADR-003",
+            "approved_by": "COM-001",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-007:consequences",
+          "field_name": "consequences",
+          "text": "Positive: Eliminates duplicate charge risk. The async pattern decouples StreamCore's subscription flow from real-time payment provider latency. Idempotency guarantees at the LedgerService level make retries safe.\nNegative: Subscription state is eventually consistent. Users may briefly see a \"pending\" subscription status between payment submission and confirmation. This is a UX trade-off accepted in exchange for reliability.",
+          "metadata": {
+            "title": "Async Payment Processing with Idempotency",
+            "status": "accepted",
+            "date": "2023-02-01",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006",
+              "SYS-008"
+            ],
+            "supersedes": "ADR-003",
+            "approved_by": "COM-001",
+            "doc_type": "adr"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "ADR-007",
+          "relation_type": "supersedes",
+          "target_id": "ADR-003",
+          "demo_role": "q2_recovery_edge"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "justified_by",
+          "target_id": "INC-002",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-008",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "approved_by",
+          "target_id": "COM-001",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "produced",
+          "target_id": "ADR-007",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "related_to",
+          "target_id": "ADR-007",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "related_to",
+          "target_id": "ADR-007",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "COM-001",
+      "doc_type": "committee",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "COM-001:summary",
+          "field_name": "summary",
+          "text": "Following the payment processing incident of November 2022 (INC-002) \u2014 which resulted in approximately 2,400 duplicate charges and $47,000 in excess billings \u2014 the Finance Committee convened an emergency architecture review on January 10, 2023.\nThe committee reviewed the incident root cause analysis and concluded that the synchronous payment integration in ADR-003 was the fundamental cause. The direct third-party integration with no idempotency protection was not a viable long-term design given the renewal volume StreamCore expected in Q2 2023.\nThe committee directed the Payments Team to produce an architecture proposal for an asynchronous, idempotency-safe payment pipeline within 30 days. The Architecture Review Board was invited to co-review and approve the resulting proposal.\nThe outcome of this meeting was ADR-007 (Async Payment Processing with Idempotency), which was approved by this committee in February 2023. The Finance Committee delegated ongoing payment architecture approvals to the Architecture Review Board following this review, and was formally dissolved in June 2023.",
+          "metadata": {
+            "meeting_or_change_title": "Emergency Payment Architecture Review",
+            "participants": [
+              "TEAM-PAY",
+              "TEAM-PLAT",
+              "COM-ARCH"
+            ],
+            "impacted_objects": [
+              "INC-002",
+              "ADR-003",
+              "ADR-007"
+            ],
+            "doc_type": "committee"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "COM-001",
+          "relation_type": "references",
+          "target_id": "INC-002",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "references",
+          "target_id": "ADR-003",
+          "demo_role": null
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "produced",
+          "target_id": "ADR-007",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "approved_by",
+          "target_id": "COM-001",
+          "demo_role": "q2_lineage"
+        }
+      ]
+    },
+    {
+      "doc_id": "SYS-008",
+      "doc_type": "system",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "SYS-008:role",
+          "field_name": "role",
+          "text": "Sends transactional emails and push notifications for subscription lifecycle events: payment confirmation, renewal reminders, payment failure alerts, and account security notifications. Subscribes to domain events from PaymentService (SYS-005) and UserService (SYS-002) via an internal message queue. Dispatches to APNs (iOS) and FCM (Android) for push notifications; uses an internal SMTP relay for email.",
+          "metadata": {
+            "name": "NotificationService",
+            "owner": "TEAM-PLAT",
+            "domain": "notifications",
+            "dependencies": [
+              "SYS-005"
+            ],
+            "doc_type": "system"
+          }
+        },
+        {
+          "chunk_id": "SYS-008:sla",
+          "field_name": "sla",
+          "text": "NotificationService is not in the critical path for payments or authentication. Delivery is fire-and-forget with a 3-retry policy. SLA target: best-effort with a 15-minute delivery SLO for payment confirmation notifications. Delivery failures are logged and visible in the operations dashboard but do not trigger on-call pages unless queue depth exceeds 10,000 undelivered items.",
+          "metadata": {
+            "name": "NotificationService",
+            "owner": "TEAM-PLAT",
+            "domain": "notifications",
+            "dependencies": [
+              "SYS-005"
+            ],
+            "doc_type": "system"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "SYS-008",
+          "relation_type": "depends_on",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-006",
+          "relation_type": "affects",
+          "target_id": "SYS-008",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-008",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "ADR-003",
+      "doc_type": "adr",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "ADR-003:context",
+          "field_name": "context",
+          "text": "StreamCore required a payment processing capability at launch in September 2021. The team needed to integrate with an external payment provider to handle subscription billing. The launch timeline was tight and the engineering capacity for payment infrastructure was limited to two engineers.\nThe prior approach considered at the time was a minimal integration that would get the platform to market quickly. The legacy design options considered were: a synchronous API call pattern with direct integration, an event-driven approach with a job queue, and a third-party managed billing service. Given timeline constraints, a point-to-point integration was the clear choice for launch.",
+          "metadata": {
+            "title": "Synchronous Payment API Integration",
+            "status": "superseded",
+            "date": "2021-09-20",
+            "affected_systems": [
+              "SYS-005"
+            ],
+            "approved_by": "COM-FIN",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-003:decision",
+          "field_name": "decision",
+          "text": "Implement payment processing using synchronous API calls directly to the payment provider's REST SDK. The PaymentService (SYS-005) will make blocking calls to the payment provider on each subscription event. No abstraction layer between StreamCore and the payment provider's API.\nThis legacy design reflects the launch constraints. The point-to-point integration approach was selected because it required the least infrastructure overhead for a team of two. Direct third-party integration meant that the payment provider handled retry logic on their end.\nSynchronous API calls were chosen over queue-based approaches because the team lacked expertise in message queue infrastructure at that time.",
+          "metadata": {
+            "title": "Synchronous Payment API Integration",
+            "status": "superseded",
+            "date": "2021-09-20",
+            "affected_systems": [
+              "SYS-005"
+            ],
+            "approved_by": "COM-FIN",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-003:consequences",
+          "field_name": "consequences",
+          "text": "Positive: Fast to implement. No additional infrastructure required. Direct third-party integration is well-documented by the payment provider.\nNegative: This prior approach ties the success of a payment event to the latency and availability of the external API call. If the payment provider is slow or unavailable, StreamCore's subscription flow blocks. The synchronous API calls pattern creates tight coupling between StreamCore and the payment provider.\nThe legacy design also means that network timeouts will appear as failures to the user, even if the payment actually succeeded on the provider side. The point-to-point integration has no mechanism to reconcile partial failures.\nRetries are manual and error-prone. The direct third-party integration does not distinguish between a transient failure and a hard rejection.",
+          "metadata": {
+            "title": "Synchronous Payment API Integration",
+            "status": "superseded",
+            "date": "2021-09-20",
+            "affected_systems": [
+              "SYS-005"
+            ],
+            "approved_by": "COM-FIN",
+            "doc_type": "adr"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "ADR-003",
+          "relation_type": "related_to",
+          "target_id": "INC-002",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-003",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "ADR-003",
+          "relation_type": "approved_by",
+          "target_id": "COM-FIN",
+          "demo_role": "q2_provenance"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "supersedes",
+          "target_id": "ADR-003",
+          "demo_role": "q2_recovery_edge"
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "references",
+          "target_id": "ADR-003",
+          "demo_role": null
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "related_to",
+          "target_id": "ADR-003",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "POL-004",
+      "doc_type": "policy",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "POL-004:rule",
+          "field_name": "rule",
+          "text": "All payment processing at StreamCore must comply with PCI-DSS requirements:\n\n  1. Cardholder data (primary account number, CVV) must never be stored in StreamCore\n     systems. All card data handling must be delegated to the certified payment provider.\n  2. The PaymentService (SYS-005) and LedgerService (SYS-006) are in PCI-DSS scope.\n     Any changes to these services that affect how payment data flows through the system\n     must be reviewed by the Payments Team security lead before deployment.\n  3. All payment event logs must not contain full card numbers. Masked format\n     (last 4 digits only) is permitted for customer support use.\n  4. Idempotency keys used by the PaymentService must not contain personal identifiers.\n     Keys must be derived from subscription period and amount only.\n  5. External payment provider credentials (API keys, webhook secrets) must be rotated\n     at least every 90 days and stored in the secrets management system.",
+          "metadata": {
+            "title": "Payment Compliance and PCI-DSS Scope",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006"
+            ],
+            "related_decisions": [
+              "ADR-007"
+            ],
+            "doc_type": "policy"
+          }
+        },
+        {
+          "chunk_id": "POL-004:scope",
+          "field_name": "scope",
+          "text": "Applies to the Payments Team (TEAM-PAY) and all engineers who work on or deploy changes to PaymentService (SYS-005) or LedgerService (SYS-006).",
+          "metadata": {
+            "title": "Payment Compliance and PCI-DSS Scope",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006"
+            ],
+            "related_decisions": [
+              "ADR-007"
+            ],
+            "doc_type": "policy"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "POL-004",
+          "relation_type": "related_to",
+          "target_id": "ADR-007",
+          "demo_role": null
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "constrains",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "constrains",
+          "target_id": "SYS-006",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "SYS-005",
+      "doc_type": "system",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "SYS-005:role",
+          "field_name": "role",
+          "text": "Processes subscription payments and manages the subscription lifecycle. As of ADR-007 (February 2023), payment operations are asynchronous: the service enqueues payment jobs with deterministic idempotency keys and returns an immediate acknowledgment to the caller. Previously operated as a synchronous direct integration per ADR-003 until the payment incident INC-002 triggered the redesign.",
+          "metadata": {
+            "name": "PaymentService",
+            "owner": "TEAM-PAY",
+            "domain": "payments",
+            "dependencies": [
+              "SYS-006"
+            ],
+            "doc_type": "system"
+          }
+        },
+        {
+          "chunk_id": "SYS-005:sla",
+          "field_name": "sla",
+          "text": "PaymentService is in the critical path for subscription creation and renewal. SLA target: 99.9% monthly uptime. Async payment processing means that a PaymentService slowdown does not immediately surface to the user \u2014 but job queue depth is the leading indicator. On-call: Payments Team. Idempotency key TTL is 7 days; the LedgerService must be healthy for deduplication to function correctly.",
+          "metadata": {
+            "name": "PaymentService",
+            "owner": "TEAM-PAY",
+            "domain": "payments",
+            "dependencies": [
+              "SYS-006"
+            ],
+            "doc_type": "system"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "SYS-005",
+          "relation_type": "depends_on",
+          "target_id": "SYS-006",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "ADR-003",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "ADR-006",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "constrains",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "SYS-006",
+          "relation_type": "depends_on",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "SYS-008",
+          "relation_type": "depends_on",
+          "target_id": "SYS-005",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "INC-002",
+      "doc_type": "incident",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "INC-002:summary",
+          "field_name": "summary",
+          "text": "On November 3, 2022, StreamCore's payment processing pipeline began generating duplicate charge events and experiencing elevated timeout rates. The incident affected approximately 2,400 users who were charged twice for subscription renewals during a 3-hour window. The root cause was traced to the synchronous payment integration (ADR-003): network-level TCP retries during a transient payment provider latency spike caused duplicate payment submissions because the integration had no idempotency protection.",
+          "metadata": {
+            "impacted_systems": [
+              "SYS-005",
+              "SYS-006"
+            ],
+            "related_decisions": [
+              "ADR-003",
+              "ADR-007"
+            ],
+            "doc_type": "incident"
+          }
+        },
+        {
+          "chunk_id": "INC-002:impact",
+          "field_name": "impact",
+          "text": "Approximately 2,400 users received duplicate charges totalling approximately $47,000 in excess billings. The payments team processed refunds manually over 5 business days. Customer support ticket volume increased 6\u00d7 for 48 hours. Media coverage of \"StreamCore double charges\" appeared in two consumer tech publications.\nThe Finance Committee convened an emergency review (COM-001) in January 2023 and mandated a redesign of the payment architecture before the next major subscription renewal cohort in Q2 2023.",
+          "metadata": {
+            "impacted_systems": [
+              "SYS-005",
+              "SYS-006"
+            ],
+            "related_decisions": [
+              "ADR-003",
+              "ADR-007"
+            ],
+            "doc_type": "incident"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "INC-002",
+          "relation_type": "related_to",
+          "target_id": "ADR-003",
+          "demo_role": null
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "related_to",
+          "target_id": "ADR-007",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "affects",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-003",
+          "relation_type": "related_to",
+          "target_id": "INC-002",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "justified_by",
+          "target_id": "INC-002",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "references",
+          "target_id": "INC-002",
+          "demo_role": "q2_lineage"
+        }
+      ]
+    },
+    {
+      "doc_id": "SYS-006",
+      "doc_type": "system",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "SYS-006:role",
+          "field_name": "role",
+          "text": "Records all payment transactions and provides idempotency validation for the PaymentService. Before any transaction is committed, the LedgerService checks whether an idempotency key has been seen within the 7-day deduplication window. This prevents duplicate charges caused by payment retries. Maintains the authoritative transaction ledger for financial reporting and reconciliation.",
+          "metadata": {
+            "name": "LedgerService",
+            "owner": "TEAM-PAY",
+            "domain": "payments",
+            "dependencies": [
+              "SYS-005"
+            ],
+            "doc_type": "system"
+          }
+        },
+        {
+          "chunk_id": "SYS-006:sla",
+          "field_name": "sla",
+          "text": "LedgerService is a dependency of PaymentService for all transaction commits. A LedgerService outage causes PaymentService to hold payment jobs in queue rather than completing them. SLA target: 99.95% monthly uptime. Data durability is paramount: the LedgerService database is replicated synchronously to a standby. On-call: Payments Team. Financial audit queries may cause elevated read latency; use read replicas.",
+          "metadata": {
+            "name": "LedgerService",
+            "owner": "TEAM-PAY",
+            "domain": "payments",
+            "dependencies": [
+              "SYS-005"
+            ],
+            "doc_type": "system"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "SYS-006",
+          "relation_type": "depends_on",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "affects",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "constrains",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "SYS-005",
+          "relation_type": "depends_on",
+          "target_id": "SYS-006",
+          "demo_role": "q2_structural"
+        }
+      ]
+    },
+    {
+      "doc_id": "ADR-006",
+      "doc_type": "adr",
+      "hop_distance": 2,
+      "chunks": [
+        {
+          "chunk_id": "ADR-006:context",
+          "field_name": "context",
+          "text": "StreamCore needed to send push notifications for subscription lifecycle events: payment confirmation, renewal reminders, content recommendations, and account alerts. The platform served iOS and Android clients and needed a reliable, scalable delivery path.\nThe NotificationService (SYS-008) was created in Q2 2022 as a thin dispatch layer. The team evaluated: direct integration with APNs/FCM from the application tier, a managed notification platform (e.g. Braze, OneSignal), and a self-managed queue-backed delivery service.",
+          "metadata": {
+            "title": "Mobile Push Notification Architecture",
+            "status": "accepted",
+            "date": "2022-08-15",
+            "affected_systems": [
+              "SYS-008",
+              "SYS-005"
+            ],
+            "approved_by": "COM-ARCH",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-006:decision",
+          "field_name": "decision",
+          "text": "Build a self-managed NotificationService (SYS-008) backed by an internal message queue. The service subscribes to domain events from PaymentService (SYS-005) and UserService (SYS-002) and dispatches notifications to APNs and FCM.\nNotification delivery is fire-and-forget with a 3-retry policy. Delivery failures are logged but do not block the originating business flow. The NotificationService is not in the critical path for payments or authentication.",
+          "metadata": {
+            "title": "Mobile Push Notification Architecture",
+            "status": "accepted",
+            "date": "2022-08-15",
+            "affected_systems": [
+              "SYS-008",
+              "SYS-005"
+            ],
+            "approved_by": "COM-ARCH",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-006:consequences",
+          "field_name": "consequences",
+          "text": "Positive: Decouples notification concerns from business logic. Failure in notification delivery does not cascade to core flows.\nNegative: Push notification delivery rates are not guaranteed. If APNs or FCM is unavailable, notifications may be lost after retry exhaustion. The team owns the infrastructure rather than using a managed service.",
+          "metadata": {
+            "title": "Mobile Push Notification Architecture",
+            "status": "accepted",
+            "date": "2022-08-15",
+            "affected_systems": [
+              "SYS-008",
+              "SYS-005"
+            ],
+            "approved_by": "COM-ARCH",
+            "doc_type": "adr"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "ADR-006",
+          "relation_type": "affects",
+          "target_id": "SYS-008",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-006",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-006",
+          "relation_type": "approved_by",
+          "target_id": "COM-ARCH",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "COM-FIN",
+      "doc_type": "committee",
+      "hop_distance": 2,
+      "chunks": [],
+      "relations": [
+        {
+          "source_id": "ADR-003",
+          "relation_type": "approved_by",
+          "target_id": "COM-FIN",
+          "demo_role": "q2_provenance"
+        }
+      ]
+    }
+  ],
+  "selected_context": [
+    {
+      "doc_id": "ADR-007",
+      "doc_type": "adr",
+      "hop_distance": 0,
+      "chunks": [
+        {
+          "chunk_id": "ADR-007:context",
+          "field_name": "context",
+          "text": "The payment incident documented in INC-002 (November 2022) exposed critical weaknesses in the synchronous payment integration originally adopted in ADR-003. Users experienced duplicate charges, payment timeouts, and subscription state inconsistencies caused by non-idempotent retry behaviour.\nThe Architecture Review Board convened in January 2023 (COM-001) to evaluate a more resilient approach. The options considered were: patching the existing synchronous integration with server-side idempotency keys, introducing an async queue-backed payment flow, and migrating to a managed billing platform.\nThe prior approach in ADR-003 \u2014 direct third-party integration with synchronous API calls \u2014 was found to be the root cause of the duplicate charge failures. That legacy design provided no protection against network-level retries generating multiple charges.",
+          "metadata": {
+            "title": "Async Payment Processing with Idempotency",
+            "status": "accepted",
+            "date": "2023-02-01",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006",
+              "SYS-008"
+            ],
+            "supersedes": "ADR-003",
+            "approved_by": "COM-001",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-007:decision",
+          "field_name": "decision",
+          "text": "Replace the synchronous payment integration from ADR-003 with an asynchronous, idempotency-safe payment processing pipeline. The PaymentService (SYS-005) will enqueue payment jobs with a deterministic idempotency key (derived from user_id + subscription_period + amount). The LedgerService (SYS-006) will validate idempotency before committing any transaction.\nAll payment operations are async. The user receives an immediate acknowledgment; final payment confirmation is delivered via the NotificationService (SYS-008) once the transaction settles.\nIdempotency keys are stored in the LedgerService for a minimum of 7 days. Any retry of a payment attempt within that window will be detected and deduplicated without double-charging.",
+          "metadata": {
+            "title": "Async Payment Processing with Idempotency",
+            "status": "accepted",
+            "date": "2023-02-01",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006",
+              "SYS-008"
+            ],
+            "supersedes": "ADR-003",
+            "approved_by": "COM-001",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-007:consequences",
+          "field_name": "consequences",
+          "text": "Positive: Eliminates duplicate charge risk. The async pattern decouples StreamCore's subscription flow from real-time payment provider latency. Idempotency guarantees at the LedgerService level make retries safe.\nNegative: Subscription state is eventually consistent. Users may briefly see a \"pending\" subscription status between payment submission and confirmation. This is a UX trade-off accepted in exchange for reliability.",
+          "metadata": {
+            "title": "Async Payment Processing with Idempotency",
+            "status": "accepted",
+            "date": "2023-02-01",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006",
+              "SYS-008"
+            ],
+            "supersedes": "ADR-003",
+            "approved_by": "COM-001",
+            "doc_type": "adr"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "ADR-007",
+          "relation_type": "supersedes",
+          "target_id": "ADR-003",
+          "demo_role": "q2_recovery_edge"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "justified_by",
+          "target_id": "INC-002",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-008",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "approved_by",
+          "target_id": "COM-001",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "produced",
+          "target_id": "ADR-007",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "related_to",
+          "target_id": "ADR-007",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "related_to",
+          "target_id": "ADR-007",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "COM-001",
+      "doc_type": "committee",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "COM-001:summary",
+          "field_name": "summary",
+          "text": "Following the payment processing incident of November 2022 (INC-002) \u2014 which resulted in approximately 2,400 duplicate charges and $47,000 in excess billings \u2014 the Finance Committee convened an emergency architecture review on January 10, 2023.\nThe committee reviewed the incident root cause analysis and concluded that the synchronous payment integration in ADR-003 was the fundamental cause. The direct third-party integration with no idempotency protection was not a viable long-term design given the renewal volume StreamCore expected in Q2 2023.\nThe committee directed the Payments Team to produce an architecture proposal for an asynchronous, idempotency-safe payment pipeline within 30 days. The Architecture Review Board was invited to co-review and approve the resulting proposal.\nThe outcome of this meeting was ADR-007 (Async Payment Processing with Idempotency), which was approved by this committee in February 2023. The Finance Committee delegated ongoing payment architecture approvals to the Architecture Review Board following this review, and was formally dissolved in June 2023.",
+          "metadata": {
+            "meeting_or_change_title": "Emergency Payment Architecture Review",
+            "participants": [
+              "TEAM-PAY",
+              "TEAM-PLAT",
+              "COM-ARCH"
+            ],
+            "impacted_objects": [
+              "INC-002",
+              "ADR-003",
+              "ADR-007"
+            ],
+            "doc_type": "committee"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "COM-001",
+          "relation_type": "references",
+          "target_id": "INC-002",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "references",
+          "target_id": "ADR-003",
+          "demo_role": null
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "produced",
+          "target_id": "ADR-007",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "approved_by",
+          "target_id": "COM-001",
+          "demo_role": "q2_lineage"
+        }
+      ]
+    },
+    {
+      "doc_id": "SYS-008",
+      "doc_type": "system",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "SYS-008:role",
+          "field_name": "role",
+          "text": "Sends transactional emails and push notifications for subscription lifecycle events: payment confirmation, renewal reminders, payment failure alerts, and account security notifications. Subscribes to domain events from PaymentService (SYS-005) and UserService (SYS-002) via an internal message queue. Dispatches to APNs (iOS) and FCM (Android) for push notifications; uses an internal SMTP relay for email.",
+          "metadata": {
+            "name": "NotificationService",
+            "owner": "TEAM-PLAT",
+            "domain": "notifications",
+            "dependencies": [
+              "SYS-005"
+            ],
+            "doc_type": "system"
+          }
+        },
+        {
+          "chunk_id": "SYS-008:sla",
+          "field_name": "sla",
+          "text": "NotificationService is not in the critical path for payments or authentication. Delivery is fire-and-forget with a 3-retry policy. SLA target: best-effort with a 15-minute delivery SLO for payment confirmation notifications. Delivery failures are logged and visible in the operations dashboard but do not trigger on-call pages unless queue depth exceeds 10,000 undelivered items.",
+          "metadata": {
+            "name": "NotificationService",
+            "owner": "TEAM-PLAT",
+            "domain": "notifications",
+            "dependencies": [
+              "SYS-005"
+            ],
+            "doc_type": "system"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "SYS-008",
+          "relation_type": "depends_on",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-006",
+          "relation_type": "affects",
+          "target_id": "SYS-008",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-008",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "ADR-003",
+      "doc_type": "adr",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "ADR-003:context",
+          "field_name": "context",
+          "text": "StreamCore required a payment processing capability at launch in September 2021. The team needed to integrate with an external payment provider to handle subscription billing. The launch timeline was tight and the engineering capacity for payment infrastructure was limited to two engineers.\nThe prior approach considered at the time was a minimal integration that would get the platform to market quickly. The legacy design options considered were: a synchronous API call pattern with direct integration, an event-driven approach with a job queue, and a third-party managed billing service. Given timeline constraints, a point-to-point integration was the clear choice for launch.",
+          "metadata": {
+            "title": "Synchronous Payment API Integration",
+            "status": "superseded",
+            "date": "2021-09-20",
+            "affected_systems": [
+              "SYS-005"
+            ],
+            "approved_by": "COM-FIN",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-003:decision",
+          "field_name": "decision",
+          "text": "Implement payment processing using synchronous API calls directly to the payment provider's REST SDK. The PaymentService (SYS-005) will make blocking calls to the payment provider on each subscription event. No abstraction layer between StreamCore and the payment provider's API.\nThis legacy design reflects the launch constraints. The point-to-point integration approach was selected because it required the least infrastructure overhead for a team of two. Direct third-party integration meant that the payment provider handled retry logic on their end.\nSynchronous API calls were chosen over queue-based approaches because the team lacked expertise in message queue infrastructure at that time.",
+          "metadata": {
+            "title": "Synchronous Payment API Integration",
+            "status": "superseded",
+            "date": "2021-09-20",
+            "affected_systems": [
+              "SYS-005"
+            ],
+            "approved_by": "COM-FIN",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-003:consequences",
+          "field_name": "consequences",
+          "text": "Positive: Fast to implement. No additional infrastructure required. Direct third-party integration is well-documented by the payment provider.\nNegative: This prior approach ties the success of a payment event to the latency and availability of the external API call. If the payment provider is slow or unavailable, StreamCore's subscription flow blocks. The synchronous API calls pattern creates tight coupling between StreamCore and the payment provider.\nThe legacy design also means that network timeouts will appear as failures to the user, even if the payment actually succeeded on the provider side. The point-to-point integration has no mechanism to reconcile partial failures.\nRetries are manual and error-prone. The direct third-party integration does not distinguish between a transient failure and a hard rejection.",
+          "metadata": {
+            "title": "Synchronous Payment API Integration",
+            "status": "superseded",
+            "date": "2021-09-20",
+            "affected_systems": [
+              "SYS-005"
+            ],
+            "approved_by": "COM-FIN",
+            "doc_type": "adr"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "ADR-003",
+          "relation_type": "related_to",
+          "target_id": "INC-002",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-003",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "ADR-003",
+          "relation_type": "approved_by",
+          "target_id": "COM-FIN",
+          "demo_role": "q2_provenance"
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "supersedes",
+          "target_id": "ADR-003",
+          "demo_role": "q2_recovery_edge"
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "references",
+          "target_id": "ADR-003",
+          "demo_role": null
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "related_to",
+          "target_id": "ADR-003",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "POL-004",
+      "doc_type": "policy",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "POL-004:rule",
+          "field_name": "rule",
+          "text": "All payment processing at StreamCore must comply with PCI-DSS requirements:\n\n  1. Cardholder data (primary account number, CVV) must never be stored in StreamCore\n     systems. All card data handling must be delegated to the certified payment provider.\n  2. The PaymentService (SYS-005) and LedgerService (SYS-006) are in PCI-DSS scope.\n     Any changes to these services that affect how payment data flows through the system\n     must be reviewed by the Payments Team security lead before deployment.\n  3. All payment event logs must not contain full card numbers. Masked format\n     (last 4 digits only) is permitted for customer support use.\n  4. Idempotency keys used by the PaymentService must not contain personal identifiers.\n     Keys must be derived from subscription period and amount only.\n  5. External payment provider credentials (API keys, webhook secrets) must be rotated\n     at least every 90 days and stored in the secrets management system.",
+          "metadata": {
+            "title": "Payment Compliance and PCI-DSS Scope",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006"
+            ],
+            "related_decisions": [
+              "ADR-007"
+            ],
+            "doc_type": "policy"
+          }
+        },
+        {
+          "chunk_id": "POL-004:scope",
+          "field_name": "scope",
+          "text": "Applies to the Payments Team (TEAM-PAY) and all engineers who work on or deploy changes to PaymentService (SYS-005) or LedgerService (SYS-006).",
+          "metadata": {
+            "title": "Payment Compliance and PCI-DSS Scope",
+            "affected_systems": [
+              "SYS-005",
+              "SYS-006"
+            ],
+            "related_decisions": [
+              "ADR-007"
+            ],
+            "doc_type": "policy"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "POL-004",
+          "relation_type": "related_to",
+          "target_id": "ADR-007",
+          "demo_role": null
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "constrains",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "constrains",
+          "target_id": "SYS-006",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "SYS-005",
+      "doc_type": "system",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "SYS-005:role",
+          "field_name": "role",
+          "text": "Processes subscription payments and manages the subscription lifecycle. As of ADR-007 (February 2023), payment operations are asynchronous: the service enqueues payment jobs with deterministic idempotency keys and returns an immediate acknowledgment to the caller. Previously operated as a synchronous direct integration per ADR-003 until the payment incident INC-002 triggered the redesign.",
+          "metadata": {
+            "name": "PaymentService",
+            "owner": "TEAM-PAY",
+            "domain": "payments",
+            "dependencies": [
+              "SYS-006"
+            ],
+            "doc_type": "system"
+          }
+        },
+        {
+          "chunk_id": "SYS-005:sla",
+          "field_name": "sla",
+          "text": "PaymentService is in the critical path for subscription creation and renewal. SLA target: 99.9% monthly uptime. Async payment processing means that a PaymentService slowdown does not immediately surface to the user \u2014 but job queue depth is the leading indicator. On-call: Payments Team. Idempotency key TTL is 7 days; the LedgerService must be healthy for deduplication to function correctly.",
+          "metadata": {
+            "name": "PaymentService",
+            "owner": "TEAM-PAY",
+            "domain": "payments",
+            "dependencies": [
+              "SYS-006"
+            ],
+            "doc_type": "system"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "SYS-005",
+          "relation_type": "depends_on",
+          "target_id": "SYS-006",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "ADR-003",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "ADR-006",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": "q2_structural"
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "constrains",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "SYS-006",
+          "relation_type": "depends_on",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "SYS-008",
+          "relation_type": "depends_on",
+          "target_id": "SYS-005",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "INC-002",
+      "doc_type": "incident",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "INC-002:summary",
+          "field_name": "summary",
+          "text": "On November 3, 2022, StreamCore's payment processing pipeline began generating duplicate charge events and experiencing elevated timeout rates. The incident affected approximately 2,400 users who were charged twice for subscription renewals during a 3-hour window. The root cause was traced to the synchronous payment integration (ADR-003): network-level TCP retries during a transient payment provider latency spike caused duplicate payment submissions because the integration had no idempotency protection.",
+          "metadata": {
+            "impacted_systems": [
+              "SYS-005",
+              "SYS-006"
+            ],
+            "related_decisions": [
+              "ADR-003",
+              "ADR-007"
+            ],
+            "doc_type": "incident"
+          }
+        },
+        {
+          "chunk_id": "INC-002:impact",
+          "field_name": "impact",
+          "text": "Approximately 2,400 users received duplicate charges totalling approximately $47,000 in excess billings. The payments team processed refunds manually over 5 business days. Customer support ticket volume increased 6\u00d7 for 48 hours. Media coverage of \"StreamCore double charges\" appeared in two consumer tech publications.\nThe Finance Committee convened an emergency review (COM-001) in January 2023 and mandated a redesign of the payment architecture before the next major subscription renewal cohort in Q2 2023.",
+          "metadata": {
+            "impacted_systems": [
+              "SYS-005",
+              "SYS-006"
+            ],
+            "related_decisions": [
+              "ADR-003",
+              "ADR-007"
+            ],
+            "doc_type": "incident"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "INC-002",
+          "relation_type": "related_to",
+          "target_id": "ADR-003",
+          "demo_role": null
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "related_to",
+          "target_id": "ADR-007",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "affects",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-003",
+          "relation_type": "related_to",
+          "target_id": "INC-002",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "justified_by",
+          "target_id": "INC-002",
+          "demo_role": "q2_lineage"
+        },
+        {
+          "source_id": "COM-001",
+          "relation_type": "references",
+          "target_id": "INC-002",
+          "demo_role": "q2_lineage"
+        }
+      ]
+    },
+    {
+      "doc_id": "SYS-006",
+      "doc_type": "system",
+      "hop_distance": 1,
+      "chunks": [
+        {
+          "chunk_id": "SYS-006:role",
+          "field_name": "role",
+          "text": "Records all payment transactions and provides idempotency validation for the PaymentService. Before any transaction is committed, the LedgerService checks whether an idempotency key has been seen within the 7-day deduplication window. This prevents duplicate charges caused by payment retries. Maintains the authoritative transaction ledger for financial reporting and reconciliation.",
+          "metadata": {
+            "name": "LedgerService",
+            "owner": "TEAM-PAY",
+            "domain": "payments",
+            "dependencies": [
+              "SYS-005"
+            ],
+            "doc_type": "system"
+          }
+        },
+        {
+          "chunk_id": "SYS-006:sla",
+          "field_name": "sla",
+          "text": "LedgerService is a dependency of PaymentService for all transaction commits. A LedgerService outage causes PaymentService to hold payment jobs in queue rather than completing them. SLA target: 99.95% monthly uptime. Data durability is paramount: the LedgerService database is replicated synchronously to a standby. On-call: Payments Team. Financial audit queries may cause elevated read latency; use read replicas.",
+          "metadata": {
+            "name": "LedgerService",
+            "owner": "TEAM-PAY",
+            "domain": "payments",
+            "dependencies": [
+              "SYS-005"
+            ],
+            "doc_type": "system"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "SYS-006",
+          "relation_type": "depends_on",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-007",
+          "relation_type": "affects",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "INC-002",
+          "relation_type": "affects",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "POL-004",
+          "relation_type": "constrains",
+          "target_id": "SYS-006",
+          "demo_role": null
+        },
+        {
+          "source_id": "SYS-005",
+          "relation_type": "depends_on",
+          "target_id": "SYS-006",
+          "demo_role": "q2_structural"
+        }
+      ]
+    },
+    {
+      "doc_id": "ADR-006",
+      "doc_type": "adr",
+      "hop_distance": 2,
+      "chunks": [
+        {
+          "chunk_id": "ADR-006:context",
+          "field_name": "context",
+          "text": "StreamCore needed to send push notifications for subscription lifecycle events: payment confirmation, renewal reminders, content recommendations, and account alerts. The platform served iOS and Android clients and needed a reliable, scalable delivery path.\nThe NotificationService (SYS-008) was created in Q2 2022 as a thin dispatch layer. The team evaluated: direct integration with APNs/FCM from the application tier, a managed notification platform (e.g. Braze, OneSignal), and a self-managed queue-backed delivery service.",
+          "metadata": {
+            "title": "Mobile Push Notification Architecture",
+            "status": "accepted",
+            "date": "2022-08-15",
+            "affected_systems": [
+              "SYS-008",
+              "SYS-005"
+            ],
+            "approved_by": "COM-ARCH",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-006:decision",
+          "field_name": "decision",
+          "text": "Build a self-managed NotificationService (SYS-008) backed by an internal message queue. The service subscribes to domain events from PaymentService (SYS-005) and UserService (SYS-002) and dispatches notifications to APNs and FCM.\nNotification delivery is fire-and-forget with a 3-retry policy. Delivery failures are logged but do not block the originating business flow. The NotificationService is not in the critical path for payments or authentication.",
+          "metadata": {
+            "title": "Mobile Push Notification Architecture",
+            "status": "accepted",
+            "date": "2022-08-15",
+            "affected_systems": [
+              "SYS-008",
+              "SYS-005"
+            ],
+            "approved_by": "COM-ARCH",
+            "doc_type": "adr"
+          }
+        },
+        {
+          "chunk_id": "ADR-006:consequences",
+          "field_name": "consequences",
+          "text": "Positive: Decouples notification concerns from business logic. Failure in notification delivery does not cascade to core flows.\nNegative: Push notification delivery rates are not guaranteed. If APNs or FCM is unavailable, notifications may be lost after retry exhaustion. The team owns the infrastructure rather than using a managed service.",
+          "metadata": {
+            "title": "Mobile Push Notification Architecture",
+            "status": "accepted",
+            "date": "2022-08-15",
+            "affected_systems": [
+              "SYS-008",
+              "SYS-005"
+            ],
+            "approved_by": "COM-ARCH",
+            "doc_type": "adr"
+          }
+        }
+      ],
+      "relations": [
+        {
+          "source_id": "ADR-006",
+          "relation_type": "affects",
+          "target_id": "SYS-008",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-006",
+          "relation_type": "affects",
+          "target_id": "SYS-005",
+          "demo_role": null
+        },
+        {
+          "source_id": "ADR-006",
+          "relation_type": "approved_by",
+          "target_id": "COM-ARCH",
+          "demo_role": null
+        }
+      ]
+    },
+    {
+      "doc_id": "COM-FIN",
+      "doc_type": "committee",
+      "hop_distance": 2,
+      "chunks": [],
+      "relations": [
+        {
+          "source_id": "ADR-003",
+          "relation_type": "approved_by",
+          "target_id": "COM-FIN",
+          "demo_role": "q2_provenance"
+        }
+      ]
+    }
+  ],
+  "answer_text": "The original payment approach (ADR-003) used synchronous direct API calls to the payment provider with no circuit breaker or retry mechanism. Repeated failures \u2014 duplicate charges and timeouts documented in INC-002 \u2014 triggered an emergency architecture review (COM-001) that produced the current async design (ADR-007). The newer system routes payments through a message queue with idempotency keys, eliminating duplicate charge risk.",
+  "claims": [
+    {
+      "claim_id": "CLAIM-Q2-01",
+      "claim_text": "The original payment approach used synchronous direct API calls to the payment provider with no circuit breaker or retry mechanism.",
+      "support_strength": "strong_support",
+      "evidence_ids": [
+        "ev:CLAIM-Q2-01:ADR-003"
+      ]
+    },
+    {
+      "claim_id": "CLAIM-Q2-02",
+      "claim_text": "The replacement was triggered by repeated payment failures \u2014 specifically duplicate charges and timeouts documented in INC-002 \u2014 which led to an emergency architecture review (COM-001) that produced the current design.",
+      "support_strength": "strong_support",
+      "evidence_ids": [
+        "ev:CLAIM-Q2-02:COM-001",
+        "ev:CLAIM-Q2-02:INC-002"
+      ]
+    },
+    {
+      "claim_id": "CLAIM-Q2-03",
+      "claim_text": "The newer payment design routes transactions through an async message queue with idempotency keys, eliminating duplicate charge risk.",
+      "support_strength": "strong_support",
+      "evidence_ids": [
+        "ev:CLAIM-Q2-03:ADR-007"
+      ]
+    }
+  ],
+  "evidence_links": [
+    {
+      "evidence_id": "ev:CLAIM-Q2-01:ADR-003",
+      "claim_id": "CLAIM-Q2-01",
+      "doc_id": "ADR-003",
+      "doc_type": "adr",
+      "evidence_type": "chunk",
+      "text_excerpt": "StreamCore required a payment processing capability at launch in September 2021. The team needed to integrate with an external payment provider to handle subscription billing. The launch timeline was tight and the engineering capacity for payment infrastructure was limited to two engineers.\nThe prio\u2026",
+      "source": "",
+      "final_score": null
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q2-01:rel:ADR-007:supersedes:ADR-003",
+      "claim_id": "CLAIM-Q2-01",
+      "doc_id": "ADR-007",
+      "evidence_type": "relation",
+      "relation_type": "supersedes",
+      "source_id": "ADR-007",
+      "target_id": "ADR-003",
+      "demo_role": "q2_recovery_edge"
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q2-02:COM-001",
+      "claim_id": "CLAIM-Q2-02",
+      "doc_id": "COM-001",
+      "doc_type": "committee",
+      "evidence_type": "chunk",
+      "text_excerpt": "Following the payment processing incident of November 2022 (INC-002) \u2014 which resulted in approximately 2,400 duplicate charges and $47,000 in excess billings \u2014 the Finance Committee convened an emergency architecture review on January 10, 2023.\nThe committee reviewed the incident root cause analysis\u2026",
+      "source": "",
+      "final_score": null
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q2-02:INC-002",
+      "claim_id": "CLAIM-Q2-02",
+      "doc_id": "INC-002",
+      "doc_type": "incident",
+      "evidence_type": "chunk",
+      "text_excerpt": "On November 3, 2022, StreamCore's payment processing pipeline began generating duplicate charge events and experiencing elevated timeout rates. The incident affected approximately 2,400 users who were charged twice for subscription renewals during a 3-hour window. The root cause was traced to the sy\u2026",
+      "source": "",
+      "final_score": null
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q2-02:rel:ADR-007:justified_by:INC-002",
+      "claim_id": "CLAIM-Q2-02",
+      "doc_id": "ADR-007",
+      "evidence_type": "relation",
+      "relation_type": "justified_by",
+      "source_id": "ADR-007",
+      "target_id": "INC-002",
+      "demo_role": "q2_lineage"
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q2-02:rel:ADR-007:approved_by:COM-001",
+      "claim_id": "CLAIM-Q2-02",
+      "doc_id": "ADR-007",
+      "evidence_type": "relation",
+      "relation_type": "approved_by",
+      "source_id": "ADR-007",
+      "target_id": "COM-001",
+      "demo_role": "q2_lineage"
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q2-03:ADR-007",
+      "claim_id": "CLAIM-Q2-03",
+      "doc_id": "ADR-007",
+      "doc_type": "adr",
+      "evidence_type": "chunk",
+      "text_excerpt": "The payment incident documented in INC-002 (November 2022) exposed critical weaknesses in the synchronous payment integration originally adopted in ADR-003. Users experienced duplicate charges, payment timeouts, and subscription state inconsistencies caused by non-idempotent retry behaviour.\nThe Arc\u2026",
+      "source": "",
+      "final_score": null
+    }
+  ],
+  "provenance_links": [
+    {
+      "record_id": "prov:document:ADR-003",
+      "object_id": "ADR-003",
+      "object_type": "document",
+      "source_document_id": "ADR-003",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-pay",
+        "agent_type": "human",
+        "description": "Payments team \u2014 ADR author"
+      },
+      "approving_agent": {
+        "agent_id": "finance-committee",
+        "agent_type": "committee",
+        "description": "COM-FIN \u2014 Finance Committee (dissolved 2023-06-01)"
+      },
+      "created_at": "2021-09-20",
+      "trust_note": "Approving authority (Finance Committee / COM-FIN) was dissolved on 2023-06-01. This decision predates the dissolution. Historical decision authority unclear."
+    },
+    {
+      "record_id": "prov:document:ADR-006",
+      "object_id": "ADR-006",
+      "object_type": "document",
+      "source_document_id": "ADR-006",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-plat",
+        "agent_type": "human",
+        "description": "Platform Engineering team \u2014 ADR author"
+      },
+      "approving_agent": {
+        "agent_id": "architecture-review-board",
+        "agent_type": "committee",
+        "description": "COM-ARCH \u2014 Architecture Review Board (active)"
+      },
+      "created_at": "2022-08-15",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:ADR-007",
+      "object_id": "ADR-007",
+      "object_type": "document",
+      "source_document_id": "ADR-007",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-pay",
+        "agent_type": "human",
+        "description": "Payments team \u2014 ADR author"
+      },
+      "approving_agent": {
+        "agent_id": "architecture-review-board",
+        "agent_type": "committee",
+        "description": "COM-ARCH \u2014 Architecture Review Board (active)"
+      },
+      "created_at": "2023-02-01",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:COM-001",
+      "object_id": "COM-001",
+      "object_type": "document",
+      "source_document_id": "COM-001",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "architecture-review-board",
+        "agent_type": "committee",
+        "description": "COM-ARCH \u2014 Architecture Review Board (active)"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:INC-002",
+      "object_id": "INC-002",
+      "object_type": "document",
+      "source_document_id": "INC-002",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "incident-response-team",
+        "agent_type": "human",
+        "description": "On-call incident response team"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:POL-004",
+      "object_id": "POL-004",
+      "object_type": "document",
+      "source_document_id": "POL-004",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "policy-author-pay",
+        "agent_type": "human",
+        "description": "Payments team \u2014 policy author"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:SYS-005",
+      "object_id": "SYS-005",
+      "object_type": "document",
+      "source_document_id": "SYS-005",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-pay",
+        "agent_type": "human",
+        "description": "Payments team \u2014 ADR author"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:SYS-006",
+      "object_id": "SYS-006",
+      "object_type": "document",
+      "source_document_id": "SYS-006",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-pay",
+        "agent_type": "human",
+        "description": "Payments team \u2014 ADR author"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:SYS-008",
+      "object_id": "SYS-008",
+      "object_type": "document",
+      "source_document_id": "SYS-008",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-plat",
+        "agent_type": "human",
+        "description": "Platform Engineering team \u2014 ADR author"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    }
+  ],
+  "lineage_links": [
+    {
+      "event_id": "lineage:evidence_selection:CLAIM-Q2-02",
+      "stage_name": "evidence_selection",
+      "input_object_ids": [
+        "ADR-007:decision"
+      ],
+      "output_object_ids": [
+        "CLAIM-Q2-02"
+      ],
+      "job_id": "evidence-selector",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "ADR-007:decision selected as strong evidence for CLAIM-Q2-02. Justification chain: INC-002 triggered COM-001 review \u2192 COM-001 produced ADR-007."
+    },
+    {
+      "event_id": "lineage:chunking:ADR-007:decision",
+      "stage_name": "chunking",
+      "input_object_ids": [
+        "ADR-007"
+      ],
+      "output_object_ids": [
+        "ADR-007:decision"
+      ],
+      "job_id": "chunk-pipeline",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:retrieval_execution:Q2:hybrid",
+      "stage_name": "retrieval_execution",
+      "input_object_ids": [
+        "query:Q2",
+        "ADR-007",
+        "COM-001",
+        "INC-002"
+      ],
+      "output_object_ids": [
+        "ADR-007:decision"
+      ],
+      "job_id": "retrieval-hybrid",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "Hybrid retrieval for Q2: ADR-003 was a vector seed; ADR-007 was recovered via supersedes edge. COM-001 and INC-002 form the justification chain."
+    },
+    {
+      "event_id": "lineage:raw_ingestion:ADR-007",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "ADR-007.yaml"
+      ],
+      "output_object_ids": [
+        "ADR-007"
+      ],
+      "job_id": "ingest-adrs",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:raw_ingestion:COM-001",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "COM-001.yaml"
+      ],
+      "output_object_ids": [
+        "COM-001"
+      ],
+      "job_id": "ingest-committee",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:raw_ingestion:INC-002",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "INC-002.yaml"
+      ],
+      "output_object_ids": [
+        "INC-002"
+      ],
+      "job_id": "ingest-incidents",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    }
+  ],
+  "excluded_relevant_items": [],
+  "trace_spans": [
+    {
+      "span_id": "span:graph_expansion",
+      "span_name": "graph_expansion",
+      "duration_ms": 0.106,
+      "inputs": {
+        "anchor_ids": [
+          "ADR-007"
+        ],
+        "max_hops": 2
+      },
+      "outputs": {
+        "nodes_count": 10,
+        "doc_ids": [
+          "COM-001",
+          "SYS-008",
+          "ADR-003",
+          "POL-004",
+          "SYS-005",
+          "ADR-007",
+          "INC-002",
+          "ADR-006",
+          "COM-FIN",
+          "SYS-006"
+        ]
+      },
+      "notes": null
+    },
+    {
+      "span_id": "span:evidence_selection",
+      "span_name": "evidence_selection",
+      "duration_ms": 0.024,
+      "inputs": {
+        "mode": "graph",
+        "context_docs": [
+          "ADR-007",
+          "COM-001",
+          "SYS-008",
+          "ADR-003",
+          "POL-004",
+          "SYS-005",
+          "INC-002",
+          "SYS-006",
+          "ADR-006",
+          "COM-FIN"
+        ]
+      },
+      "outputs": {
+        "claims_count": 3,
+        "strong_support": 3,
+        "partial_support": 0,
+        "unsupported": 0
+      },
+      "notes": null
+    }
+  ],
+  "phase": "13",
+  "note": "Phase 13: Phoenix / OTel spans emitted alongside in-app execution trace."
+}

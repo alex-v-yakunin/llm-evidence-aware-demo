@@ -1,0 +1,75 @@
+{
+  "description": "Q3 hybrid_with_semantic_model lineage \u2014 includes semantic_interpretation stage.",
+  "demo_relevance": "SC-L5: The Q3 lineage chain includes a semantic_interpretation stage that shows where the metric disambiguation (subscriber \u2192 paying_active_subscribers) was applied and what documents it excluded.",
+  "query_id": "Q3",
+  "mode": "hybrid_with_semantic_model",
+  "lineage_links": [
+    {
+      "event_id": "lineage:evidence_selection:CLAIM-Q3-01",
+      "stage_name": "evidence_selection",
+      "input_object_ids": [
+        "ADR-011:decision"
+      ],
+      "output_object_ids": [
+        "CLAIM-Q3-01"
+      ],
+      "job_id": "evidence-selector",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "ADR-011:decision selected as strong evidence for CLAIM-Q3-01. Requires semantic resolution of 'active subscribers' \u2192 'paying_active_subscribers' to surface the correct document."
+    },
+    {
+      "event_id": "lineage:chunking:ADR-011:decision",
+      "stage_name": "chunking",
+      "input_object_ids": [
+        "ADR-011"
+      ],
+      "output_object_ids": [
+        "ADR-011:decision"
+      ],
+      "job_id": "chunk-pipeline",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:retrieval_execution:Q3:hybrid_with_semantic_model",
+      "stage_name": "retrieval_execution",
+      "input_object_ids": [
+        "query:Q3",
+        "ADR-011",
+        "semantic:paying_active_subscribers"
+      ],
+      "output_object_ids": [
+        "ADR-011:decision"
+      ],
+      "job_id": "retrieval-hybrid-semantic",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "Hybrid+semantic retrieval for Q3: query term 'active subscribers' was resolved to 'paying_active_subscribers' by semantic model; ADR-011 retrieved because it uses that canonical term."
+    },
+    {
+      "event_id": "lineage:raw_ingestion:ADR-011",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "ADR-011.yaml"
+      ],
+      "output_object_ids": [
+        "ADR-011"
+      ],
+      "job_id": "ingest-adrs",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:semantic_interpretation:Q3:paying_active_subscribers",
+      "stage_name": "semantic_interpretation",
+      "input_object_ids": [
+        "query:Q3"
+      ],
+      "output_object_ids": [
+        "semantic:paying_active_subscribers"
+      ],
+      "job_id": "semantic-model",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "Semantic model resolved query term 'active subscribers' \u2192 canonical concept 'paying_active_subscribers'. This resolution is required to surface ADR-011 over ADR-005."
+    }
+  ]
+}

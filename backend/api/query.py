@@ -11,15 +11,17 @@ Phase progression:
   Phase 13: OTel spans emitted to Phoenix alongside Phase 12 TraceRecorder spans.
 """
 
+import json
+import os
 import re
 import uuid
 from typing import Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from models.semantic import SemanticInterpretation
-from storage.paths import VECTOR_INDEX_PATH
+from storage.paths import QUERY_RESPONSES_DIR, VECTOR_INDEX_PATH
 
 router = APIRouter(tags=["query"])
 
@@ -31,6 +33,14 @@ class QueryRequest(BaseModel):
     mode: RetrievalMode = Field(
         default="hybrid_with_semantic_model",
         description="Retrieval mode to use",
+    )
+    fallback: bool = Field(
+        default=False,
+        description=(
+            "When True, serve a pre-recorded golden response from "
+            "data/snapshots/query_responses/ instead of running the live pipeline. "
+            "Also activated globally by DEMO_FALLBACK_MODE=true in the environment."
+        ),
     )
 
 
@@ -126,6 +136,93 @@ def _graph_candidates(query: str, max_hops: int = 2) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 
+def _is_fallback_mode(request: QueryRequest) -> bool:
+    """Return True when fallback serving should be used for this request.
+
+    Fallback is active when either:
+      - the ``fallback`` field in the request body is True, OR
+      - the ``DEMO_FALLBACK_MODE`` environment variable is set to "true".
+    """
+    if request.fallback:
+        return True
+    return os.environ.get("DEMO_FALLBACK_MODE", "false").lower() in ("1", "true", "yes")
+
+
+def _serve_fallback(request: QueryRequest) -> QueryResponse:
+    """Load and return a pre-recorded golden response from data/snapshots/.
+
+    The response file is resolved as:
+        data/snapshots/query_responses/{query_id}_{mode}.json
+
+    where query_id is Q1, Q2, Q3, or "unknown". For unknown queries the
+    fallback resolves to Q1 as a safe default.
+
+    Raises:
+        HTTPException 503 — when the snapshot directory does not exist
+            (prompt: run ``make snapshot`` first).
+        HTTPException 404 — when no file matches the query+mode combination.
+    """
+    if not QUERY_RESPONSES_DIR.exists():
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Fallback mode is active but no golden snapshots found. "
+                "Run `make snapshot` to generate them."
+            ),
+        )
+
+    query_id = _identify_query_id(request.query)
+    if query_id == "unknown":
+        query_id = "Q1"  # safe default for unrecognised open queries
+
+    fname = f"{query_id}_{request.mode}.json"
+    fpath = QUERY_RESPONSES_DIR / fname
+
+    if not fpath.exists():
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                f"No golden snapshot found for {query_id}/{request.mode}. "
+                f"Expected: data/snapshots/query_responses/{fname}. "
+                "Run `make snapshot` to generate it."
+            ),
+        )
+
+    data = json.loads(fpath.read_text())
+
+    # Patch the query text and trace_id so the UI reflects what was actually asked
+    data["query"] = request.query
+    data["trace_id"] = str(uuid.uuid4())
+    data["note"] = (
+        f"[FALLBACK] Pre-recorded response for {query_id}/{request.mode}. "
+        "Set DEMO_FALLBACK_MODE=false and restart backend for live pipeline."
+    )
+
+    # Reconstruct strongly-typed fields that Pydantic needs
+    si_raw = data.get("semantic_interpretation")
+    si = SemanticInterpretation(**si_raw) if si_raw else None
+
+    raw_claims = data.get("claims", [])
+    claims = [ClaimStub(**c) for c in raw_claims]
+
+    return QueryResponse(
+        query=data["query"],
+        mode=request.mode,
+        trace_id=data["trace_id"],
+        semantic_interpretation=si,
+        retrieved_candidates=data.get("retrieved_candidates", []),
+        selected_context=data.get("selected_context", []),
+        answer_text=data.get("answer_text", ""),
+        claims=claims,
+        evidence_links=data.get("evidence_links", []),
+        provenance_links=data.get("provenance_links", []),
+        lineage_links=data.get("lineage_links", []),
+        excluded_relevant_items=data.get("excluded_relevant_items", []),
+        trace_spans=data.get("trace_spans", []),
+        note=data["note"],
+    )
+
+
 @router.post("/query", response_model=QueryResponse)
 def run_query(request: QueryRequest) -> QueryResponse:
     """Run a query through the evidence-aware retrieval pipeline.
@@ -133,6 +230,11 @@ def run_query(request: QueryRequest) -> QueryResponse:
     Phase 13: every request emits OTel spans to Phoenix (best-effort, no-op
     when Phoenix is not running) in addition to the Phase 12 ``trace_spans``
     included in the response.
+
+    Phase 16: When ``fallback=True`` in the request body, or
+    ``DEMO_FALLBACK_MODE=true`` in the environment, the endpoint serves a
+    pre-recorded golden response from ``data/snapshots/query_responses/``
+    without running the live pipeline. This is the demo insurance path.
 
     OTel span hierarchy per mode:
       vector:                   query → vector_search, evidence_selection
@@ -142,6 +244,9 @@ def run_query(request: QueryRequest) -> QueryResponse:
 
     Phase 12 TraceRecorder spans (in-app display) are unchanged.
     """
+    if _is_fallback_mode(request):
+        return _serve_fallback(request)
+
     from evidence.linker import (
         build_lineage_links,
         build_lineage_links_for_claims,

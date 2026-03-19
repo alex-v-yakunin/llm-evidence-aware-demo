@@ -1,0 +1,89 @@
+{
+  "description": "Q2 hybrid lineage chain \u2014 answer to source documents.",
+  "demo_relevance": "SC-L2: The Q2 answer about payment processing replacement can be traced from the answer claim \u2192 evidence chunks \u2192 INC-002, COM-001, ADR-003, ADR-007 \u2192 ingestion stage \u2192 raw YAML files.",
+  "query_id": "Q2",
+  "mode": "hybrid",
+  "lineage_links": [
+    {
+      "event_id": "lineage:evidence_selection:CLAIM-Q2-02",
+      "stage_name": "evidence_selection",
+      "input_object_ids": [
+        "ADR-007:decision"
+      ],
+      "output_object_ids": [
+        "CLAIM-Q2-02"
+      ],
+      "job_id": "evidence-selector",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "ADR-007:decision selected as strong evidence for CLAIM-Q2-02. Justification chain: INC-002 triggered COM-001 review \u2192 COM-001 produced ADR-007."
+    },
+    {
+      "event_id": "lineage:chunking:ADR-007:decision",
+      "stage_name": "chunking",
+      "input_object_ids": [
+        "ADR-007"
+      ],
+      "output_object_ids": [
+        "ADR-007:decision"
+      ],
+      "job_id": "chunk-pipeline",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:retrieval_execution:Q2:hybrid",
+      "stage_name": "retrieval_execution",
+      "input_object_ids": [
+        "query:Q2",
+        "ADR-007",
+        "COM-001",
+        "INC-002"
+      ],
+      "output_object_ids": [
+        "ADR-007:decision"
+      ],
+      "job_id": "retrieval-hybrid",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "Hybrid retrieval for Q2: ADR-003 was a vector seed; ADR-007 was recovered via supersedes edge. COM-001 and INC-002 form the justification chain."
+    },
+    {
+      "event_id": "lineage:raw_ingestion:ADR-007",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "ADR-007.yaml"
+      ],
+      "output_object_ids": [
+        "ADR-007"
+      ],
+      "job_id": "ingest-adrs",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:raw_ingestion:COM-001",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "COM-001.yaml"
+      ],
+      "output_object_ids": [
+        "COM-001"
+      ],
+      "job_id": "ingest-committee",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:raw_ingestion:INC-002",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "INC-002.yaml"
+      ],
+      "output_object_ids": [
+        "INC-002"
+      ],
+      "job_id": "ingest-incidents",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    }
+  ]
+}

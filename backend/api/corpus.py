@@ -8,6 +8,12 @@ GET /corpus/umap
 GET /corpus/graph
     Constructs and returns Cytoscape.js-compatible ``nodes`` and ``edges``
     from ``relations.json`` + ``visualization_labels.json``.
+
+GET /corpus/graph-layout
+    Returns pre-computed stable node positions for Cytoscape ``preset`` layout.
+    Responds 503 if the file has not been built yet
+    (run ``make run-graph-layout`` first).  The frontend falls back to a live
+    ``cose`` layout when this endpoint returns 503.
 """
 
 from __future__ import annotations
@@ -17,7 +23,12 @@ import json
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from storage.paths import RELATIONS_PATH, UMAP_COORDS_PATH, VISUALIZATION_LABELS_PATH
+from storage.paths import (
+    GRAPH_LAYOUT_PATH,
+    RELATIONS_PATH,
+    UMAP_COORDS_PATH,
+    VISUALIZATION_LABELS_PATH,
+)
 
 router = APIRouter(prefix="/corpus", tags=["corpus"])
 
@@ -91,3 +102,25 @@ def get_graph() -> JSONResponse:
             )
 
     return JSONResponse(content={"nodes": nodes, "edges": edges})
+
+
+@router.get("/graph-layout")
+def get_graph_layout() -> JSONResponse:
+    """Return pre-computed graph node positions for Cytoscape preset layout.
+
+    Returns:
+        200 with ``{"seed": int, "scale": int, "node_count": int, "nodes": [...]}``
+            where each node has ``node_id``, ``x``, ``y``, ``doc_type``.
+        503 with ``{"status": "not_built"}`` if ``graph_layout.json`` is missing.
+            The frontend should fall back to a live cose layout in this case.
+    """
+    if not GRAPH_LAYOUT_PATH.exists():
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "not_built",
+                "detail": "Run `make run-graph-layout` first.",
+            },
+        )
+    data = json.loads(GRAPH_LAYOUT_PATH.read_text())
+    return JSONResponse(content=data)

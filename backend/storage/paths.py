@@ -41,6 +41,15 @@ DATA_VISUAL_DIR: Path = _REPO_ROOT / "data" / "visual"
 # Phase 14 — pre-computed UMAP projection for corpus scatter plot
 UMAP_COORDS_PATH: Path = DATA_VISUAL_DIR / "umap_coords.json"
 
+# Phase 16 — pre-computed graph layout positions (node_id → x, y)
+GRAPH_LAYOUT_PATH: Path = DATA_VISUAL_DIR / "graph_layout.json"
+
+# Phase 16 — golden snapshot directory (preserved across `make reset`)
+DATA_SNAPSHOTS_DIR: Path = _REPO_ROOT / "data" / "snapshots"
+GOLDEN_DIR: Path = DATA_SNAPSHOTS_DIR / "golden"
+QUERY_RESPONSES_DIR: Path = DATA_SNAPSHOTS_DIR / "query_responses"
+SNAPSHOT_MANIFEST_PATH: Path = DATA_SNAPSHOTS_DIR / "snapshot_manifest.json"
+
 
 def ensure_processed_dir() -> None:
     """Create ``data/processed/`` if it does not already exist."""

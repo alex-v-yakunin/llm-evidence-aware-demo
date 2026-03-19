@@ -1,0 +1,364 @@
+{
+  "query_id": "Q1",
+  "description": "Trace span comparison for Q1 across all 4 retrieval modes",
+  "modes": {
+    "vector": {
+      "span_count": 2,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 2408.078,
+          "inputs": {
+            "query": "Which services are affected by the decision to use JWT-based authentication and what are the operational risks?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "SYS-001",
+            "top_score": 0.6357
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.044,
+          "inputs": {
+            "mode": "vector",
+            "context_docs": [
+              "SYS-001",
+              "COM-002",
+              "SYS-004",
+              "SYS-003",
+              "ADR-001"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 1,
+            "partial_support": 1,
+            "unsupported": 1
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The AuthService, Mobile API Gateway, and Web API Gateway are directly affected by the JWT authentication decision (ADR-001). The platform security policy (POL-001) requires JWT tokens to expire within"
+    },
+    "graph": {
+      "span_count": 2,
+      "spans": [
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 51.806,
+          "inputs": {
+            "anchor_ids": [
+              "ADR-001"
+            ],
+            "max_hops": 2
+          },
+          "outputs": {
+            "nodes_count": 12,
+            "doc_ids": [
+              "ADR-001",
+              "POL-001",
+              "SYS-002",
+              "INC-005",
+              "ADR-002",
+              "COM-002",
+              "SYS-001",
+              "COM-SEC",
+              "SYS-003",
+              "INC-001",
+              "SYS-004",
+              "ADR-009"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.034,
+          "inputs": {
+            "mode": "graph",
+            "context_docs": [
+              "ADR-001",
+              "POL-001",
+              "INC-005",
+              "COM-002",
+              "SYS-001",
+              "COM-SEC",
+              "SYS-003",
+              "INC-001",
+              "SYS-004",
+              "ADR-009",
+              "SYS-002",
+              "ADR-002"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 3,
+            "partial_support": 0,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The AuthService, Mobile API Gateway, and Web API Gateway are directly affected by the JWT authentication decision (ADR-001). A known operational risk is that JWT tokens cannot be individually invalida"
+    },
+    "hybrid": {
+      "span_count": 4,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 5.12,
+          "inputs": {
+            "query": "Which services are affected by the decision to use JWT-based authentication and what are the operational risks?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "SYS-001",
+            "top_score": 0.6357
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 0.105,
+          "inputs": {
+            "seed_doc_ids": [
+              "SYS-001",
+              "COM-002",
+              "SYS-004",
+              "SYS-003",
+              "ADR-001"
+            ],
+            "max_hops": 1
+          },
+          "outputs": {
+            "nodes_count": 12,
+            "doc_ids": [
+              "ADR-001",
+              "POL-001",
+              "SYS-002",
+              "INC-005",
+              "ADR-002",
+              "COM-002",
+              "SYS-001",
+              "COM-SEC",
+              "SYS-003",
+              "INC-001",
+              "SYS-004",
+              "ADR-009"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:reranking",
+          "span_name": "reranking",
+          "duration_ms": 0.037,
+          "inputs": {
+            "candidates_count": 12,
+            "top_k": 5,
+            "doc_type_weighted": true
+          },
+          "outputs": {
+            "selected_count": 5,
+            "excluded_count": 7,
+            "selected_doc_ids": [
+              "ADR-002",
+              "INC-001",
+              "ADR-001",
+              "SYS-001",
+              "SYS-002"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.024,
+          "inputs": {
+            "mode": "hybrid",
+            "context_docs": [
+              "ADR-002",
+              "INC-001",
+              "ADR-001",
+              "SYS-001",
+              "SYS-002"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 1,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The AuthService, Mobile API Gateway, and Web API Gateway are directly affected by the JWT authentication decision (ADR-001). A known operational risk is that JWT tokens cannot be individually invalida"
+    },
+    "hybrid_with_semantic_model": {
+      "span_count": 5,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 4.334,
+          "inputs": {
+            "query": "Which services are affected by the decision to use JWT-based authentication and what are the operational risks?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "SYS-001",
+            "top_score": 0.6357
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:semantic_interpretation",
+          "span_name": "semantic_interpretation",
+          "duration_ms": 0.041,
+          "inputs": {
+            "query": "Which services are affected by the decision to use JWT-based authentication and what are the operational risks?"
+          },
+          "outputs": {
+            "canonical_concepts": [
+              {
+                "concept_id": "StatelessAuthToken",
+                "concept_type": "component",
+                "description": "A cryptographically signed token issued at login that encodes user identity without requiring server-side session storage. In this corpus: JWT, bearer token, stateless token, access token.",
+                "aliases": [
+                  "jwt",
+                  "bearer token",
+                  "stateless token",
+                  "access token"
+                ],
+                "excludes": [],
+                "excluded_doc_ids": []
+              },
+              {
+                "concept_id": "AuthenticationMechanism",
+                "concept_type": "process",
+                "description": "The protocol or method by which a user's identity is verified before granting access to protected resources.",
+                "aliases": [
+                  "authentication",
+                  "auth mechanism",
+                  "auth"
+                ],
+                "excludes": [],
+                "excluded_doc_ids": []
+              },
+              {
+                "concept_id": "OperationalRisk",
+                "concept_type": "risk",
+                "description": "A risk arising from the design or operation of a technical system component that may result in service degradation or security incidents.",
+                "aliases": [
+                  "risks",
+                  "risk",
+                  "known risks",
+                  "known risk",
+                  "operational risk"
+                ],
+                "excludes": [],
+                "excluded_doc_ids": []
+              }
+            ],
+            "resolved_aliases_count": 6,
+            "warnings_count": 0,
+            "excluded_doc_ids": []
+          },
+          "notes": "Alias resolution and concept-mismatch exclusion"
+        },
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 0.1,
+          "inputs": {
+            "seed_doc_ids": [
+              "SYS-001",
+              "COM-002",
+              "SYS-004",
+              "SYS-003",
+              "ADR-001"
+            ],
+            "max_hops": 1
+          },
+          "outputs": {
+            "nodes_count": 12,
+            "doc_ids": [
+              "ADR-001",
+              "POL-001",
+              "SYS-002",
+              "INC-005",
+              "ADR-002",
+              "COM-002",
+              "SYS-001",
+              "COM-SEC",
+              "SYS-003",
+              "INC-001",
+              "SYS-004",
+              "ADR-009"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:reranking",
+          "span_name": "reranking",
+          "duration_ms": 0.033,
+          "inputs": {
+            "candidates_count": 12,
+            "top_k": 5,
+            "doc_type_weighted": true
+          },
+          "outputs": {
+            "selected_count": 5,
+            "excluded_count": 7,
+            "selected_doc_ids": [
+              "ADR-002",
+              "INC-001",
+              "ADR-001",
+              "SYS-001",
+              "SYS-002"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.033,
+          "inputs": {
+            "mode": "hybrid_with_semantic_model",
+            "context_docs": [
+              "ADR-002",
+              "INC-001",
+              "ADR-001",
+              "SYS-001",
+              "SYS-002"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 1,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The AuthService, Mobile API Gateway, and Web API Gateway are directly affected by the JWT authentication decision (ADR-001). A known operational risk is that JWT tokens cannot be individually invalida"
+    }
+  }
+}

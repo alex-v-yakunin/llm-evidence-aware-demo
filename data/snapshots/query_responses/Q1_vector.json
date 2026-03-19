@@ -1,0 +1,404 @@
+{
+  "query": "Which services are affected by the decision to use JWT-based authentication and what are the operational risks?",
+  "mode": "vector",
+  "trace_id": "9b492142-9751-4de8-b9e2-477476b3e01f",
+  "semantic_interpretation": null,
+  "retrieved_candidates": [
+    {
+      "chunk_id": "SYS-001:role",
+      "doc_id": "SYS-001",
+      "doc_type": "system",
+      "field_name": "role",
+      "text": "Handles all platform authentication. Issues RS256-signed JWT bearer tokens upon successful credential verification. Manages the public key rotation schedule used by the API gateways for local token validation. Responsible for the token issuance lifecycle but not for session state \u2014 tokens are stateless by design (see ADR-001).",
+      "score": 0.6357,
+      "rank": 1
+    },
+    {
+      "chunk_id": "COM-002:summary",
+      "doc_id": "COM-002",
+      "doc_type": "committee",
+      "field_name": "summary",
+      "text": "The Security Committee held its Q1 2022 quarterly review on March 10, 2022. The primary agenda item was the proposed adoption of JWT-based authentication to replace the existing session-cookie approach (ADR-001).\nThe committee reviewed the ADR-001 proposal from Platform Engineering. The security team raised a concern about the absence of a token revocation mechanism in the stateless design. The committee acknowledged this as a known trade-off and accepted the risk, noting that the 24-hour token expiry window was a reasonable initial balance between performance and security. The revocation capability was documented as a future enhancement to be revisited if the platform experienced a security incident requiring immediate token invalidation.\nADR-001 was approved at this meeting.\nSecondary agenda items included a review of the draft Platform Security Standards (POL-001) and approval of the API Gateway hardening roadmap that would later be formalised in ADR-009. The security hardening was deferred to a separate ADR proposal.",
+      "score": 0.5897,
+      "rank": 2
+    },
+    {
+      "chunk_id": "SYS-004:role",
+      "doc_id": "SYS-004",
+      "doc_type": "system",
+      "field_name": "role",
+      "text": "API gateway for all web browser client traffic. Enforces JWT token validation on authenticated endpoints using the AuthService public key. Applies rate limiting, IP-based throttling, and structured request logging per ADR-009 and POL-001. Routes requests to downstream services based on path prefix. Handles CORS for web browser clients.",
+      "score": 0.5801,
+      "rank": 3
+    },
+    {
+      "chunk_id": "SYS-003:role",
+      "doc_id": "SYS-003",
+      "doc_type": "system",
+      "field_name": "role",
+      "text": "API gateway for all mobile client traffic (iOS and Android). Enforces JWT token validation on authenticated endpoints using the AuthService public key. Applies rate limiting, IP-based throttling, and structured request logging per ADR-009 and POL-001. Routes requests to downstream services based on path prefix.",
+      "score": 0.5521,
+      "rank": 4
+    },
+    {
+      "chunk_id": "ADR-001:decision",
+      "doc_id": "ADR-001",
+      "doc_type": "adr",
+      "field_name": "decision",
+      "text": "Adopt JWT-signed bearer tokens for all platform authentication. The AuthService (SYS-001) will issue RS256-signed JWTs with a 24-hour expiry. The Mobile API Gateway (SYS-003) and Web API Gateway (SYS-004) will validate tokens locally using the public key, eliminating session-store round-trips.\nToken payload will include: user_id, subscription_tier, issued_at, expires_at. The AuthService will maintain a public key rotation schedule (90-day rotation). No server-side session state will be maintained.",
+      "score": 0.5372,
+      "rank": 5
+    },
+    {
+      "chunk_id": "POL-001:rule",
+      "doc_id": "POL-001",
+      "doc_type": "policy",
+      "field_name": "rule",
+      "text": "All platform services that handle authentication, authorization, or user data must comply with the following minimum security standards:\n\n  1. Authentication tokens must use asymmetric signing (RS256 or ES256). Symmetric\n     HMAC-signed tokens are not permitted for production use.\n  2. API gateways must enforce rate limiting on all public endpoints. Unauthenticated\n     endpoints must enforce stricter per-IP limits than authenticated endpoints.\n  3. All API gateway access logs must include: user_id (if authenticated), client IP,\n     endpoint path, HTTP method, response status code, and request latency. Logs must\n     be retained for a minimum of 90 days.\n  4. Security incidents involving potentially compromised credentials must be escalated\n     to the Security Team within 1 hour of detection.\n  5. Architecture decisions that introduce or modify authentication mechanisms must be\n     reviewed and approved by the Security Committee (COM-SEC) before implementation.",
+      "score": 0.5235,
+      "rank": 6
+    },
+    {
+      "chunk_id": "ADR-001:consequences",
+      "doc_id": "ADR-001",
+      "doc_type": "adr",
+      "field_name": "consequences",
+      "text": "Positive: Eliminates the session-store bottleneck. API gateways validate tokens in-process with no network call. Horizontal scaling becomes straightforward.\nNegative: Because tokens are stateless, there is no mechanism to invalidate an active token before its natural expiry. If a token is compromised or an account is suspended, the platform cannot immediately revoke access \u2014 the user remains authenticated until the token expires naturally (up to 24 hours).\nThis trade-off was accepted at decision time. The security team noted it in their quarterly review (INC-001 later surfaced this as a real operational concern).",
+      "score": 0.4517,
+      "rank": 7
+    },
+    {
+      "chunk_id": "INC-005:summary",
+      "doc_id": "INC-005",
+      "doc_type": "incident",
+      "field_name": "summary",
+      "text": "On June 16, 2023 \u2014 the day following the JWT invalidation cascade incident (INC-001) \u2014 the emergency token expiry reduction (from 24 hours to 1 hour) triggered an unexpected API gateway timeout storm. With tokens expiring hourly, refresh request volume on the Mobile API Gateway (SYS-003) and Web API Gateway (SYS-004) increased by approximately 18\u00d7. The gateways were not provisioned for this request rate and began returning 504 timeout errors to clients on non-auth endpoints due to thread pool exhaustion.",
+      "score": 0.4371,
+      "rank": 8
+    },
+    {
+      "chunk_id": "ADR-001:context",
+      "doc_id": "ADR-001",
+      "doc_type": "adr",
+      "field_name": "context",
+      "text": "StreamCore launched in 2021 with a session-cookie approach that required every API gateway to query a central session store on each request. As traffic scaled through Q4 2021 and into Q1 2022, the central session store became a performance bottleneck and a single point of failure for all authenticated traffic.\nThe platform needed a stateless authentication mechanism that would allow the API gateways (both mobile and web) to validate requests without a round-trip to the session store. The engineering team evaluated session-based tokens, opaque bearer tokens with a central lookup, and signed JSON Web Tokens (JWTs).",
+      "score": 0.4309,
+      "rank": 9
+    },
+    {
+      "chunk_id": "ADR-009:context",
+      "doc_id": "ADR-009",
+      "doc_type": "adr",
+      "field_name": "context",
+      "text": "Following the security committee's Q1 2022 review (COM-002), the team identified that the Mobile API Gateway (SYS-003) and Web API Gateway (SYS-004) lacked rate limiting, IP-based throttling, and structured request logging. This created exposure to credential stuffing attacks and made forensic investigation of auth incidents more difficult.\nThe security team proposed a set of hardening measures to bring both gateways into compliance with the Platform Security Standards (POL-001).",
+      "score": 0.4197,
+      "rank": 10
+    }
+  ],
+  "selected_context": [
+    {
+      "chunk_id": "SYS-001:role",
+      "doc_id": "SYS-001",
+      "doc_type": "system",
+      "field_name": "role",
+      "text": "Handles all platform authentication. Issues RS256-signed JWT bearer tokens upon successful credential verification. Manages the public key rotation schedule used by the API gateways for local token validation. Responsible for the token issuance lifecycle but not for session state \u2014 tokens are stateless by design (see ADR-001).",
+      "score": 0.6357,
+      "rank": 1
+    },
+    {
+      "chunk_id": "COM-002:summary",
+      "doc_id": "COM-002",
+      "doc_type": "committee",
+      "field_name": "summary",
+      "text": "The Security Committee held its Q1 2022 quarterly review on March 10, 2022. The primary agenda item was the proposed adoption of JWT-based authentication to replace the existing session-cookie approach (ADR-001).\nThe committee reviewed the ADR-001 proposal from Platform Engineering. The security team raised a concern about the absence of a token revocation mechanism in the stateless design. The committee acknowledged this as a known trade-off and accepted the risk, noting that the 24-hour token expiry window was a reasonable initial balance between performance and security. The revocation capability was documented as a future enhancement to be revisited if the platform experienced a security incident requiring immediate token invalidation.\nADR-001 was approved at this meeting.\nSecondary agenda items included a review of the draft Platform Security Standards (POL-001) and approval of the API Gateway hardening roadmap that would later be formalised in ADR-009. The security hardening was deferred to a separate ADR proposal.",
+      "score": 0.5897,
+      "rank": 2
+    },
+    {
+      "chunk_id": "SYS-004:role",
+      "doc_id": "SYS-004",
+      "doc_type": "system",
+      "field_name": "role",
+      "text": "API gateway for all web browser client traffic. Enforces JWT token validation on authenticated endpoints using the AuthService public key. Applies rate limiting, IP-based throttling, and structured request logging per ADR-009 and POL-001. Routes requests to downstream services based on path prefix. Handles CORS for web browser clients.",
+      "score": 0.5801,
+      "rank": 3
+    },
+    {
+      "chunk_id": "SYS-003:role",
+      "doc_id": "SYS-003",
+      "doc_type": "system",
+      "field_name": "role",
+      "text": "API gateway for all mobile client traffic (iOS and Android). Enforces JWT token validation on authenticated endpoints using the AuthService public key. Applies rate limiting, IP-based throttling, and structured request logging per ADR-009 and POL-001. Routes requests to downstream services based on path prefix.",
+      "score": 0.5521,
+      "rank": 4
+    },
+    {
+      "chunk_id": "ADR-001:decision",
+      "doc_id": "ADR-001",
+      "doc_type": "adr",
+      "field_name": "decision",
+      "text": "Adopt JWT-signed bearer tokens for all platform authentication. The AuthService (SYS-001) will issue RS256-signed JWTs with a 24-hour expiry. The Mobile API Gateway (SYS-003) and Web API Gateway (SYS-004) will validate tokens locally using the public key, eliminating session-store round-trips.\nToken payload will include: user_id, subscription_tier, issued_at, expires_at. The AuthService will maintain a public key rotation schedule (90-day rotation). No server-side session state will be maintained.",
+      "score": 0.5372,
+      "rank": 5
+    }
+  ],
+  "answer_text": "The AuthService, Mobile API Gateway, and Web API Gateway are directly affected by the JWT authentication decision (ADR-001). The platform security policy (POL-001) requires JWT tokens to expire within 24 hours. Note: the token invalidation risk cannot be assessed in this retrieval mode \u2014 INC-001 (JWT Token Invalidation Cascade) was not retrieved.",
+  "claims": [
+    {
+      "claim_id": "CLAIM-Q1-01",
+      "claim_text": "The AuthService, Mobile API Gateway, and Web API Gateway are directly affected by the JWT authentication decision.",
+      "support_strength": "strong_support",
+      "evidence_ids": [
+        "ev:CLAIM-Q1-01:SYS-001",
+        "ev:CLAIM-Q1-01:ADR-001"
+      ]
+    },
+    {
+      "claim_id": "CLAIM-Q1-02",
+      "claim_text": "A known operational risk exists: JWT tokens cannot be individually invalidated before expiry in distributed sessions. This risk was exposed by incident INC-001 (JWT Token Invalidation Cascade).",
+      "support_strength": "unsupported",
+      "evidence_ids": []
+    },
+    {
+      "claim_id": "CLAIM-Q1-03",
+      "claim_text": "The platform security policy (POL-001) requires JWT tokens to expire within 24 hours of issuance.",
+      "support_strength": "partial_support",
+      "evidence_ids": [
+        "ev:CLAIM-Q1-03:ADR-001"
+      ]
+    }
+  ],
+  "evidence_links": [
+    {
+      "evidence_id": "ev:CLAIM-Q1-01:SYS-001",
+      "claim_id": "CLAIM-Q1-01",
+      "doc_id": "SYS-001",
+      "doc_type": "system",
+      "evidence_type": "chunk",
+      "text_excerpt": "Handles all platform authentication. Issues RS256-signed JWT bearer tokens upon successful credential verification. Manages the public key rotation schedule used by the API gateways for local token validation. Responsible for the token issuance lifecycle but not for session state \u2014 tokens are statel\u2026",
+      "source": "",
+      "final_score": null,
+      "chunk_id": "SYS-001:role"
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q1-01:ADR-001",
+      "claim_id": "CLAIM-Q1-01",
+      "doc_id": "ADR-001",
+      "doc_type": "adr",
+      "evidence_type": "chunk",
+      "text_excerpt": "Adopt JWT-signed bearer tokens for all platform authentication. The AuthService (SYS-001) will issue RS256-signed JWTs with a 24-hour expiry. The Mobile API Gateway (SYS-003) and Web API Gateway (SYS-004) will validate tokens locally using the public key, eliminating session-store round-trips.\nToken\u2026",
+      "source": "",
+      "final_score": null,
+      "chunk_id": "ADR-001:decision"
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q1-02:missing",
+      "claim_id": "CLAIM-Q1-02",
+      "evidence_type": "missing",
+      "reason": "INC-001 (JWT Token Invalidation Cascade) was not retrieved. Its vocabulary \u2014 'revocation registry', 'stateless token', 'invalidation cascade' \u2014 does not overlap with 'JWT' in this retrieval mode."
+    },
+    {
+      "evidence_id": "ev:CLAIM-Q1-03:ADR-001",
+      "claim_id": "CLAIM-Q1-03",
+      "doc_id": "ADR-001",
+      "doc_type": "adr",
+      "evidence_type": "chunk",
+      "text_excerpt": "Adopt JWT-signed bearer tokens for all platform authentication. The AuthService (SYS-001) will issue RS256-signed JWTs with a 24-hour expiry. The Mobile API Gateway (SYS-003) and Web API Gateway (SYS-004) will validate tokens locally using the public key, eliminating session-store round-trips.\nToken\u2026",
+      "source": "",
+      "final_score": null,
+      "chunk_id": "ADR-001:decision"
+    }
+  ],
+  "provenance_links": [
+    {
+      "record_id": "prov:document:ADR-001",
+      "object_id": "ADR-001",
+      "object_type": "document",
+      "source_document_id": "ADR-001",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-plat",
+        "agent_type": "human",
+        "description": "Platform Engineering team \u2014 ADR author"
+      },
+      "approving_agent": {
+        "agent_id": "security-committee",
+        "agent_type": "committee",
+        "description": "COM-SEC \u2014 Security Committee (active)"
+      },
+      "created_at": "2022-03-15",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:COM-002",
+      "object_id": "COM-002",
+      "object_type": "document",
+      "source_document_id": "COM-002",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "security-committee",
+        "agent_type": "committee",
+        "description": "COM-SEC \u2014 Security Committee (active)"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:SYS-001",
+      "object_id": "SYS-001",
+      "object_type": "document",
+      "source_document_id": "SYS-001",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-plat",
+        "agent_type": "human",
+        "description": "Platform Engineering team \u2014 ADR author"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:SYS-003",
+      "object_id": "SYS-003",
+      "object_type": "document",
+      "source_document_id": "SYS-003",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-plat",
+        "agent_type": "human",
+        "description": "Platform Engineering team \u2014 ADR author"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    },
+    {
+      "record_id": "prov:document:SYS-004",
+      "object_id": "SYS-004",
+      "object_type": "document",
+      "source_document_id": "SYS-004",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "adr-author-plat",
+        "agent_type": "human",
+        "description": "Platform Engineering team \u2014 ADR author"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    }
+  ],
+  "lineage_links": [
+    {
+      "event_id": "lineage:evidence_selection:CLAIM-Q1-02",
+      "stage_name": "evidence_selection",
+      "input_object_ids": [
+        "INC-001:summary"
+      ],
+      "output_object_ids": [
+        "CLAIM-Q1-02"
+      ],
+      "job_id": "evidence-selector",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "INC-001:summary selected as strong evidence for CLAIM-Q1-02. Only reachable via hybrid retrieval (graph recovery), not by vector-only retrieval."
+    },
+    {
+      "event_id": "lineage:chunking:INC-001:summary",
+      "stage_name": "chunking",
+      "input_object_ids": [
+        "INC-001"
+      ],
+      "output_object_ids": [
+        "INC-001:summary"
+      ],
+      "job_id": "chunk-pipeline",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:retrieval_execution:Q1:hybrid",
+      "stage_name": "retrieval_execution",
+      "input_object_ids": [
+        "query:Q1",
+        "INC-001",
+        "ADR-001"
+      ],
+      "output_object_ids": [
+        "INC-001:summary"
+      ],
+      "job_id": "retrieval-hybrid",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": "Hybrid retrieval for Q1: ADR-001 was a vector seed; INC-001 was recovered via ADR-001 \u2192 INC-001 graph edge."
+    },
+    {
+      "event_id": "lineage:raw_ingestion:INC-001",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "INC-001.yaml"
+      ],
+      "output_object_ids": [
+        "INC-001"
+      ],
+      "job_id": "ingest-incidents",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    },
+    {
+      "event_id": "lineage:raw_ingestion:ADR-001",
+      "stage_name": "raw_ingestion",
+      "input_object_ids": [
+        "ADR-001.yaml"
+      ],
+      "output_object_ids": [
+        "ADR-001"
+      ],
+      "job_id": "ingest-adrs",
+      "created_at": "2026-03-17T00:00:00Z",
+      "notes": null
+    }
+  ],
+  "excluded_relevant_items": [],
+  "trace_spans": [
+    {
+      "span_id": "span:vector_search",
+      "span_name": "vector_search",
+      "duration_ms": 2408.078,
+      "inputs": {
+        "query": "Which services are affected by the decision to use JWT-based authentication and what are the operational risks?",
+        "top_k": 10
+      },
+      "outputs": {
+        "hits_count": 10,
+        "top_hit": "SYS-001",
+        "top_score": 0.6357
+      },
+      "notes": null
+    },
+    {
+      "span_id": "span:evidence_selection",
+      "span_name": "evidence_selection",
+      "duration_ms": 0.044,
+      "inputs": {
+        "mode": "vector",
+        "context_docs": [
+          "SYS-001",
+          "COM-002",
+          "SYS-004",
+          "SYS-003",
+          "ADR-001"
+        ]
+      },
+      "outputs": {
+        "claims_count": 3,
+        "strong_support": 1,
+        "partial_support": 1,
+        "unsupported": 1
+      },
+      "notes": null
+    }
+  ],
+  "phase": "13",
+  "note": "Phase 13: Phoenix / OTel spans emitted alongside in-app execution trace."
+}

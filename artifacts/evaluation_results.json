@@ -1,0 +1,442 @@
+{
+  "Q1": {
+    "vector": {
+      "evidence_recall": 0.5,
+      "context_precision": 0.4,
+      "claim_support_coverage": 0.667,
+      "strong_support_coverage": 0.333,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 2,
+      "selected_doc_ids": [
+        "ADR-001",
+        "COM-002",
+        "SYS-001",
+        "SYS-003",
+        "SYS-004"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q1-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q1-02",
+          "support_strength": "unsupported"
+        },
+        {
+          "claim_id": "CLAIM-Q1-03",
+          "support_strength": "partial_support"
+        }
+      ],
+      "demo_flags": {
+        "INC-001_in_context": false,
+        "ADR-001_in_context": true,
+        "CLAIM-Q1-02_support": "unsupported"
+      }
+    },
+    "graph": {
+      "evidence_recall": 1.0,
+      "context_precision": 0.333,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 1.0,
+      "provenance_coverage": 0.917,
+      "trace_span_count": 2,
+      "selected_doc_ids": [
+        "ADR-001",
+        "ADR-002",
+        "ADR-009",
+        "COM-002",
+        "COM-SEC",
+        "INC-001",
+        "INC-005",
+        "POL-001",
+        "SYS-001",
+        "SYS-002",
+        "SYS-003",
+        "SYS-004"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q1-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q1-02",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q1-03",
+          "support_strength": "strong_support"
+        }
+      ],
+      "demo_flags": {
+        "INC-001_in_context": true,
+        "ADR-001_in_context": true,
+        "CLAIM-Q1-02_support": "strong_support"
+      }
+    },
+    "hybrid": {
+      "evidence_recall": 0.75,
+      "context_precision": 0.6,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 4,
+      "selected_doc_ids": [
+        "ADR-001",
+        "ADR-002",
+        "INC-001",
+        "SYS-001",
+        "SYS-002"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q1-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q1-02",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q1-03",
+          "support_strength": "partial_support"
+        }
+      ],
+      "demo_flags": {
+        "INC-001_in_context": true,
+        "ADR-001_in_context": true,
+        "CLAIM-Q1-02_support": "strong_support"
+      }
+    },
+    "hybrid_with_semantic_model": {
+      "evidence_recall": 0.75,
+      "context_precision": 0.6,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 5,
+      "selected_doc_ids": [
+        "ADR-001",
+        "ADR-002",
+        "INC-001",
+        "SYS-001",
+        "SYS-002"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q1-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q1-02",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q1-03",
+          "support_strength": "partial_support"
+        }
+      ],
+      "demo_flags": {
+        "INC-001_in_context": true,
+        "ADR-001_in_context": true,
+        "CLAIM-Q1-02_support": "strong_support"
+      }
+    }
+  },
+  "Q2": {
+    "vector": {
+      "evidence_recall": 0.5,
+      "context_precision": 0.667,
+      "claim_support_coverage": 0.667,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 2,
+      "selected_doc_ids": [
+        "ADR-003",
+        "ADR-007",
+        "SYS-005"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q2-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q2-02",
+          "support_strength": "unsupported"
+        },
+        {
+          "claim_id": "CLAIM-Q2-03",
+          "support_strength": "strong_support"
+        }
+      ],
+      "demo_flags": {
+        "ADR-003_in_context": true,
+        "ADR-007_in_context": true,
+        "CLAIM-Q2-01_support": "strong_support"
+      }
+    },
+    "graph": {
+      "evidence_recall": 1.0,
+      "context_precision": 0.4,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 1.0,
+      "provenance_coverage": 0.9,
+      "trace_span_count": 2,
+      "selected_doc_ids": [
+        "ADR-003",
+        "ADR-006",
+        "ADR-007",
+        "COM-001",
+        "COM-FIN",
+        "INC-002",
+        "POL-004",
+        "SYS-005",
+        "SYS-006",
+        "SYS-008"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q2-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q2-02",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q2-03",
+          "support_strength": "strong_support"
+        }
+      ],
+      "demo_flags": {
+        "ADR-003_in_context": true,
+        "ADR-007_in_context": true,
+        "CLAIM-Q2-01_support": "strong_support"
+      }
+    },
+    "hybrid": {
+      "evidence_recall": 0.75,
+      "context_precision": 0.6,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 4,
+      "selected_doc_ids": [
+        "ADR-003",
+        "ADR-006",
+        "ADR-007",
+        "INC-002",
+        "SYS-008"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q2-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q2-02",
+          "support_strength": "partial_support"
+        },
+        {
+          "claim_id": "CLAIM-Q2-03",
+          "support_strength": "strong_support"
+        }
+      ],
+      "demo_flags": {
+        "ADR-003_in_context": true,
+        "ADR-007_in_context": true,
+        "CLAIM-Q2-01_support": "strong_support"
+      }
+    },
+    "hybrid_with_semantic_model": {
+      "evidence_recall": 0.75,
+      "context_precision": 0.6,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 5,
+      "selected_doc_ids": [
+        "ADR-003",
+        "ADR-006",
+        "ADR-007",
+        "INC-002",
+        "SYS-008"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q2-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q2-02",
+          "support_strength": "partial_support"
+        },
+        {
+          "claim_id": "CLAIM-Q2-03",
+          "support_strength": "strong_support"
+        }
+      ],
+      "demo_flags": {
+        "ADR-003_in_context": true,
+        "ADR-007_in_context": true,
+        "CLAIM-Q2-01_support": "strong_support"
+      }
+    }
+  },
+  "Q3": {
+    "vector": {
+      "evidence_recall": 0.667,
+      "context_precision": 0.5,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 2,
+      "selected_doc_ids": [
+        "ADR-011",
+        "COM-003",
+        "POL-003",
+        "SYS-007"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q3-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q3-02",
+          "support_strength": "partial_support"
+        },
+        {
+          "claim_id": "CLAIM-Q3-03",
+          "support_strength": "strong_support"
+        }
+      ],
+      "demo_flags": {
+        "ADR-011_in_context": true,
+        "ADR-005_in_context": false,
+        "ADR-005_excluded_by_semantic": false,
+        "semantic_warning_count": 0,
+        "CLAIM-Q3-01_support": "strong_support"
+      }
+    },
+    "graph": {
+      "evidence_recall": 1.0,
+      "context_precision": 0.214,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 0.929,
+      "trace_span_count": 2,
+      "selected_doc_ids": [
+        "ADR-002",
+        "ADR-004",
+        "ADR-005",
+        "ADR-006",
+        "ADR-008",
+        "ADR-010",
+        "ADR-011",
+        "ADR-012",
+        "COM-003",
+        "COM-ARCH",
+        "INC-004",
+        "POL-003",
+        "SYS-007",
+        "SYS-009"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q3-01",
+          "support_strength": "partial_support"
+        },
+        {
+          "claim_id": "CLAIM-Q3-02",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q3-03",
+          "support_strength": "strong_support"
+        }
+      ],
+      "demo_flags": {
+        "ADR-011_in_context": true,
+        "ADR-005_in_context": true,
+        "ADR-005_excluded_by_semantic": false,
+        "semantic_warning_count": 0,
+        "CLAIM-Q3-01_support": "partial_support"
+      }
+    },
+    "hybrid": {
+      "evidence_recall": 0.667,
+      "context_precision": 0.4,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 4,
+      "selected_doc_ids": [
+        "ADR-006",
+        "ADR-011",
+        "INC-004",
+        "SYS-007",
+        "SYS-009"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q3-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q3-02",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q3-03",
+          "support_strength": "partial_support"
+        }
+      ],
+      "demo_flags": {
+        "ADR-011_in_context": true,
+        "ADR-005_in_context": false,
+        "ADR-005_excluded_by_semantic": false,
+        "semantic_warning_count": 0,
+        "CLAIM-Q3-01_support": "strong_support"
+      }
+    },
+    "hybrid_with_semantic_model": {
+      "evidence_recall": 0.667,
+      "context_precision": 0.4,
+      "claim_support_coverage": 1.0,
+      "strong_support_coverage": 0.667,
+      "provenance_coverage": 1.0,
+      "trace_span_count": 5,
+      "selected_doc_ids": [
+        "ADR-006",
+        "ADR-011",
+        "INC-004",
+        "SYS-007",
+        "SYS-009"
+      ],
+      "claim_details": [
+        {
+          "claim_id": "CLAIM-Q3-01",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q3-02",
+          "support_strength": "strong_support"
+        },
+        {
+          "claim_id": "CLAIM-Q3-03",
+          "support_strength": "partial_support"
+        }
+      ],
+      "demo_flags": {
+        "ADR-011_in_context": true,
+        "ADR-005_in_context": false,
+        "ADR-005_excluded_by_semantic": true,
+        "semantic_warning_count": 1,
+        "CLAIM-Q3-01_support": "strong_support"
+      }
+    }
+  }
+}

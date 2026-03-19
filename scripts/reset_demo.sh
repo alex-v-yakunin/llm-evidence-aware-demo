@@ -53,12 +53,13 @@ fi
 
 # ── Preserve (do NOT clear) ───────────────────────────────────
 # data/raw/          — raw source documents
+# data/snapshots/    — golden artifacts and pre-recorded responses (Phase 16)
 # dataset/templates/ — dataset generation templates
 # dataset/labels/    — dataset demo labels
 # docs/              — documentation
 # .env               — environment config
 
-warn "Preserved: data/raw/, dataset/templates/, dataset/labels/, docs/, .env"
+warn "Preserved: data/raw/, data/snapshots/, dataset/templates/, dataset/labels/, docs/, .env"
 
 # ── Done ─────────────────────────────────────────────────────
 echo ""

@@ -5,6 +5,13 @@ Start with:
     uv run uvicorn main:app --reload --host 0.0.0.0 --port 8000
 """
 
+import os
+
+# Phase 16 — prevent HuggingFace Hub from attempting network calls during
+# demo runs. The embedding model is pre-cached; this avoids a failed DNS
+# lookup causing a slow timeout at presentation time.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI

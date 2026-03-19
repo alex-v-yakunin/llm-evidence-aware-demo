@@ -1,0 +1,389 @@
+{
+  "query_id": "Q3",
+  "description": "Trace span comparison for Q3 across all 4 retrieval modes",
+  "modes": {
+    "vector": {
+      "span_count": 2,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 5.529,
+          "inputs": {
+            "query": "How does the platform's content delivery infrastructure scale to handle peak subscriber load?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "ADR-011",
+            "top_score": 0.632
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.032,
+          "inputs": {
+            "mode": "vector",
+            "context_docs": [
+              "ADR-011",
+              "COM-003",
+              "ADR-011",
+              "SYS-007",
+              "POL-003"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 1,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The CDN autoscales based on paying active subscriber concurrency \u2014 not on total registered user counts or monthly active user metrics (ADR-011). Peak load is defined as 3\u00d7 the 30-day rolling average o"
+    },
+    "graph": {
+      "span_count": 2,
+      "spans": [
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 0.112,
+          "inputs": {
+            "anchor_ids": [
+              "ADR-011"
+            ],
+            "max_hops": 2
+          },
+          "outputs": {
+            "nodes_count": 14,
+            "doc_ids": [
+              "ADR-012",
+              "COM-ARCH",
+              "COM-003",
+              "ADR-002",
+              "SYS-009",
+              "ADR-004",
+              "ADR-005",
+              "POL-003",
+              "ADR-010",
+              "ADR-006",
+              "ADR-011",
+              "SYS-007",
+              "INC-004",
+              "ADR-008"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.022,
+          "inputs": {
+            "mode": "graph",
+            "context_docs": [
+              "ADR-011",
+              "POL-003",
+              "COM-ARCH",
+              "COM-003",
+              "SYS-007",
+              "INC-004",
+              "SYS-009",
+              "ADR-012",
+              "ADR-002",
+              "ADR-004",
+              "ADR-005",
+              "ADR-010",
+              "ADR-006",
+              "ADR-008"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 1,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The CDN autoscaling policy is described in ADR-011. However, ADR-005 (user account management) is also present in the retrieved context, which uses 'active users' metrics that differ from the 'paying "
+    },
+    "hybrid": {
+      "span_count": 4,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 3.822,
+          "inputs": {
+            "query": "How does the platform's content delivery infrastructure scale to handle peak subscriber load?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "ADR-011",
+            "top_score": 0.632
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 0.076,
+          "inputs": {
+            "seed_doc_ids": [
+              "ADR-011",
+              "COM-003",
+              "SYS-007",
+              "POL-003",
+              "INC-004"
+            ],
+            "max_hops": 1
+          },
+          "outputs": {
+            "nodes_count": 7,
+            "doc_ids": [
+              "COM-ARCH",
+              "COM-003",
+              "SYS-009",
+              "POL-003",
+              "ADR-011",
+              "SYS-007",
+              "INC-004"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:reranking",
+          "span_name": "reranking",
+          "duration_ms": 0.021,
+          "inputs": {
+            "candidates_count": 8,
+            "top_k": 5,
+            "doc_type_weighted": true
+          },
+          "outputs": {
+            "selected_count": 5,
+            "excluded_count": 3,
+            "selected_doc_ids": [
+              "ADR-011",
+              "ADR-006",
+              "SYS-009",
+              "INC-004",
+              "SYS-007"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.02,
+          "inputs": {
+            "mode": "hybrid",
+            "context_docs": [
+              "ADR-011",
+              "ADR-006",
+              "SYS-009",
+              "INC-004",
+              "SYS-007"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 1,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The CDN autoscales based on paying active subscriber concurrency \u2014 not on total registered user counts or monthly active user metrics (ADR-011). Peak load is defined as 3\u00d7 the 30-day rolling average o"
+    },
+    "hybrid_with_semantic_model": {
+      "span_count": 5,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 3.591,
+          "inputs": {
+            "query": "How does the platform's content delivery infrastructure scale to handle peak subscriber load?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "ADR-011",
+            "top_score": 0.632
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:semantic_interpretation",
+          "span_name": "semantic_interpretation",
+          "duration_ms": 0.029,
+          "inputs": {
+            "query": "How does the platform's content delivery infrastructure scale to handle peak subscriber load?"
+          },
+          "outputs": {
+            "canonical_concepts": [
+              {
+                "concept_id": "CDNService",
+                "concept_type": "component",
+                "description": "The Content Delivery Network layer responsible for streaming video content to end users. In this corpus: 'content delivery infrastructure', 'CDN', 'content delivery network', 'CDN service'.",
+                "aliases": [
+                  "content delivery infrastructure",
+                  "cdn",
+                  "content delivery network",
+                  "content delivery",
+                  "cdn service",
+                  "cdn layer"
+                ],
+                "excludes": [],
+                "excluded_doc_ids": []
+              },
+              {
+                "concept_id": "paying_active_subscribers",
+                "concept_type": "metric",
+                "description": "Users with an active paid subscription who have streamed content in the last 30 days. This is the capacity-planning metric for the CDN autoscaling policy in ADR-011. EXCLUDES: registered_users, monthly_active_users (ADR-005).",
+                "aliases": [
+                  "active subscribers",
+                  "subscriber load",
+                  "paying subscriber",
+                  "paying subscribers",
+                  "paying users",
+                  "paying active",
+                  "subscriber concurrency",
+                  "peak subscriber",
+                  "subscriber tier"
+                ],
+                "excludes": [
+                  "registered_users",
+                  "monthly_active_users"
+                ],
+                "excluded_doc_ids": [
+                  "ADR-005"
+                ]
+              },
+              {
+                "concept_id": "PeakConcurrencyEvent",
+                "concept_type": "risk",
+                "description": "A time period of abnormally high simultaneous user demand, such as a major live event or new content release. Triggers CDN autoscaling rules.",
+                "aliases": [
+                  "peak load",
+                  "peak subscriber load",
+                  "peak concurrency",
+                  "peak demand",
+                  "peak traffic",
+                  "peak"
+                ],
+                "excludes": [],
+                "excluded_doc_ids": []
+              },
+              {
+                "concept_id": "AutoscalingPolicy",
+                "concept_type": "process",
+                "description": "A rule or mechanism that automatically adjusts infrastructure capacity in response to load metrics. CDN autoscaling is defined in ADR-011.",
+                "aliases": [
+                  "scale",
+                  "autoscaling",
+                  "autoscale",
+                  "scales",
+                  "scaling policy",
+                  "scaling"
+                ],
+                "excludes": [],
+                "excluded_doc_ids": []
+              }
+            ],
+            "resolved_aliases_count": 7,
+            "warnings_count": 1,
+            "excluded_doc_ids": [
+              "ADR-005"
+            ]
+          },
+          "notes": "Alias resolution and concept-mismatch exclusion"
+        },
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 0.076,
+          "inputs": {
+            "seed_doc_ids": [
+              "ADR-011",
+              "COM-003",
+              "SYS-007",
+              "POL-003",
+              "INC-004"
+            ],
+            "max_hops": 1
+          },
+          "outputs": {
+            "nodes_count": 7,
+            "doc_ids": [
+              "COM-ARCH",
+              "COM-003",
+              "SYS-009",
+              "POL-003",
+              "ADR-011",
+              "SYS-007",
+              "INC-004"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:reranking",
+          "span_name": "reranking",
+          "duration_ms": 0.024,
+          "inputs": {
+            "candidates_count": 8,
+            "top_k": 5,
+            "doc_type_weighted": true
+          },
+          "outputs": {
+            "selected_count": 5,
+            "excluded_count": 3,
+            "selected_doc_ids": [
+              "ADR-011",
+              "ADR-006",
+              "SYS-009",
+              "INC-004",
+              "SYS-007"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.019,
+          "inputs": {
+            "mode": "hybrid_with_semantic_model",
+            "context_docs": [
+              "ADR-011",
+              "ADR-006",
+              "SYS-009",
+              "INC-004",
+              "SYS-007"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 1,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The CDN autoscales based on paying active subscriber concurrency \u2014 not on total registered user counts or monthly active user metrics (ADR-011). Peak load is defined as 3\u00d7 the 30-day rolling average o"
+    }
+  }
+}

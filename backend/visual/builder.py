@@ -25,6 +25,7 @@ from typing import Any
 
 import numpy as np
 
+from config.demo_config import DEMO_QUERIES, EMBEDDING_MODEL, UMAP_RANDOM_SEED
 from storage.paths import (
     CHUNKS_PATH,
     DATA_VISUAL_DIR,
@@ -32,22 +33,6 @@ from storage.paths import (
     VECTOR_INDEX_PATH,
     VISUALIZATION_LABELS_PATH,
 )
-
-# Canonical demo queries (must match demo_queries.md)
-DEMO_QUERIES: dict[str, str] = {
-    "Q1": (
-        "Which services are affected by the decision to use JWT-based"
-        " authentication and what are the operational risks?"
-    ),
-    "Q2": (
-        "Why was the original approach to payment processing replaced and"
-        " what was the impact on downstream services?"
-    ),
-    "Q3": (
-        "How does the platform's content delivery infrastructure scale to"
-        " handle peak subscriber load?"
-    ),
-}
 
 _DOC_TYPE_MAP: dict[str, str] = {
     "ADR": "adr",
@@ -63,7 +48,7 @@ def _derive_doc_type(doc_id: str) -> str:
     return _DOC_TYPE_MAP.get(prefix, "unknown")
 
 
-def build_umap_projection(random_seed: int = 42) -> dict[str, Any]:
+def build_umap_projection(random_seed: int = UMAP_RANDOM_SEED) -> dict[str, Any]:
     """Build the UMAP projection and persist it.
 
     Args:
@@ -130,7 +115,7 @@ def build_umap_projection(random_seed: int = 42) -> dict[str, Any]:
     # 5. Encode and project demo queries
     # ------------------------------------------------------------------
     model = SentenceTransformer(
-        os.environ.get("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+        os.environ.get("EMBEDDING_MODEL", EMBEDDING_MODEL)
     )
     query_texts = [DEMO_QUERIES[k] for k in ("Q1", "Q2", "Q3")]
     query_vecs: np.ndarray = model.encode(

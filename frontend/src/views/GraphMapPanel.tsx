@@ -1,8 +1,13 @@
 /**
  * GraphMapPanel — Cytoscape.js knowledge graph visualization.
  *
- * Fetches GET /corpus/graph on mount. Uses a plain useRef+useEffect approach
- * (no React wrapper library) to initialise and manage the Cytoscape instance.
+ * Fetches GET /corpus/graph and GET /corpus/graph-layout in parallel on mount.
+ * When precomputed layout positions are available the graph uses Cytoscape
+ * `preset` layout so node positions are stable across reloads and browser
+ * sessions.  Falls back to `cose` layout if graph-layout returns 503.
+ *
+ * Uses a plain useRef+useEffect approach (no React wrapper library) to
+ * initialise and manage the Cytoscape instance.
  * Nodes are colored by source_color_group; edges show relation_type labels.
  * When `result` changes, selected_context doc_ids are highlighted with a gold
  * border and increased size.
@@ -33,6 +38,19 @@ interface GraphData {
   edges: GraphEdge[];
 }
 
+interface LayoutNode {
+  node_id: string;
+  x: number;
+  y: number;
+}
+
+interface GraphLayoutData {
+  nodes: LayoutNode[];
+}
+
+/** Map from node_id → {x, y} pixel positions from the precomputed layout. */
+type PositionMap = Record<string, { x: number; y: number }>;
+
 // ── Color map (mirrors EmbeddingMapPanel) ─────────────────────────────────────
 const COLOR_MAP: Record<string, string> = {
   adr: "#6366f1",
@@ -57,37 +75,61 @@ export default function GraphMapPanel({ result }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<cytoscape.Core | null>(null);
   const [graphData, setGraphData] = useState<GraphData | null>(null);
+  const [positionMap, setPositionMap] = useState<PositionMap | null>(null);
   const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
 
-  // Fetch graph data once
+  // Fetch graph topology and precomputed layout positions in parallel.
+  // The layout fetch is best-effort: a 503 (not built yet) is treated as
+  // "no positions available" and the graph falls back to cose layout.
   useEffect(() => {
-    fetch("/api/corpus/graph")
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json() as Promise<GraphData>;
-      })
-      .then((d) => {
-        setGraphData(d);
+    const graphPromise = fetch("/api/corpus/graph").then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<GraphData>;
+    });
+
+    const layoutPromise = fetch("/api/corpus/graph-layout").then((r) => {
+      if (r.status === 503) return null; // not built yet — use cose fallback
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json() as Promise<GraphLayoutData>;
+    });
+
+    Promise.all([graphPromise, layoutPromise])
+      .then(([data, layout]) => {
+        setGraphData(data);
+        if (layout?.nodes?.length) {
+          const pm: PositionMap = {};
+          for (const n of layout.nodes) {
+            pm[n.node_id] = { x: n.x, y: n.y };
+          }
+          setPositionMap(pm);
+        }
         setStatus("ok");
       })
       .catch(() => setStatus("error"));
   }, []);
 
-  // Initialise Cytoscape when data arrives and container is ready
+  // Initialise Cytoscape when data arrives and container is ready.
+  // Uses preset layout (stable positions) when graph-layout.json is available;
+  // falls back to cose (dynamic) when not built or positions are missing.
   useEffect(() => {
     if (status !== "ok" || !graphData || !containerRef.current) return;
 
     const elements: cytoscape.ElementDefinition[] = [
-      ...graphData.nodes.map((n) => ({
-        group: "nodes" as const,
-        data: {
-          id: n.id,
-          label: n.label.replace(/^[A-Z]+-\d+:\s*/, ""),
-          full_label: n.label,
-          source_color_group: n.source_color_group,
-          demo_role: n.demo_role,
-        },
-      })),
+      ...graphData.nodes.map((n) => {
+        const pos = positionMap?.[n.id];
+        return {
+          group: "nodes" as const,
+          data: {
+            id: n.id,
+            label: n.label.replace(/^[A-Z]+-\d+:\s*/, ""),
+            full_label: n.label,
+            source_color_group: n.source_color_group,
+            demo_role: n.demo_role,
+          },
+          // When preset layout is used Cytoscape reads position from here
+          ...(pos ? { position: pos } : {}),
+        };
+      }),
       ...graphData.edges.map((e) => ({
         group: "edges" as const,
         data: {
@@ -98,6 +140,24 @@ export default function GraphMapPanel({ result }: Props) {
         },
       })),
     ];
+
+    // Use preset layout when precomputed positions cover all nodes;
+    // fall back to cose when positions are absent or incomplete.
+    const allNodesHavePositions =
+      positionMap !== null &&
+      graphData.nodes.every((n) => positionMap[n.id] !== undefined);
+
+    const layout: cytoscape.LayoutOptions = allNodesHavePositions
+      ? ({ name: "preset" } as cytoscape.LayoutOptions)
+      : ({
+          name: "cose",
+          animate: false,
+          randomize: false,
+          nodeRepulsion: () => 8000,
+          idealEdgeLength: () => 80,
+          gravity: 0.25,
+          numIter: 1000,
+        } as unknown as cytoscape.LayoutOptions);
 
     const cy = cytoscape({
       container: containerRef.current,
@@ -159,15 +219,7 @@ export default function GraphMapPanel({ result }: Props) {
           },
         },
       ],
-      layout: {
-        name: "cose",
-        animate: false,
-        randomize: false,
-        nodeRepulsion: () => 8000,
-        idealEdgeLength: () => 80,
-        gravity: 0.25,
-        numIter: 1000,
-      },
+      layout,
       userZoomingEnabled: true,
       userPanningEnabled: true,
       boxSelectionEnabled: false,
@@ -204,7 +256,7 @@ export default function GraphMapPanel({ result }: Props) {
       cy.destroy();
       cyRef.current = null;
     };
-  }, [status, graphData]);
+  }, [status, graphData, positionMap]);
 
   // Apply highlights when result changes or when graph is (re)initialised.
   // This ensures selected nodes are highlighted immediately after switching

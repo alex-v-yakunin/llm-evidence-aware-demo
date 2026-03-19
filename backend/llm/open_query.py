@@ -4,6 +4,10 @@ Canonical demo queries (Q1–Q3) use registry-driven claims in ``evidence.select
 For any other question, retrieval still runs; this module optionally calls the
 local OpenAI-compatible API (LM Studio) to produce a short grounded answer, or
 falls back to a deterministic excerpt list when the LLM is disabled or unreachable.
+
+Phase 16: temperature is frozen to 0.0 and seed to 42 for maximum output
+determinism. The ``seed`` field is passed to the server; servers that do not
+support it (older LM Studio / Ollama versions) silently ignore it.
 """
 
 from __future__ import annotations
@@ -13,6 +17,8 @@ import os
 from typing import Any
 
 import httpx
+
+from config.demo_config import LLM_SEED, LLM_TEMPERATURE
 
 # ---------------------------------------------------------------------------
 # Settings (env — see .env.example)
@@ -130,7 +136,8 @@ def generate_answer_from_context_llm(
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": user_msg},
         ],
-        "temperature": 0.2,
+        "temperature": LLM_TEMPERATURE,
+        "seed": LLM_SEED,
         "max_tokens": 900,
     }
 

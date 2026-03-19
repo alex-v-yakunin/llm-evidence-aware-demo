@@ -20,7 +20,10 @@
 # ============================================================
 
 .PHONY: setup run-backend run-frontend run-demo run-ingestion run-vector-index \
-        run-visualization run-observability test lint format reset help
+        run-visualization run-graph-layout run-observability \
+        snapshot restore reset reset-restore \
+        evaluate \
+        test lint format help
 
 # ── Setup ───────────────────────────────────────────────────
 setup:
@@ -58,6 +61,10 @@ run-visualization:
 	@echo "==> Building UMAP corpus visualization..."
 	cd backend && uv run python -m visual.run
 
+run-graph-layout:
+	@echo "==> Building precomputed graph layout..."
+	cd backend && uv run python -m visual.graph_layout
+
 run-observability:
 	@echo "==> Starting Phoenix observability on http://localhost:6006 ..."
 	cd backend && uv run phoenix serve --port 6006
@@ -94,11 +101,29 @@ format-frontend:
 	@echo "==> Formatting frontend..."
 	cd frontend && npm run format
 
-# ── Reset ────────────────────────────────────────────────────
+# ── Snapshot / Restore (Phase 16) ────────────────────────────
+snapshot:
+	@echo "==> Generating golden demo snapshots..."
+	@echo "==>   (runs Q1-Q3 x 4 modes; copies processed+visual to data/snapshots/golden/)"
+	cd backend && PYTHONPATH=. uv run python ../scripts/snapshot_golden.py
+
+restore:
+	@echo "==> Restoring demo state from golden snapshots..."
+	bash scripts/restore_demo.sh
+
+# ── Reset ─────────────────────────────────────────────────────
 reset:
-	@echo "==> Resetting demo state..."
+	@echo "==> Resetting demo state (clears processed/visual; preserves snapshots)..."
 	bash scripts/reset_demo.sh
-	@echo "==> Demo state reset complete."
+	@echo "==> Demo state reset complete. Run 'make restore' to reload golden artifacts."
+
+reset-restore: reset restore
+	@echo "==> Reset + restore complete. Demo is ready to run."
+
+# ── Evaluation (Phase 17) ─────────────────────────────────────
+evaluate:
+	@echo "==> Running Phase 17 evaluation (reads golden snapshots, writes artifacts/)..."
+	python3 scripts/evaluate_golden.py
 
 # ── Help ─────────────────────────────────────────────────────
 help:
@@ -112,11 +137,16 @@ help:
 	@echo "  run-ingestion      Run ingestion pipeline"
 	@echo "  run-vector-index   Build vector index from chunks"
 	@echo "  run-visualization  Build UMAP corpus visualization"
+	@echo "  run-graph-layout   Build precomputed graph layout (Phase 16)"
 	@echo "  run-observability  Start Phoenix tracing UI on :6006"
+	@echo "  snapshot           Generate golden snapshots (Phase 16)"
+	@echo "  restore            Restore demo state from golden snapshots (Phase 16)"
+	@echo "  reset              Clear generated data (preserves data/snapshots/)"
+	@echo "  reset-restore      Reset + restore from golden in one step"
+	@echo "  evaluate           Run Phase 17 evaluation (writes artifacts/)"
 	@echo "  test               Run all tests"
 	@echo "  test-backend       Run backend tests only"
 	@echo "  test-frontend      Run frontend tests only"
 	@echo "  lint               Lint backend and frontend"
 	@echo "  format             Auto-format backend and frontend"
-	@echo "  reset              Reset demo to known-good state"
 	@echo ""

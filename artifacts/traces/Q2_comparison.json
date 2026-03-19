@@ -1,0 +1,359 @@
+{
+  "query_id": "Q2",
+  "description": "Trace span comparison for Q2 across all 4 retrieval modes",
+  "modes": {
+    "vector": {
+      "span_count": 2,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 5.828,
+          "inputs": {
+            "query": "Why was the original approach to payment processing replaced and what was the impact on downstream services?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "ADR-003",
+            "top_score": 0.5616
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.033,
+          "inputs": {
+            "mode": "vector",
+            "context_docs": [
+              "ADR-003",
+              "ADR-003",
+              "SYS-005",
+              "ADR-003",
+              "ADR-007"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 0,
+            "unsupported": 1
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The original payment approach (ADR-003) used synchronous direct API calls to the payment provider with no circuit breaker or retry mechanism. Repeated failures \u2014 duplicate charges and timeouts documen"
+    },
+    "graph": {
+      "span_count": 2,
+      "spans": [
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 0.106,
+          "inputs": {
+            "anchor_ids": [
+              "ADR-007"
+            ],
+            "max_hops": 2
+          },
+          "outputs": {
+            "nodes_count": 10,
+            "doc_ids": [
+              "COM-001",
+              "SYS-008",
+              "ADR-003",
+              "POL-004",
+              "SYS-005",
+              "ADR-007",
+              "INC-002",
+              "ADR-006",
+              "COM-FIN",
+              "SYS-006"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.024,
+          "inputs": {
+            "mode": "graph",
+            "context_docs": [
+              "ADR-007",
+              "COM-001",
+              "SYS-008",
+              "ADR-003",
+              "POL-004",
+              "SYS-005",
+              "INC-002",
+              "SYS-006",
+              "ADR-006",
+              "COM-FIN"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 3,
+            "partial_support": 0,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The original payment approach (ADR-003) used synchronous direct API calls to the payment provider with no circuit breaker or retry mechanism. Repeated failures \u2014 duplicate charges and timeouts documen"
+    },
+    "hybrid": {
+      "span_count": 4,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 4.068,
+          "inputs": {
+            "query": "Why was the original approach to payment processing replaced and what was the impact on downstream services?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "ADR-003",
+            "top_score": 0.5616
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 0.106,
+          "inputs": {
+            "seed_doc_ids": [
+              "ADR-003",
+              "SYS-005",
+              "ADR-007",
+              "COM-001",
+              "POL-004"
+            ],
+            "max_hops": 1
+          },
+          "outputs": {
+            "nodes_count": 10,
+            "doc_ids": [
+              "COM-001",
+              "SYS-008",
+              "ADR-003",
+              "POL-004",
+              "SYS-005",
+              "ADR-007",
+              "INC-002",
+              "ADR-006",
+              "COM-FIN",
+              "SYS-006"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:reranking",
+          "span_name": "reranking",
+          "duration_ms": 0.027,
+          "inputs": {
+            "candidates_count": 10,
+            "top_k": 5,
+            "doc_type_weighted": true
+          },
+          "outputs": {
+            "selected_count": 5,
+            "excluded_count": 5,
+            "selected_doc_ids": [
+              "ADR-003",
+              "ADR-006",
+              "ADR-007",
+              "INC-002",
+              "SYS-008"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.022,
+          "inputs": {
+            "mode": "hybrid",
+            "context_docs": [
+              "ADR-003",
+              "ADR-006",
+              "ADR-007",
+              "INC-002",
+              "SYS-008"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 1,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The original payment approach (ADR-003) used synchronous direct API calls to the payment provider with no circuit breaker or retry mechanism. Repeated failures \u2014 duplicate charges and timeouts documen"
+    },
+    "hybrid_with_semantic_model": {
+      "span_count": 5,
+      "spans": [
+        {
+          "span_id": "span:vector_search",
+          "span_name": "vector_search",
+          "duration_ms": 3.664,
+          "inputs": {
+            "query": "Why was the original approach to payment processing replaced and what was the impact on downstream services?",
+            "top_k": 10
+          },
+          "outputs": {
+            "hits_count": 10,
+            "top_hit": "ADR-003",
+            "top_score": 0.5616
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:semantic_interpretation",
+          "span_name": "semantic_interpretation",
+          "duration_ms": 0.033,
+          "inputs": {
+            "query": "Why was the original approach to payment processing replaced and what was the impact on downstream services?"
+          },
+          "outputs": {
+            "canonical_concepts": [
+              {
+                "concept_id": "SupersededDecision",
+                "concept_type": "relation_type",
+                "description": "An architectural decision that has been formally replaced by a newer decision. In this corpus: 'prior approach', 'legacy design', 'original approach'. ADR-003 is the canonical example.",
+                "aliases": [
+                  "original approach",
+                  "prior approach",
+                  "legacy design",
+                  "original design"
+                ],
+                "excludes": [
+                  "ActiveDecision"
+                ],
+                "excluded_doc_ids": []
+              },
+              {
+                "concept_id": "supersedes_relation",
+                "concept_type": "relation_type",
+                "description": "The formal relationship between an active decision and the decision it replaced. In this corpus: 'replaced', 'deprecated', 'superseded'. ADR-007 supersedes ADR-003.",
+                "aliases": [
+                  "replaced",
+                  "deprecated",
+                  "superseded",
+                  "replacement",
+                  "superseding"
+                ],
+                "excludes": [],
+                "excluded_doc_ids": []
+              },
+              {
+                "concept_id": "PaymentProcessing",
+                "concept_type": "process",
+                "description": "The end-to-end flow by which a customer's payment is authorised, captured, and settled. Covers both synchronous and asynchronous designs.",
+                "aliases": [
+                  "payment processing",
+                  "payment",
+                  "payments",
+                  "payment approach"
+                ],
+                "excludes": [],
+                "excluded_doc_ids": []
+              }
+            ],
+            "resolved_aliases_count": 4,
+            "warnings_count": 1,
+            "excluded_doc_ids": []
+          },
+          "notes": "Alias resolution and concept-mismatch exclusion"
+        },
+        {
+          "span_id": "span:graph_expansion",
+          "span_name": "graph_expansion",
+          "duration_ms": 0.103,
+          "inputs": {
+            "seed_doc_ids": [
+              "ADR-003",
+              "SYS-005",
+              "ADR-007",
+              "COM-001",
+              "POL-004"
+            ],
+            "max_hops": 1
+          },
+          "outputs": {
+            "nodes_count": 10,
+            "doc_ids": [
+              "COM-001",
+              "SYS-008",
+              "ADR-003",
+              "POL-004",
+              "SYS-005",
+              "ADR-007",
+              "INC-002",
+              "ADR-006",
+              "COM-FIN",
+              "SYS-006"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:reranking",
+          "span_name": "reranking",
+          "duration_ms": 0.029,
+          "inputs": {
+            "candidates_count": 10,
+            "top_k": 5,
+            "doc_type_weighted": true
+          },
+          "outputs": {
+            "selected_count": 5,
+            "excluded_count": 5,
+            "selected_doc_ids": [
+              "ADR-003",
+              "ADR-006",
+              "ADR-007",
+              "INC-002",
+              "SYS-008"
+            ]
+          },
+          "notes": null
+        },
+        {
+          "span_id": "span:evidence_selection",
+          "span_name": "evidence_selection",
+          "duration_ms": 0.023,
+          "inputs": {
+            "mode": "hybrid_with_semantic_model",
+            "context_docs": [
+              "ADR-003",
+              "ADR-006",
+              "ADR-007",
+              "INC-002",
+              "SYS-008"
+            ]
+          },
+          "outputs": {
+            "claims_count": 3,
+            "strong_support": 2,
+            "partial_support": 1,
+            "unsupported": 0
+          },
+          "notes": null
+        }
+      ],
+      "answer_text_excerpt": "The original payment approach (ADR-003) used synchronous direct API calls to the payment provider with no circuit breaker or retry mechanism. Repeated failures \u2014 duplicate charges and timeouts documen"
+    }
+  }
+}

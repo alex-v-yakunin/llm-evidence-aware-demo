@@ -1,0 +1,23 @@
+{
+  "description": "Provenance record for INC-001 (JWT Token Invalidation Cascade).",
+  "demo_relevance": "SC-H1: INC-001 was recovered via graph traversal (not vector search). The provenance record shows its extraction_activity and source_location, confirming it is a legitimate source despite non-obvious vocabulary.",
+  "source_query": "Q1",
+  "source_mode": "hybrid",
+  "provenance_records": [
+    {
+      "record_id": "prov:document:INC-001",
+      "object_id": "INC-001",
+      "object_type": "document",
+      "source_document_id": "INC-001",
+      "extraction_activity": "document_authoring",
+      "producing_agent": {
+        "agent_id": "incident-response-team",
+        "agent_type": "human",
+        "description": "On-call incident response team"
+      },
+      "approving_agent": null,
+      "created_at": "2026-03-17T00:00:00Z",
+      "trust_note": null
+    }
+  ]
+}
