@@ -23,6 +23,7 @@
         run-visualization run-graph-layout run-observability \
         snapshot restore reset reset-restore \
         evaluate \
+        docker-build docker-up docker-down \
         test lint format help
 
 # ── Setup ───────────────────────────────────────────────────
@@ -68,6 +69,20 @@ run-graph-layout:
 run-observability:
 	@echo "==> Starting Phoenix observability on http://localhost:6006 ..."
 	cd backend && uv run phoenix serve --port 6006
+
+# ── Docker Compose ──────────────────────────────────────────
+docker-build:
+	@echo "==> Building Docker images..."
+	docker compose build
+
+docker-up:
+	@echo "==> Starting backend and frontend in Docker..."
+	@echo "==> Backend: http://localhost:8000   Frontend: http://localhost:5173"
+	docker compose up
+
+docker-down:
+	@echo "==> Stopping Docker services..."
+	docker compose down
 
 # ── Test ────────────────────────────────────────────────────
 test: test-backend test-frontend
@@ -144,6 +159,9 @@ help:
 	@echo "  reset              Clear generated data (preserves data/snapshots/)"
 	@echo "  reset-restore      Reset + restore from golden in one step"
 	@echo "  evaluate           Run Phase 17 evaluation (writes artifacts/)"
+	@echo "  docker-build       Build Docker images (backend + frontend)"
+	@echo "  docker-up          Start services via Docker Compose"
+	@echo "  docker-down        Stop Docker Compose services"
 	@echo "  test               Run all tests"
 	@echo "  test-backend       Run backend tests only"
 	@echo "  test-frontend      Run frontend tests only"

@@ -1,0 +1,75 @@
+services:
+
+  # ── Backend ─────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      # .env is loaded first; values in `environment` below override it so
+      # Docker-specific defaults (LM Studio host) are always correct without
+      # requiring the user to edit .env manually.
+      - path: .env
+        required: false
+    environment:
+      # LM Studio runs on the MacBook, not inside Docker.
+      # host.docker.internal resolves to the host on Docker Desktop (Mac/Win).
+      # On Linux the extra_hosts entry below maps the same name to host-gateway.
+      LM_STUDIO_BASE_URL: http://host.docker.internal:1234/v1
+      # Tell Phoenix where to send traces when the observability profile is up.
+      PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006/v1/traces
+    extra_hosts:
+      # Makes host.docker.internal available on Linux hosts (no-op on Mac).
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      # FastAPI serves this at /health (not /api/health — /api is only the Vite dev proxy prefix).
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      # uv may rebuild the local package on first start; allow extra headroom.
+      start_period: 45s
+
+  # ── Frontend ─────────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      # Vite proxy target — routes /api calls to the backend service by name.
+      # This is a server-side Node env var, never embedded in the browser bundle.
+      BACKEND_PROXY_TARGET: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # ── Observability (optional) ──────────────────────────────────────────────────
+  # Start with: docker compose --profile observability up
+  phoenix:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    profiles:
+      - observability
+    command: ["uv", "run", "phoenix", "serve", "--host", "0.0.0.0", "--port", "6006"]
+    ports:
+      - "6006:6006"
+    env_file:
+      - path: .env
+        required: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:6006')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s

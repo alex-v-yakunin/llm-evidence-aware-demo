@@ -60,6 +60,72 @@ make run-observability   # → http://localhost:6006
 
 ---
 
+## Run with Docker Compose
+
+Docker Compose runs the **backend** and **frontend** as containers on your Mac.
+**LM Studio is not containerized** — start it natively on the MacBook with a model loaded and the local server enabled (default port 1234), then bring Compose up alongside it.
+
+### Prerequisites
+
+| Tool | Version | Install |
+|------|---------|---------|
+| Docker Desktop | latest | [docker.com/products/docker-desktop](https://www.docker.com/products/docker-desktop/) |
+| LM Studio | latest | [lmstudio.ai](https://lmstudio.ai) — load a model, enable local server |
+
+### Steps
+
+```bash
+# 1. Start LM Studio on the Mac, load a model, enable the local server (port 1234)
+
+# 2. Copy environment config (same as the local workflow)
+cp .env.example .env
+# Edit .env only if your LM Studio port or model name differ from defaults.
+# docker-compose.yml already overrides LM_STUDIO_BASE_URL to
+# http://host.docker.internal:1234/v1 so containers reach the Mac host.
+
+# 3. Build images (first build is slow — sentence-transformers model is baked in)
+docker compose build
+
+# 4. Start backend + frontend
+docker compose up
+
+# 5. Open the demo UI
+open http://localhost:5173
+
+# 6. (Optional) Start Phoenix observability
+docker compose --profile observability up
+# → http://localhost:6006
+```
+
+### One-off pipeline commands
+
+Run these inside the backend container when needed (same as `make run-ingestion` etc.):
+
+```bash
+# Ingestion pipeline
+docker compose run --rm backend uv run python -m ingestion.run
+
+# Build vector index (required before queries work if vector_index.npz is missing)
+docker compose run --rm backend uv run python -m vector.run
+
+# UMAP corpus visualization
+docker compose run --rm backend uv run python -m visual.run
+
+# Precomputed graph layout
+docker compose run --rm backend uv run python -m visual.graph_layout
+```
+
+### LM Studio networking
+
+The backend container talks to LM Studio via `host.docker.internal:1234`.
+On **Docker Desktop for Mac** this resolves automatically.
+On **Linux** the `extra_hosts: host.docker.internal:host-gateway` entry in
+`docker-compose.yml` provides the same mapping.
+If LM Studio listens on a different port, set `LM_STUDIO_BASE_URL` in `.env`
+using `http://host.docker.internal:<port>/v1`.
+
+---
+
 ## Project Structure
 
 ```

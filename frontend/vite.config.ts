@@ -14,8 +14,11 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // Proxy API requests to the FastAPI backend during development.
+      // BACKEND_PROXY_TARGET lets Docker Compose point this at the backend
+      // service by name (e.g. http://backend:8000) without touching VITE_*
+      // env vars that would be embedded in the browser bundle.
       "/api": {
-        target: "http://localhost:8000",
+        target: process.env.BACKEND_PROXY_TARGET ?? "http://localhost:8000",
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/api/, ""),
       },
