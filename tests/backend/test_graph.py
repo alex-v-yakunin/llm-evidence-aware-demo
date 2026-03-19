@@ -76,6 +76,12 @@ class TestResolveAnchors:
         anchors = self._anchors("something completely unrelated")
         assert len(anchors) >= 1  # fallback must fire
 
+    def test_explicit_adr_id_in_query_becomes_anchor(self):
+        assert self._anchors("What ADR-001 is about?") == ["ADR-001"]
+
+    def test_explicit_ids_preserve_order_and_case(self):
+        assert self._anchors("Compare adr-007 and INC-002") == ["ADR-007", "INC-002"]
+
     def test_authentication_keyword_maps_to_adr001(self):
         assert "ADR-001" in self._anchors("what are the authentication risks?")
 

@@ -384,7 +384,8 @@ def select_evidence(
           "answer_text"    — assembled answer string
 
     SC-E criteria satisfied:
-        SC-E1: always 3 claims for recognised queries (0 for unknown query)
+        SC-E1: always 3 claims for recognised queries; unknown + empty context → 0;
+               unknown + non-empty context → 1 open-query claim (OPEN-01)
         SC-E2: every claim has a support_strength enum value
         SC-E3/E4: support varies by what is in selected_context, which varies by mode
         SC-E5: every claim has evidence_ids (or unsupported reason)
@@ -393,13 +394,28 @@ def select_evidence(
     query_id = _identify_query(query)
 
     if query_id == "unknown":
+        if not selected_context:
+            return {
+                "claims": [],
+                "evidence_links": [],
+                "answer_text": (
+                    "[Open query] No documents were retrieved. "
+                    "Try Hybrid mode, rephrase, or use a demo preset (Q1–Q3) for the full claim bundle."
+                ),
+            }
+        from llm.open_query import (
+            build_open_query_claim_and_evidence,
+            fallback_answer_without_llm,
+            generate_answer_from_context_llm,
+        )
+
+        claim, evidence_links = build_open_query_claim_and_evidence(selected_context)
+        llm_answer = generate_answer_from_context_llm(query, selected_context)
+        answer_text = llm_answer or fallback_answer_without_llm(query, selected_context)
         return {
-            "claims": [],
-            "evidence_links": [],
-            "answer_text": (
-                "[Evidence model] Query not matched to a known demo query. "
-                "Use one of the three canonical demo queries for full evidence display."
-            ),
+            "claims": [claim],
+            "evidence_links": evidence_links,
+            "answer_text": answer_text,
         }
 
     selected_doc_ids = {item.get("doc_id", "") for item in selected_context}

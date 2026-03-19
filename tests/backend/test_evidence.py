@@ -332,6 +332,26 @@ class TestSelectEvidenceSynthetic:
         result = select_evidence("what is the weather?", "vector", [])
         assert result["claims"] == []
 
+    def test_unknown_query_with_context_returns_open_claim(self, monkeypatch):
+        """Non-canonical query + retrieval context → OPEN-01; LLM off → excerpt fallback."""
+        monkeypatch.setenv("OPEN_QUERY_LLM_ENABLED", "false")
+        from evidence.selector import select_evidence
+
+        ctx = [
+            {
+                "doc_id": "ADR-001",
+                "doc_type": "adr",
+                "chunks": [{"text": "JWT-based authentication for internal services."}],
+            }
+        ]
+        result = select_evidence("What is ADR-001 about?", "hybrid", ctx)
+        assert len(result["claims"]) == 1
+        assert result["claims"][0]["claim_id"] == "OPEN-01"
+        assert result["claims"][0]["support_strength"] == "partial_support"
+        assert any("ADR-001" in (e.get("doc_id") or "") for e in result["evidence_links"])
+        assert "Open query" in result["answer_text"] or "open query" in result["answer_text"].lower()
+        assert "JWT" in result["answer_text"] or "jwt" in result["answer_text"].lower()
+
     def test_all_claims_have_support_strength(self):
         from evidence.selector import select_evidence
 

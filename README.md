@@ -202,5 +202,8 @@ Change `BACKEND_PORT` or `VITE_PORT` in `.env`.
 Open LM Studio, load a model, go to Local Server, and click Start Server.
 Verify `LM_STUDIO_BASE_URL` in `.env` matches the displayed port.
 
+**Arbitrary questions (not the three demo presets):**
+After retrieval returns context, the backend can call LM Studio (`/v1/chat/completions`) to synthesize a short grounded answer. Set `OPEN_QUERY_LLM_ENABLED=false` in `.env` to use excerpt-only answers without calling the LLM. Graph mode also picks up explicit ids in the question (e.g. `ADR-001`).
+
 **uv not found:**
 Run `curl -LsSf https://astral.sh/uv/install.sh | sh` and restart your shell.

@@ -47,7 +47,11 @@ def run_query(
         ``phase``, ``note``.
     """
     from api.query import _graph_candidates, _resolve_anchors, _vector_candidates
-    from evidence.linker import build_lineage_links_for_claims, build_provenance_links
+    from evidence.linker import (
+        build_lineage_links,
+        build_lineage_links_for_claims,
+        build_provenance_links,
+    )
     from evidence.selector import select_evidence
     from models.semantic import SemanticInterpretation
     from trace.recorder import TraceRecorder
@@ -135,6 +139,11 @@ def run_query(
 
     prov_doc_ids = [c["doc_id"] for c in selected_context if "doc_id" in c]
 
+    claim_lineage = build_lineage_links_for_claims(claims)
+    lineage_links = (
+        claim_lineage if claim_lineage else build_lineage_links(prov_doc_ids)
+    )
+
     return {
         "query": query,
         "mode": mode,
@@ -148,7 +157,7 @@ def run_query(
         "claims": claims,
         "evidence_links": ev["evidence_links"],
         "provenance_links": build_provenance_links(prov_doc_ids),
-        "lineage_links": build_lineage_links_for_claims(claims),
+        "lineage_links": lineage_links,
         "excluded_relevant_items": excluded_relevant_items,
         "trace_spans": recorder.build(),
         "phase": "13",

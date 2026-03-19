@@ -11,6 +11,7 @@ Phase progression:
   Phase 13: OTel spans emitted to Phoenix alongside Phase 12 TraceRecorder spans.
 """
 
+import re
 import uuid
 from typing import Literal
 
@@ -80,7 +81,23 @@ def _vector_candidates(query: str, top_k: int = 10) -> list[dict]:
 
 
 def _resolve_anchors(query: str) -> list[str]:
-    """Keyword-based anchor resolution for demo queries."""
+    """Resolve graph anchors: explicit doc ids in the query text, else keyword heuristics."""
+    raw_ids = re.findall(
+        r"\b(ADR-\d+|INC-\d+|SYS-\d+|POL-\d+|COM-\d+)\b",
+        query,
+        re.IGNORECASE,
+    )
+    if raw_ids:
+        seen: set[str] = set()
+        explicit: list[str] = []
+        for rid in raw_ids:
+            prefix, num = rid.upper().split("-", 1)
+            norm = f"{prefix}-{num}"
+            if norm not in seen:
+                seen.add(norm)
+                explicit.append(norm)
+        return explicit
+
     q = query.lower()
     anchors: list[str] = []
 
@@ -125,7 +142,11 @@ def run_query(request: QueryRequest) -> QueryResponse:
 
     Phase 12 TraceRecorder spans (in-app display) are unchanged.
     """
-    from evidence.linker import build_lineage_links_for_claims, build_provenance_links
+    from evidence.linker import (
+        build_lineage_links,
+        build_lineage_links_for_claims,
+        build_provenance_links,
+    )
     from evidence.selector import select_evidence
     from observability.tracer import get_tracer
     from trace.recorder import TraceRecorder
@@ -256,6 +277,11 @@ def run_query(request: QueryRequest) -> QueryResponse:
 
     prov_doc_ids = [c["doc_id"] for c in selected_context if "doc_id" in c]
 
+    claim_lineage = build_lineage_links_for_claims(claims)
+    lineage_links = (
+        claim_lineage if claim_lineage else build_lineage_links(prov_doc_ids)
+    )
+
     return QueryResponse(
         query=request.query,
         mode=request.mode,
@@ -267,7 +293,7 @@ def run_query(request: QueryRequest) -> QueryResponse:
         claims=[ClaimStub(**c) for c in claims],
         evidence_links=ev["evidence_links"],
         provenance_links=build_provenance_links(prov_doc_ids),
-        lineage_links=build_lineage_links_for_claims(claims),
+        lineage_links=lineage_links,
         excluded_relevant_items=excluded_relevant_items,
         trace_spans=recorder.build(),
     )
