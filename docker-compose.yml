@@ -1,5 +1,25 @@
 services:
 
+  # ── PostgreSQL (pgvector + Apache AGE) ──────────────────────────────────────
+  postgres:
+    build:
+      context: .
+      dockerfile: docker/postgres.Dockerfile
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+      POSTGRES_DB: evidence_demo
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d evidence_demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
   # ── Backend ─────────────────────────────────────────────────────────────────
   backend:
     build:
@@ -9,8 +29,7 @@ services:
       - "8000:8000"
     env_file:
       # .env is loaded first; values in `environment` below override it so
-      # Docker-specific defaults (LM Studio host) are always correct without
-      # requiring the user to edit .env manually.
+      # Docker-specific defaults are always correct without editing .env manually.
       - path: .env
         required: false
     environment:
@@ -20,9 +39,14 @@ services:
       LM_STUDIO_BASE_URL: http://host.docker.internal:1234/v1
       # Tell Phoenix where to send traces when the observability profile is up.
       PHOENIX_COLLECTOR_ENDPOINT: http://phoenix:6006/v1/traces
+      # PostgreSQL connection string — points at the postgres service by name.
+      DATABASE_URL: postgresql://demo:demo@postgres:5432/evidence_demo
     extra_hosts:
       # Makes host.docker.internal available on Linux hosts (no-op on Mac).
       - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
     healthcheck:
       # FastAPI serves this at /health (not /api/health — /api is only the Vite dev proxy prefix).
       test:
@@ -73,3 +97,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+
+volumes:
+  postgres_data:

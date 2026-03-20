@@ -7,7 +7,7 @@ GET /corpus/umap
 
 GET /corpus/graph
     Constructs and returns Cytoscape.js-compatible ``nodes`` and ``edges``
-    from ``relations.json`` + ``visualization_labels.json``.
+    from the ``relations`` PostgreSQL table + ``visualization_labels.json``.
 
 GET /corpus/graph-layout
     Returns pre-computed stable node positions for Cytoscape ``preset`` layout.
@@ -25,7 +25,6 @@ from fastapi.responses import JSONResponse
 
 from storage.paths import (
     GRAPH_LAYOUT_PATH,
-    RELATIONS_PATH,
     UMAP_COORDS_PATH,
     VISUALIZATION_LABELS_PATH,
 )
@@ -52,27 +51,29 @@ def get_umap() -> JSONResponse:
 
 @router.get("/graph")
 def get_graph() -> JSONResponse:
-    """Return Cytoscape.js-compatible node/edge lists.
+    """Return Cytoscape.js-compatible node/edge lists from PostgreSQL.
 
-    Nodes are derived from the union of all source and target IDs in
-    ``relations.json``, enriched with ``visualization_labels.json`` metadata.
-    Edges carry ``relation_type`` for label display.
+    Nodes are derived from the union of all source_id and target_id values in
+    the ``relations`` table, enriched with ``visualization_labels.json`` metadata.
 
     Returns:
         200 with ``{"nodes": [...], "edges": [...]}``
     """
-    relations: list[dict] = json.loads(RELATIONS_PATH.read_text())
-    viz_labels: dict[str, dict] = json.loads(VISUALIZATION_LABELS_PATH.read_text())
+    from db.connection import get_conn
 
-    # Collect unique doc_ids from edges
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT relation_id, source_id, relation_type, target_id FROM relations"
+        ).fetchall()
+
+    viz_labels: dict[str, dict] = {}
+    if VISUALIZATION_LABELS_PATH.exists():
+        viz_labels = json.loads(VISUALIZATION_LABELS_PATH.read_text())
+
     doc_id_set: set[str] = set()
-    for rel in relations:
-        src = rel.get("source_id") or rel.get("source", "")
-        tgt = rel.get("target_id") or rel.get("target", "")
-        if src:
-            doc_id_set.add(src)
-        if tgt:
-            doc_id_set.add(tgt)
+    for _, src, _, tgt in rows:
+        doc_id_set.add(src)
+        doc_id_set.add(tgt)
 
     nodes: list[dict] = []
     for did in sorted(doc_id_set):
@@ -87,19 +88,15 @@ def get_graph() -> JSONResponse:
         )
 
     edges: list[dict] = []
-    for i, rel in enumerate(relations):
-        src = rel.get("source_id") or rel.get("source", "")
-        tgt = rel.get("target_id") or rel.get("target", "")
-        rtype = rel.get("relation_type", "")
-        if src and tgt:
-            edges.append(
-                {
-                    "id": f"e{i}",
-                    "source": src,
-                    "target": tgt,
-                    "relation_type": rtype,
-                }
-            )
+    for i, (rid, src, rtype, tgt) in enumerate(rows):
+        edges.append(
+            {
+                "id": f"e{i}",
+                "source": src,
+                "target": tgt,
+                "relation_type": rtype,
+            }
+        )
 
     return JSONResponse(content={"nodes": nodes, "edges": edges})
 
@@ -110,9 +107,7 @@ def get_graph_layout() -> JSONResponse:
 
     Returns:
         200 with ``{"seed": int, "scale": int, "node_count": int, "nodes": [...]}``
-            where each node has ``node_id``, ``x``, ``y``, ``doc_type``.
         503 with ``{"status": "not_built"}`` if ``graph_layout.json`` is missing.
-            The frontend should fall back to a live cose layout in this case.
     """
     if not GRAPH_LAYOUT_PATH.exists():
         return JSONResponse(

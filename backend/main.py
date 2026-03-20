@@ -24,11 +24,14 @@ from api.query import router as query_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # noqa: ARG001
-    """Configure Phoenix / OTel tracing at startup (graceful no-op if Phoenix is not running)."""
+    """Initialise connection pool and Phoenix tracing at startup; close pool at shutdown."""
+    from db.connection import close_pool, init_pool
     from observability.setup import setup_phoenix_tracing
 
+    init_pool()
     setup_phoenix_tracing()
     yield
+    close_pool()
 
 
 app = FastAPI(

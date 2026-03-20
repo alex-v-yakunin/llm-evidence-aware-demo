@@ -6,12 +6,13 @@ Run via:
     cd backend && uv run python -m ingestion.run
 
 Steps:
-  1. Chunk all 33 raw YAML documents     → data/processed/chunks.json
-  2. Extract entities from all chunks    → data/processed/entities.json
-  3. Extract relations from YAML + edges → data/processed/relations.json
-  4. Generate provenance records         → data/processed/provenance.json
-  5. Build lineage events                → data/processed/lineage.json
-  6. Write semantic concept registry     → data/processed/semantic_model.json
+  1. Chunk all 33 raw YAML documents     → PostgreSQL: chunks table
+  2. Extract entities from all chunks    → PostgreSQL: entities table
+  3. Extract relations from YAML + edges → PostgreSQL: relations table
+                                           + AGE: knowledge_graph
+  4. Generate provenance records         → PostgreSQL: provenance table
+  5. Build lineage events                → PostgreSQL: lineage table
+  6. Write semantic concept registry     → PostgreSQL: semantic_* tables
 
 Prints a rich summary table on completion.
 """
@@ -31,14 +32,6 @@ from ingestion.relation_extractor import extract_all_relations
 from lineage.builder import build_all_lineage
 from provenance.generator import generate_all_provenance
 from semantic.concepts import get_all_concepts
-from storage.paths import (
-    CHUNKS_PATH,
-    ENTITIES_PATH,
-    LINEAGE_PATH,
-    PROVENANCE_PATH,
-    RELATIONS_PATH,
-    SEMANTIC_MODEL_PATH,
-)
 from storage.writer import (
     write_chunks,
     write_entities,
@@ -70,7 +63,7 @@ def run() -> None:
 
     doc_type_counts = Counter(c.doc_type for c in chunks)
     console.print(
-        f"    [green]✓[/green] {len(chunks)} chunks written to [dim]{CHUNKS_PATH}[/dim] "
+        f"    [green]✓[/green] {len(chunks)} chunks written to PostgreSQL "
         f"({elapsed:.2f}s)"
     )
     for dtype, count in sorted(doc_type_counts.items()):
@@ -87,16 +80,16 @@ def run() -> None:
 
     entity_type_counts = Counter(e.entity_type for e in entities)
     console.print(
-        f"    [green]✓[/green] {len(entities)} entities written to [dim]{ENTITIES_PATH}[/dim] "
+        f"    [green]✓[/green] {len(entities)} entities written to PostgreSQL "
         f"({elapsed:.2f}s)"
     )
     for etype, count in sorted(entity_type_counts.items()):
         console.print(f"      [dim]{etype}: {count}[/dim]")
 
     # ------------------------------------------------------------------
-    # Step 3: Relation extraction
+    # Step 3: Relation extraction  (also populates AGE graph)
     # ------------------------------------------------------------------
-    _step("Extracting relations...")
+    _step("Extracting relations and rebuilding knowledge graph...")
     t0 = time.monotonic()
     relations = extract_all_relations()
     write_relations(relations)
@@ -106,8 +99,8 @@ def run() -> None:
     source_counts = Counter(r.source_field for r in relations)
     demo_role_count = sum(1 for r in relations if r.demo_role is not None)
     console.print(
-        f"    [green]✓[/green] {len(relations)} relations written to [dim]{RELATIONS_PATH}[/dim] "
-        f"({elapsed:.2f}s)"
+        f"    [green]✓[/green] {len(relations)} relations written to PostgreSQL "
+        f"+ AGE graph rebuilt ({elapsed:.2f}s)"
     )
     for rtype, count in sorted(rtype_counts.items()):
         console.print(f"      [dim]{rtype}: {count}[/dim]")
@@ -129,8 +122,8 @@ def run() -> None:
     prov_type_counts = Counter(r.object_type for r in provenance_records)
     trust_notes_count = sum(1 for r in provenance_records if r.trust_note is not None)
     console.print(
-        f"    [green]✓[/green] {len(provenance_records)} records written to "
-        f"[dim]{PROVENANCE_PATH}[/dim] ({elapsed:.2f}s)"
+        f"    [green]✓[/green] {len(provenance_records)} records written to PostgreSQL "
+        f"({elapsed:.2f}s)"
     )
     for ptype, count in sorted(prov_type_counts.items()):
         console.print(f"      [dim]{ptype}: {count}[/dim]")
@@ -152,8 +145,8 @@ def run() -> None:
     stub_count = sum(1 for e in lineage_events if e.notes and "Stub" in e.notes)
     demo_count = sum(1 for e in lineage_events if e.run_id is None)
     console.print(
-        f"    [green]✓[/green] {len(lineage_events)} events written to "
-        f"[dim]{LINEAGE_PATH}[/dim] ({elapsed:.2f}s)"
+        f"    [green]✓[/green] {len(lineage_events)} events written to PostgreSQL "
+        f"({elapsed:.2f}s)"
     )
     for sname, count in sorted(stage_counts.items()):
         console.print(f"      [dim]{sname}: {count}[/dim]")
@@ -171,8 +164,8 @@ def run() -> None:
     write_semantic_model(concepts)
     elapsed = time.monotonic() - t0
     console.print(
-        f"    [green]✓[/green] {len(concepts)} concepts written to "
-        f"[dim]{SEMANTIC_MODEL_PATH}[/dim] ({elapsed:.2f}s)"
+        f"    [green]✓[/green] {len(concepts)} concepts written to PostgreSQL "
+        f"({elapsed:.2f}s)"
     )
 
     # ------------------------------------------------------------------
@@ -182,18 +175,16 @@ def run() -> None:
     table = Table(title="Ingestion Summary", show_header=True, header_style="bold magenta")
     table.add_column("Output", style="cyan")
     table.add_column("Count", justify="right", style="green")
-    table.add_column("Path", style="dim")
-    repo_root = CHUNKS_PATH.parent.parent.parent
-    table.add_row("Chunks", str(len(chunks)), str(CHUNKS_PATH.relative_to(repo_root)))
-    table.add_row("Entities", str(len(entities)), str(ENTITIES_PATH.relative_to(repo_root)))
-    table.add_row("Relations", str(len(relations)), str(RELATIONS_PATH.relative_to(repo_root)))
-    table.add_row("Provenance", str(len(provenance_records)), str(PROVENANCE_PATH.relative_to(repo_root)))
-    table.add_row("Lineage", str(len(lineage_events)), str(LINEAGE_PATH.relative_to(repo_root)))
-    table.add_row("Semantic concepts", str(len(concepts)), str(SEMANTIC_MODEL_PATH.relative_to(repo_root)))
+    table.add_column("Destination", style="dim")
+    table.add_row("Chunks", str(len(chunks)), "PostgreSQL: chunks")
+    table.add_row("Entities", str(len(entities)), "PostgreSQL: entities")
+    table.add_row("Relations", str(len(relations)), "PostgreSQL: relations + AGE graph")
+    table.add_row("Provenance", str(len(provenance_records)), "PostgreSQL: provenance")
+    table.add_row("Lineage", str(len(lineage_events)), "PostgreSQL: lineage")
+    table.add_row("Semantic concepts", str(len(concepts)), "PostgreSQL: semantic_*")
     console.print(table)
     console.print(f"[bold green]Done[/bold green] in {total_elapsed:.2f}s")
 
-    # Exit non-zero if chunk count is unexpectedly low (guards against regressions)
     if len(chunks) < 70:
         console.print(
             f"[bold red]ERROR:[/bold red] Expected ≥70 chunks, got {len(chunks)}. "

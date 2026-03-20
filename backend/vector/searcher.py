@@ -1,25 +1,22 @@
-"""Vector searcher — embeds a query and returns the top-k most similar chunks.
+"""Vector searcher — embeds a query and returns top-k chunks via pgvector.
 
 Retrieval algorithm:
-  1. Embed the query string using the same model used at index-build time.
-  2. Compute dot products between the L2-normalised query vector and all
-     L2-normalised chunk embeddings (dot product == cosine similarity).
-  3. Sort by descending score and return the top-k results.
+  1. Embed the query string using the same model as the index build.
+  2. Issue a pgvector cosine-distance ANN query against chunks.embedding.
+  3. Return top-k results as dicts matching the retrieved_candidates schema.
 
-The result format is a list of dicts matching the ``retrieved_candidates``
-schema in ``api/query.py``:
-  {"chunk_id", "doc_id", "doc_type", "text", "score", "rank"}
-
-The model is loaded once per process and cached alongside the index.
+The SentenceTransformer model is cached in a module-level variable (same
+pattern as before) so it is loaded only once per process.
 """
 
 from __future__ import annotations
 
+import logging
 import os
 
 import numpy as np
 
-from vector.store import load_index
+logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "all-MiniLM-L6-v2"
 
@@ -28,13 +25,6 @@ _MODEL = None
 
 
 def _get_model():
-    """Return the cached SentenceTransformer model, loading it if needed.
-
-    Sets ``HF_HUB_OFFLINE=1`` before loading so sentence-transformers reads
-    from the local HuggingFace cache without attempting a network request.
-    Once ``make run-vector-index`` has been run once, the model is cached and
-    no further network access is needed for search.
-    """
     global _MODEL
     if _MODEL is None:
         os.environ["HF_HUB_OFFLINE"] = "1"
@@ -57,23 +47,22 @@ def vector_search(
 
     Returns:
         List of result dicts, sorted by descending score:
-          - ``chunk_id``:  stable chunk identifier (e.g. "ADR-001:context")
-          - ``doc_id``:    source document ID (e.g. "ADR-001")
-          - ``doc_type``:  document type ("adr", "system", "incident", ...)
-          - ``field_name``: source field name within the document
-          - ``text``:      full prose text of the chunk
-          - ``score``:     cosine similarity score in [-1, 1], rounded to 4dp
-          - ``rank``:      1-indexed rank position
+          - ``chunk_id``:   stable chunk identifier
+          - ``doc_id``:     source document ID
+          - ``doc_type``:   document type
+          - ``field_name``: source field within the document
+          - ``text``:       full prose text of the chunk
+          - ``score``:      cosine similarity in [-1, 1], rounded to 4 dp
+          - ``rank``:       1-indexed rank position
 
     Raises:
-        FileNotFoundError: if the vector index has not been built yet.
+        RuntimeError: if no embeddings exist in the database yet.
     """
-    model = _get_model()
-    index = load_index()
+    from pgvector.psycopg import register_vector
 
-    embeddings: np.ndarray = index["embeddings"]
-    chunk_ids: list[str] = index["chunk_ids"]
-    chunk_map = index["chunk_map"]
+    from db.connection import get_conn
+
+    model = _get_model()
 
     query_vec: np.ndarray = model.encode(
         [query],
@@ -81,27 +70,35 @@ def vector_search(
         show_progress_bar=False,
     )[0].astype(np.float32)
 
-    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        scores: np.ndarray = embeddings @ query_vec
-    scores = np.nan_to_num(scores, nan=0.0, posinf=1.0, neginf=-1.0)
-
-    k = min(top_k, len(chunk_ids))
-    top_indices = np.argsort(scores)[::-1][:k]
+    with get_conn() as conn:
+        register_vector(conn)
+        rows = conn.execute(
+            """
+            SELECT
+                chunk_id,
+                doc_id,
+                doc_type,
+                field_name,
+                text,
+                1 - (embedding <=> %s::vector) AS score
+            FROM chunks
+            WHERE embedding IS NOT NULL
+            ORDER BY embedding <=> %s::vector
+            LIMIT %s
+            """,
+            (query_vec, query_vec, top_k),
+        ).fetchall()
 
     results: list[dict] = []
-    for rank, idx in enumerate(top_indices, start=1):
-        cid = chunk_ids[idx]
-        chunk = chunk_map.get(cid)
-        if chunk is None:
-            continue
+    for rank, row in enumerate(rows, start=1):
         results.append(
             {
-                "chunk_id": chunk.chunk_id,
-                "doc_id": chunk.doc_id,
-                "doc_type": chunk.doc_type,
-                "field_name": chunk.field_name,
-                "text": chunk.text,
-                "score": round(float(scores[idx]), 4),
+                "chunk_id": row[0],
+                "doc_id": row[1],
+                "doc_type": row[2],
+                "field_name": row[3],
+                "text": row[4],
+                "score": round(float(row[5]), 4),
                 "rank": rank,
             }
         )
@@ -110,9 +107,6 @@ def vector_search(
 
 
 def reset_model_cache() -> None:
-    """Clear the in-memory model cache.
-
-    Used in tests to force a fresh load with a different model name.
-    """
+    """Clear the in-memory model cache (used in tests)."""
     global _MODEL
     _MODEL = None

@@ -62,8 +62,7 @@ make run-observability   # → http://localhost:6006
 
 ## Run with Docker Compose
 
-Docker Compose runs the **backend** and **frontend** as containers on your Mac.
-**LM Studio is not containerized** — start it natively on the MacBook with a model loaded and the local server enabled (default port 1234), then bring Compose up alongside it.
+Docker Compose runs **PostgreSQL** (with pgvector + Apache AGE), the **backend**, and the **frontend** as containers on your Mac. **LM Studio is not containerized** — start it natively on the MacBook with a model loaded and the local server enabled (default port 1234).
 
 ### Prerequisites
 
@@ -77,43 +76,54 @@ Docker Compose runs the **backend** and **frontend** as containers on your Mac.
 ```bash
 # 1. Start LM Studio on the Mac, load a model, enable the local server (port 1234)
 
-# 2. Copy environment config (same as the local workflow)
+# 2. Copy environment config
 cp .env.example .env
 # Edit .env only if your LM Studio port or model name differ from defaults.
-# docker-compose.yml already overrides LM_STUDIO_BASE_URL to
-# http://host.docker.internal:1234/v1 so containers reach the Mac host.
+# docker-compose.yml overrides DATABASE_URL and LM_STUDIO_BASE_URL automatically.
 
-# 3. Build images (first build is slow — sentence-transformers model is baked in)
+# 3. Build images (first build is slow — PostgreSQL extensions compiled from source,
+#    sentence-transformers model baked into backend image)
 docker compose build
 
-# 4. Start backend + frontend
+# 4. Start all services (postgres → backend → frontend)
 docker compose up
 
-# 5. Open the demo UI
+# 5. Populate the database (first run only)
+docker compose run --rm backend uv run python -m ingestion.run
+docker compose run --rm backend uv run python -m vector.run
+
+# 6. Open the demo UI
 open http://localhost:5173
 
-# 6. (Optional) Start Phoenix observability
+# 7. (Optional) Start Phoenix observability
 docker compose --profile observability up
 # → http://localhost:6006
 ```
 
 ### One-off pipeline commands
 
-Run these inside the backend container when needed (same as `make run-ingestion` etc.):
-
 ```bash
-# Ingestion pipeline
+# Re-run ingestion (re-populates all PostgreSQL tables + rebuilds AGE graph)
 docker compose run --rm backend uv run python -m ingestion.run
 
-# Build vector index (required before queries work if vector_index.npz is missing)
+# Re-build vector embeddings (populates chunks.embedding column)
 docker compose run --rm backend uv run python -m vector.run
 
-# UMAP corpus visualization
+# UMAP corpus visualization (writes data/visual/umap_coords.json)
 docker compose run --rm backend uv run python -m visual.run
 
-# Precomputed graph layout
+# Precomputed graph layout (writes data/visual/graph_layout.json)
 docker compose run --rm backend uv run python -m visual.graph_layout
 ```
+
+### Database
+
+PostgreSQL is exposed on the host at `localhost:5432` with:
+- User: `demo`, Password: `demo`, Database: `evidence_demo`
+- Data is persisted in a named Docker volume (`postgres_data`)
+- Extensions: `pgvector` (vector similarity) + `Apache AGE` (Cypher graph queries)
+
+To reset the database: `docker compose down -v && docker compose up`
 
 ### LM Studio networking
 

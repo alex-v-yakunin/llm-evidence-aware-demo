@@ -1,136 +1,147 @@
-"""Graph traverser — BFS over the knowledge graph from one or more anchor documents.
+"""Graph traverser — BFS over the AGE knowledge graph from anchor documents.
 
-The traverser operates on the **undirected view** of the DiGraph so that edges are
-traversable regardless of their stored direction. For example, if the graph has:
+The traversal is implemented as a variable-length Cypher path query through
+Apache AGE's ``ag_catalog.cypher()`` function, replacing the former
+NetworkX in-process BFS.
 
-    INC-001 → related_to → ADR-001
+The result format is identical to the previous implementation so all
+callers (api/query.py, hybrid/orchestrator.py) are unaffected.
 
-then starting from ADR-001 with max_hops=1 will still reach INC-001. This matches
-the demo design: ADR-001 is the Q1 vector anchor but INC-001 points back at it.
-
-Result design (demo Point 2 — graph noise):
-  - All traversal-reached documents are returned with NO relevance score.
-  - hop_distance is included for UI display (hop badge) but NOT used for ranking.
-  - The flatness / lack of scoring is the intentional demo failure mode that
-    hybrid reranking (Phase 9) corrects.
+Notes on AGE Cypher parameter injection
+----------------------------------------
+AGE does not support ``$param`` placeholders inside the Cypher string passed
+to ``cypher()``.  Values must be interpolated into the SQL/Cypher text.
+The ``doc_id`` values used here come from the ingestion pipeline (e.g.
+``"ADR-001"``), which follows a strict ``PREFIX-NNN`` format enforced by
+the YAML schema — they are safe to interpolate directly.
 """
 
 from __future__ import annotations
 
-from collections import deque
+import json
+import logging
 
-import networkx as nx
-
-from graph.store import get_doc_type, load_graph
+logger = logging.getLogger(__name__)
 
 
 def graph_search(
     anchor_doc_ids: list[str],
     max_hops: int = 2,
 ) -> list[dict]:
-    """BFS over the undirected graph view starting from ``anchor_doc_ids``.
+    """BFS from ``anchor_doc_ids`` up to ``max_hops`` hops in the AGE graph.
 
     Args:
-        anchor_doc_ids: Starting node IDs for the traversal. All must be doc_id
-            strings (e.g. ["ADR-001"]). Unknown IDs are silently skipped.
-        max_hops: Maximum number of edge hops to traverse from any anchor.
-            Default 2 satisfies all SC-G criteria (see phase plan).
+        anchor_doc_ids: Starting document IDs (e.g. ["ADR-001"]).
+        max_hops:       Maximum edge hops from any anchor.  Default 2.
 
     Returns:
-        List of result dicts, one per reached DOCUMENT (not per chunk), in BFS order:
-          - ``doc_id``:      document identifier
-          - ``doc_type``:    "adr" | "system" | "incident" | "policy" | "committee"
-          - ``hop_distance``: int — 0 for anchors, 1 for direct neighbours, etc.
-          - ``chunks``:      list[dict] — each chunk serialised as
-                             {"chunk_id", "field_name", "text", "metadata"}
-          - ``relations``:   list[dict] — all edges incident to this node in the
-                             DiGraph (both in- and out-edges), serialised as
-                             {"source_id", "relation_type", "target_id", "demo_role"}
-
-        There is no ``score`` field — graph results are deliberately unranked.
-
-    Notes:
-        - Nodes that do not appear in the corpus chunk map are still included (they
-          are referenced by relations but have no text). ``chunks`` will be empty.
-        - Results are de-duplicated: each doc_id appears at most once, at the
-          shortest hop distance from any anchor.
+        List of result dicts, one per reached document:
+          - ``doc_id``:       document identifier
+          - ``doc_type``:     "adr" | "system" | "incident" | "policy" | "committee"
+          - ``hop_distance``: int — 0 for anchors, 1 for direct neighbours, …
+          - ``chunks``:       list[dict] — serialised chunk fields
+          - ``relations``:    list[dict] — all edges incident to this node
     """
-    store = load_graph()
-    digraph: nx.DiGraph = store["graph"]
-    chunk_map: dict = store["chunk_map"]
+    if not anchor_doc_ids:
+        return []
 
-    # Work on the undirected view for BFS so edge direction doesn't matter
-    undirected: nx.Graph = digraph.to_undirected(as_view=True)
+    from db.connection import get_conn
 
-    # BFS state
-    visited: dict[str, int] = {}  # doc_id → hop_distance
-    queue: deque[tuple[str, int]] = deque()
+    # ── Step 1: variable-length path query in AGE ──────────────────────────
+    # MATCH undirected paths of length 0..max_hops from any anchor.
+    # We get (reached_doc_id, shortest_path_length) pairs.
+    anchor_list = ", ".join(f"'{a}'" for a in anchor_doc_ids)
 
-    for anchor in anchor_doc_ids:
-        if anchor in undirected and anchor not in visited:
-            visited[anchor] = 0
-            queue.append((anchor, 0))
+    cypher = f"""
+        MATCH p = (a:Document)-[*0..{max_hops}]-(b:Document)
+        WHERE a.doc_id IN [{anchor_list}]
+        WITH b.doc_id AS doc_id, min(length(p)) AS hops
+        RETURN doc_id, hops
+    """
 
-    while queue:
-        node, hop = queue.popleft()
-        if hop >= max_hops:
+    with get_conn() as conn:
+        try:
+            raw_rows = conn.execute(
+                f"""
+                SELECT * FROM cypher('knowledge_graph', $${cypher}$$)
+                AS (doc_id agtype, hops agtype)
+                """
+            ).fetchall()
+        except Exception as exc:
+            logger.warning("AGE graph query failed, returning empty results: %s", exc)
+            return []
+
+        # AGE returns agtype values as quoted JSON strings; unwrap them.
+        visited: dict[str, int] = {}
+        for doc_id_raw, hops_raw in raw_rows:
+            doc_id = str(doc_id_raw).strip('"')
+            try:
+                hop = int(str(hops_raw))
+            except (ValueError, TypeError):
+                hop = 0
+            if doc_id not in visited or hop < visited[doc_id]:
+                visited[doc_id] = hop
+
+        if not visited:
+            return []
+
+        # ── Step 2: bulk fetch chunks for all reached documents ────────────
+        doc_id_list = list(visited.keys())
+        placeholders = ", ".join(["%s"] * len(doc_id_list))
+        chunk_rows = conn.execute(
+            f"SELECT chunk_id, doc_id, doc_type, field_name, text, metadata "
+            f"FROM chunks WHERE doc_id IN ({placeholders})",
+            doc_id_list,
+        ).fetchall()
+
+        chunk_map: dict[str, list[dict]] = {}
+        doc_type_map: dict[str, str] = {}
+        for r in chunk_rows:
+            cid, did, dtype, fname, text, meta = r
+            doc_type_map[did] = dtype
+            chunk_map.setdefault(did, []).append(
+                {
+                    "chunk_id": cid,
+                    "field_name": fname,
+                    "text": text,
+                    "metadata": meta if isinstance(meta, dict) else json.loads(meta),
+                }
+            )
+
+        # ── Step 3: bulk fetch all incident relations ──────────────────────
+        rel_rows = conn.execute(
+            f"SELECT source_id, relation_type, target_id, demo_role "
+            f"FROM relations "
+            f"WHERE source_id IN ({placeholders}) OR target_id IN ({placeholders})",
+            doc_id_list + doc_id_list,
+        ).fetchall()
+
+    # Build per-document relation lists (de-duplicated).
+    rel_map: dict[str, list[dict]] = {}
+    seen_rels: set[tuple] = set()
+    for src, rtype, tgt, drole in rel_rows:
+        key = (src, rtype, tgt)
+        if key in seen_rels:
             continue
-        for neighbour in undirected.neighbors(node):
-            if neighbour not in visited:
-                visited[neighbour] = hop + 1
-                queue.append((neighbour, hop + 1))
+        seen_rels.add(key)
+        entry = {"source_id": src, "relation_type": rtype, "target_id": tgt, "demo_role": drole}
+        rel_map.setdefault(src, []).append(entry)
+        if tgt != src:
+            rel_map.setdefault(tgt, []).append(entry)
 
-    # Build result dicts in BFS discovery order
+    # ── Step 4: assemble result dicts in BFS discovery order ──────────────
+    from graph.store import get_doc_type
+
     results: list[dict] = []
     for doc_id, hop_distance in visited.items():
-        raw_chunks = chunk_map.get(doc_id, [])
-        serialised_chunks = [
-            {
-                "chunk_id": c.chunk_id,
-                "field_name": c.field_name,
-                "text": c.text,
-                "metadata": c.metadata,
-            }
-            for c in raw_chunks
-        ]
-
-        # Collect all edges incident to this node (both directions in the DiGraph)
-        incident_relations: list[dict] = []
-        for src, tgt, data in digraph.out_edges(doc_id, data=True):
-            incident_relations.append(
-                {
-                    "source_id": src,
-                    "relation_type": data.get("relation_type", ""),
-                    "target_id": tgt,
-                    "demo_role": data.get("demo_role"),
-                }
-            )
-        for src, tgt, data in digraph.in_edges(doc_id, data=True):
-            incident_relations.append(
-                {
-                    "source_id": src,
-                    "relation_type": data.get("relation_type", ""),
-                    "target_id": tgt,
-                    "demo_role": data.get("demo_role"),
-                }
-            )
-
-        # De-duplicate relations (a bidirectional edge may appear twice)
-        seen_rels: set[tuple] = set()
-        deduped_relations: list[dict] = []
-        for rel in incident_relations:
-            key = (rel["source_id"], rel["relation_type"], rel["target_id"])
-            if key not in seen_rels:
-                seen_rels.add(key)
-                deduped_relations.append(rel)
-
+        dtype = doc_type_map.get(doc_id) or get_doc_type(doc_id)
         results.append(
             {
                 "doc_id": doc_id,
-                "doc_type": get_doc_type(doc_id, chunk_map),
+                "doc_type": dtype,
                 "hop_distance": hop_distance,
-                "chunks": serialised_chunks,
-                "relations": deduped_relations,
+                "chunks": chunk_map.get(doc_id, []),
+                "relations": rel_map.get(doc_id, []),
             }
         )
 

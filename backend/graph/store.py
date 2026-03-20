@@ -1,97 +1,83 @@
-"""Graph store — loads the knowledge graph from relations.json into a cached networkx DiGraph.
+"""Graph store — SQL helpers replacing the former NetworkX in-memory cache.
 
-The graph is a directed multigraph (networkx DiGraph) where:
-  - Nodes are document ID strings (e.g. "ADR-001", "INC-001", "SYS-007")
-  - Edges carry ``relation_type`` and ``demo_role`` attributes
+The knowledge graph now lives in Apache AGE (accessed via Cypher through
+``ag_catalog.cypher()``). Chunk lookups use the ``chunks`` SQL table.
 
-The store is a module-level singleton: the first call to ``load_graph()`` reads
-``relations.json`` and ``chunks.json`` from disk, builds the graph, and caches
-everything in ``_GRAPH``. Subsequent calls return the cached value without I/O.
-
-Traversal in ``traverser.py`` uses the **undirected view** of the DiGraph so that
-an edge like ``INC-001 → related_to → ADR-001`` is traversable when starting from
-``ADR-001``, even though the stored direction points the other way.
+The former module-level ``_GRAPH`` singleton and ``load_graph()`` are no
+longer needed because the graph is always in PostgreSQL.  The public
+interface (``get_chunks_for_doc``, ``get_doc_type``, ``reset_graph_cache``)
+is preserved so callers are unaffected.
 """
 
 from __future__ import annotations
 
-import networkx as nx
+import json
+import logging
 
 from models.chunk import Chunk
-from storage.reader import read_chunks, read_relations
 
-# Module-level cache — populated on first call to load_graph()
-_GRAPH: dict | None = None
+logger = logging.getLogger(__name__)
+
+# doc_id prefix → doc_type mapping used as a fallback when a node has no
+# chunks (should not happen in practice for the demo corpus).
+_DOC_TYPE_MAP: dict[str, str] = {
+    "ADR": "adr",
+    "SYS": "system",
+    "INC": "incident",
+    "POL": "policy",
+    "COM": "committee",
+}
 
 
-def load_graph() -> dict:
-    """Load and cache the knowledge graph and chunk lookup table.
+def get_doc_type(doc_id: str, chunk_map: dict | None = None) -> str:
+    """Return the doc_type for a document.
 
-    Returns a dict with:
-      - ``graph``:      networkx DiGraph — nodes are doc_id strings
-      - ``chunk_map``:  dict[doc_id → list[Chunk]] for result construction
-
-    Raises FileNotFoundError if ``relations.json`` or ``chunks.json`` are missing.
-    Run ``make run-ingestion`` to produce them.
+    Checks ``chunk_map`` first (if provided) for speed, then falls back to
+    a database lookup, then to prefix inference.
     """
-    global _GRAPH
-    if _GRAPH is not None:
-        return _GRAPH
+    if chunk_map:
+        chunks = chunk_map.get(doc_id)
+        if chunks:
+            return chunks[0].doc_type
 
-    relations = read_relations()
-    chunks = read_chunks()
+    from db.connection import get_conn
 
-    g = nx.DiGraph()
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT doc_type FROM chunks WHERE doc_id = %s LIMIT 1",
+            (doc_id,),
+        ).fetchone()
 
-    # Add all relation edges; nodes are created implicitly
-    for rel in relations:
-        g.add_edge(
-            rel.source_id,
-            rel.target_id,
-            relation_type=rel.relation_type,
-            relation_id=rel.relation_id,
-            demo_role=rel.demo_role,
-        )
+    if row:
+        return row[0]
 
-    # Build doc_id → list[Chunk] lookup (one doc may have several field chunks)
-    chunk_map: dict[str, list[Chunk]] = {}
-    for chunk in chunks:
-        chunk_map.setdefault(chunk.doc_id, []).append(chunk)
-
-    _GRAPH = {
-        "graph": g,
-        "chunk_map": chunk_map,
-    }
-    return _GRAPH
-
-
-def get_doc_type(doc_id: str, chunk_map: dict[str, list[Chunk]]) -> str:
-    """Return the doc_type for a document, or 'unknown' if not in the chunk map."""
-    chunks = chunk_map.get(doc_id)
-    if chunks:
-        return chunks[0].doc_type
-    # Fall back to prefix inference for nodes without chunks (e.g. relation targets
-    # that aren't in the corpus — should not happen in practice)
     prefix = doc_id.split("-")[0].upper()
-    return {
-        "ADR": "adr",
-        "SYS": "system",
-        "INC": "incident",
-        "POL": "policy",
-        "COM": "committee",
-    }.get(prefix, "unknown")
+    return _DOC_TYPE_MAP.get(prefix, "unknown")
 
 
 def get_chunks_for_doc(doc_id: str) -> list[Chunk]:
-    """Return all chunks for a given doc_id, or an empty list if not found."""
-    store = load_graph()
-    return store["chunk_map"].get(doc_id, [])
+    """Return all chunks for a given doc_id from the ``chunks`` table."""
+    from db.connection import get_conn
+
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT chunk_id, doc_id, doc_type, field_name, text, metadata "
+            "FROM chunks WHERE doc_id = %s",
+            (doc_id,),
+        ).fetchall()
+
+    return [
+        Chunk(
+            chunk_id=r[0],
+            doc_id=r[1],
+            doc_type=r[2],
+            field_name=r[3],
+            text=r[4],
+            metadata=r[4] if isinstance(r[5], dict) else json.loads(r[5]),
+        )
+        for r in rows
+    ]
 
 
 def reset_graph_cache() -> None:
-    """Clear the in-memory graph cache.
-
-    Used in tests to force a fresh load after mocking relations/chunks.
-    """
-    global _GRAPH
-    _GRAPH = None
+    """No-op stub — kept for backward compatibility with tests."""

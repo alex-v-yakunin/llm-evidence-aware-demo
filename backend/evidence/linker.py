@@ -1,61 +1,105 @@
 """Evidence linker — builds provenance and lineage links for a query response.
 
-Both functions lazy-load their data files once per process (module-level cache)
-and return serialisable dicts suitable for the ``QueryResponse`` JSON fields.
+Provenance and lineage are now queried directly from PostgreSQL instead of
+loading the full JSON files into memory.  The public API is unchanged.
 
-## Provenance links
-
-``build_provenance_links(doc_ids)`` returns the **document-level** provenance
-records for the documents that appeared in the selected_context. These records
-show who authored and approved each document, and — critically for the demo —
-surface trust notes such as the dissolved Finance Committee note on ADR-003.
-
-## Lineage links (two variants)
-
-``build_lineage_links(context_doc_ids)`` (Phase 10 implementation) returns
-events that touch the selected context documents directly — useful as a
-broad context view.
-
-``build_lineage_links_for_claims(claims)`` (Phase 11 — preferred) uses
-``upstream_lineage(claim_id)`` BFS traversal per demo anchor claim to
-reconstruct the full answer-to-source chain. This is what SC-L2 (Q2 chain),
-SC-L3 (semantic_interpretation stage), and SC-L5 (≥5 events) require.
-
-Both are capped at MAX_LINEAGE_EVENTS to keep the response payload compact.
+Module-level caches are retained because the demo corpus is small and the
+same records are queried repeatedly across requests — caching them avoids
+repeated round trips to the database for each query.  Call
+``reset_linker_caches()`` after re-running ingestion to force a fresh load.
 """
 
 from __future__ import annotations
 
-MAX_LINEAGE_EVENTS = 20  # cap per response to keep the payload manageable
+import logging
+
+from models.lineage import LineageEvent
+from models.provenance import AgentRef, ProvenanceRecord
+
+logger = logging.getLogger(__name__)
+
+MAX_LINEAGE_EVENTS = 20
 
 # ---------------------------------------------------------------------------
-# Module-level caches
+# Module-level caches (populated lazily, cleared by reset_linker_caches)
 # ---------------------------------------------------------------------------
 
-_PROVENANCE_CACHE: list | None = None
-_LINEAGE_CACHE: list | None = None
+_PROVENANCE_CACHE: list[ProvenanceRecord] | None = None
+_LINEAGE_CACHE: list[LineageEvent] | None = None
 
 
-def _load_provenance() -> list:
+def _load_provenance() -> list[ProvenanceRecord]:
     global _PROVENANCE_CACHE
     if _PROVENANCE_CACHE is None:
-        from storage.reader import read_provenance
+        import json
+        from db.connection import get_conn
 
-        _PROVENANCE_CACHE = read_provenance()
+        with get_conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT record_id, object_id, object_type, source_document_id,
+                       extraction_activity, producing_agent, approving_agent,
+                       run_id, created_at, trust_note
+                FROM provenance
+                """
+            ).fetchall()
+
+        _PROVENANCE_CACHE = [
+            ProvenanceRecord(
+                record_id=r[0],
+                object_id=r[1],
+                object_type=r[2],
+                source_document_id=r[3],
+                extraction_activity=r[4],
+                producing_agent=AgentRef(
+                    **(r[5] if isinstance(r[5], dict) else json.loads(r[5]))
+                ),
+                approving_agent=(
+                    AgentRef(**(r[6] if isinstance(r[6], dict) else json.loads(r[6])))
+                    if r[6]
+                    else None
+                ),
+                run_id=r[7],
+                created_at=r[8],
+                trust_note=r[9],
+            )
+            for r in rows
+        ]
     return _PROVENANCE_CACHE
 
 
-def _load_lineage() -> list:
+def _load_lineage() -> list[LineageEvent]:
     global _LINEAGE_CACHE
     if _LINEAGE_CACHE is None:
-        from storage.reader import read_lineage
+        from db.connection import get_conn
 
-        _LINEAGE_CACHE = read_lineage()
+        with get_conn() as conn:
+            rows = conn.execute(
+                """
+                SELECT event_id, stage_name, input_object_ids, output_object_ids,
+                       job_id, run_id, created_at, notes
+                FROM lineage
+                """
+            ).fetchall()
+
+        _LINEAGE_CACHE = [
+            LineageEvent(
+                event_id=r[0],
+                stage_name=r[1],
+                input_object_ids=list(r[2]) if r[2] else [],
+                output_object_ids=list(r[3]) if r[3] else [],
+                job_id=r[4],
+                run_id=r[5],
+                created_at=r[6],
+                notes=r[7],
+            )
+            for r in rows
+        ]
     return _LINEAGE_CACHE
 
 
 def reset_linker_caches() -> None:
-    """Clear both caches — called in tests and after re-running ingestion."""
+    """Clear both caches — call after re-running ingestion."""
     global _PROVENANCE_CACHE, _LINEAGE_CACHE
     _PROVENANCE_CACHE = None
     _LINEAGE_CACHE = None
@@ -67,28 +111,14 @@ def reset_linker_caches() -> None:
 
 
 def build_provenance_links(doc_ids: list[str]) -> list[dict]:
-    """Return serialisable provenance records for the given document IDs.
-
-    Only document-level records (``object_type == "document"``) are returned,
-    because chunk/entity/relation provenance would make the response very large.
-    For the demo, document provenance is the interesting layer (trust notes,
-    approving agents, authorship).
-
-    Args:
-        doc_ids: List of document IDs from the selected_context.
-
-    Returns:
-        List of dicts with keys: object_id, record_id, object_type,
-        source_document_id, extraction_activity, producing_agent,
-        approving_agent, created_at, trust_note.
-        (run_id is omitted — it is None for document records.)
-    """
+    """Return serialisable document-level provenance records for the given doc IDs."""
     if not doc_ids:
         return []
 
     try:
         records = _load_provenance()
-    except FileNotFoundError:
+    except Exception as exc:
+        logger.warning("Could not load provenance: %s", exc)
         return []
 
     target_ids = set(doc_ids)
@@ -100,53 +130,39 @@ def build_provenance_links(doc_ids: list[str]) -> list[dict]:
         if record.object_id not in target_ids:
             continue
 
-        entry: dict = {
-            "record_id": record.record_id,
-            "object_id": record.object_id,
-            "object_type": record.object_type,
-            "source_document_id": record.source_document_id,
-            "extraction_activity": record.extraction_activity,
-            "producing_agent": record.producing_agent.model_dump(),
-            "approving_agent": (
-                record.approving_agent.model_dump()
-                if record.approving_agent
-                else None
-            ),
-            "created_at": record.created_at,
-            "trust_note": record.trust_note,
-        }
-        result.append(entry)
+        result.append(
+            {
+                "record_id": record.record_id,
+                "object_id": record.object_id,
+                "object_type": record.object_type,
+                "source_document_id": record.source_document_id,
+                "extraction_activity": record.extraction_activity,
+                "producing_agent": record.producing_agent.model_dump(),
+                "approving_agent": (
+                    record.approving_agent.model_dump() if record.approving_agent else None
+                ),
+                "created_at": record.created_at,
+                "trust_note": record.trust_note,
+            }
+        )
 
     return result
 
 
 # ---------------------------------------------------------------------------
-# Lineage link builder
+# Lineage link builders
 # ---------------------------------------------------------------------------
 
 
 def build_lineage_links(context_doc_ids: list[str]) -> list[dict]:
-    """Return a compact upstream lineage view for the context documents.
-
-    Finds all lineage events where any of ``context_doc_ids`` appears in
-    ``input_object_ids`` or ``output_object_ids``, up to MAX_LINEAGE_EVENTS.
-
-    This provides the frontend with enough data to render a "raw ingestion →
-    pipeline stage → retrieval" chain for each document in the context.
-
-    Args:
-        context_doc_ids: List of document IDs from the selected_context.
-
-    Returns:
-        List of dicts with keys: event_id, stage_name, input_object_ids,
-        output_object_ids, job_id, created_at, notes.
-    """
+    """Return compact upstream lineage events for the context documents."""
     if not context_doc_ids:
         return []
 
     try:
         events = _load_lineage()
-    except FileNotFoundError:
+    except Exception as exc:
+        logger.warning("Could not load lineage: %s", exc)
         return []
 
     target_ids = set(context_doc_ids)
@@ -157,11 +173,9 @@ def build_lineage_links(context_doc_ids: list[str]) -> list[dict]:
         if len(result) >= MAX_LINEAGE_EVENTS:
             break
 
-        # Include this event if any context doc_id is referenced
         touched_ids = set(event.input_object_ids) | set(event.output_object_ids)
-        if not target_ids & touched_ids:
+        if not (target_ids & touched_ids):
             continue
-
         if event.event_id in seen_event_ids:
             continue
         seen_event_ids.add(event.event_id)
@@ -181,53 +195,24 @@ def build_lineage_links(context_doc_ids: list[str]) -> list[dict]:
     return result
 
 
-# ---------------------------------------------------------------------------
-# Claim-based lineage link builder (Phase 11 upgrade — SC-L2, SC-L3, SC-L5)
-# ---------------------------------------------------------------------------
-
-# The three demo anchor claim IDs that have explicit lineage event chains in
-# lineage.json (built by lineage.builder in Phase 5).
 _ANCHOR_CLAIM_IDS = {"CLAIM-Q1-02", "CLAIM-Q2-02", "CLAIM-Q3-01"}
 
 
 def build_lineage_links_for_claims(claims: list[dict]) -> list[dict]:
-    """Return upstream lineage events per demo anchor claim.
-
-    For each claim whose ``claim_id`` is one of the three demo anchors
-    (CLAIM-Q1-02, CLAIM-Q2-02, CLAIM-Q3-01), calls
-    ``lineage.store.upstream_lineage(claim_id, all_events)`` to perform a BFS
-    backward traversal from the ``evidence_selection`` anchor event through the
-    full ingestion/retrieval chain. Events are deduplicated across claims.
-
-    The claim-based traversal is required for:
-    - SC-L2: Q2 chain (answer → INC-002 → COM-001 → ADR-007)
-    - SC-L3: Q3 chain reaches the semantic_interpretation stage event
-    - SC-L5: ≥5 distinct lineage events in Q2 chain
-
-    Falls back to an empty list if no anchor claims are found or if lineage.json
-    is not yet built.
-
-    Args:
-        claims: List of claim dicts from ``select_evidence()`` — each has a
-                ``claim_id`` key.
-
-    Returns:
-        List of serialisable lineage event dicts, capped at MAX_LINEAGE_EVENTS.
-    """
+    """Return upstream lineage events per demo anchor claim via BFS traversal."""
     if not claims:
         return []
 
     try:
         all_events = _load_lineage()
-    except FileNotFoundError:
+    except Exception as exc:
+        logger.warning("Could not load lineage: %s", exc)
         return []
 
-    # Find which anchor claims are present in this response
     anchor_ids = [
         c["claim_id"] for c in claims if c.get("claim_id") in _ANCHOR_CLAIM_IDS
     ]
     if not anchor_ids:
-        # No anchor claims — fall back to empty (caller can use build_lineage_links)
         return []
 
     from lineage.store import upstream_lineage

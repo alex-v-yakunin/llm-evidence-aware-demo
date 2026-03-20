@@ -59,10 +59,16 @@ def build_graph_layout(seed: int = GRAPH_LAYOUT_SEED) -> dict[str, Any]:
         Dict with a ``nodes`` list; each entry has ``node_id``, ``x``, ``y``,
         and ``doc_type`` fields suitable for Cytoscape ``preset`` layout.
     """
-    from graph.store import load_graph
+    from db.connection import get_conn
 
-    store = load_graph()
-    g: nx.DiGraph = store["graph"]
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT source_id, target_id FROM relations"
+        ).fetchall()
+
+    g = nx.DiGraph()
+    for src, tgt in rows:
+        g.add_edge(src, tgt)
 
     # Use an undirected view so spring layout treats edges symmetrically
     ug = g.to_undirected()

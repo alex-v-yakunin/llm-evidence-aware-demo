@@ -6,7 +6,7 @@ query serving).
 """
 
 from vector.searcher import vector_search
-from vector.store import get_chunk_by_id, load_index, reset_index_cache
+from vector.store import get_chunk_by_id, reset_index_cache
 
 
 def build_vector_index(chunks):  # type: ignore[no-untyped-def]
@@ -19,7 +19,6 @@ def build_vector_index(chunks):  # type: ignore[no-untyped-def]
 __all__ = [
     "build_vector_index",
     "get_chunk_by_id",
-    "load_index",
     "reset_index_cache",
     "vector_search",
 ]

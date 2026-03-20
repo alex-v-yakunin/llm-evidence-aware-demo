@@ -1,83 +1,90 @@
-"""Vector index builder — embeds all chunks and writes vector_index.npz.
+"""Vector index builder — embeds all chunks and writes embeddings to PostgreSQL.
 
-The builder is a one-shot pipeline step invoked via ``make run-vector-index``
-or directly via ``python -m vector.run``.
+Instead of writing a .npz file, each chunk's vector is stored in the
+``chunks.embedding`` column (type ``vector(384)``) using pgvector.
 
-Design decisions:
-- Model: all-MiniLM-L6-v2 (22M params, 384-dim, fast CPU inference, no GPU needed)
-- Storage: numpy .npz archive (no external vector DB required)
-- Normalisation: L2-normalised embeddings so cosine similarity == dot product
-- Determinism: same model + same texts = same embeddings (no randomness)
+After all embeddings are written, an IVFFlat ANN index is created (or
+replaced) on the column so that cosine-distance queries are fast.
+
+Run via:
+    make run-vector-index
+    # or directly:
+    cd backend && uv run python -m vector.run
 """
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 
-import numpy as np
-
 from models.chunk import Chunk
-from storage.paths import VECTOR_INDEX_PATH, ensure_processed_dir
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "all-MiniLM-L6-v2"
 
 
 def _get_model_name() -> str:
-    """Return the embedding model name, configurable via EMBEDDING_MODEL env var."""
     return os.environ.get("EMBEDDING_MODEL", DEFAULT_MODEL)
 
 
 def build_vector_index(chunks: list[Chunk]) -> None:
-    """Embed all chunk texts and write ``data/processed/vector_index.npz``.
-
-    The output archive contains two parallel arrays:
-      - ``embeddings``: float32 ndarray of shape (N, D), L2-normalised
-      - ``chunk_ids``:  object ndarray of shape (N,), stable chunk ID strings
-
-    The L2 normalisation means cosine similarity between any two vectors equals
-    their dot product — enabling fast retrieval via a single matrix-vector multiply.
+    """Embed all chunks and store the vectors in ``chunks.embedding``.
 
     Args:
-        chunks: All chunks from the ingestion pipeline (typically 75).
+        chunks: All chunks from the ingestion pipeline.
     """
+    from pgvector.psycopg import register_vector
     from rich.console import Console
     from sentence_transformers import SentenceTransformer
+
+    from db.connection import get_conn
 
     console = Console()
     model_name = _get_model_name()
     console.print(f"[bold cyan]==>>[/bold cyan] Loading embedding model: {model_name}")
     t0 = time.monotonic()
     model = SentenceTransformer(model_name)
-    load_elapsed = time.monotonic() - t0
-    console.print(f"    [green]✓[/green] Model loaded in {load_elapsed:.2f}s")
+    console.print(f"    [green]✓[/green] Model loaded in {time.monotonic() - t0:.2f}s")
 
     texts = [c.text for c in chunks]
-    chunk_ids = np.array([c.chunk_id for c in chunks], dtype=object)
-
     console.print(f"[bold cyan]==>>[/bold cyan] Encoding {len(texts)} chunks...")
     t0 = time.monotonic()
-    embeddings: np.ndarray = model.encode(
+    embeddings = model.encode(
         texts,
         normalize_embeddings=True,
         show_progress_bar=False,
         batch_size=32,
     )
-    embeddings = embeddings.astype(np.float32)
-    encode_elapsed = time.monotonic() - t0
+    console.print(f"    [green]✓[/green] Encoded in {time.monotonic() - t0:.2f}s")
 
-    ensure_processed_dir()
-    np.savez(
-        VECTOR_INDEX_PATH,
-        embeddings=embeddings,
-        chunk_ids=chunk_ids,
-    )
+    console.print("[bold cyan]==>>[/bold cyan] Writing embeddings to PostgreSQL...")
+    t0 = time.monotonic()
+    with get_conn() as conn:
+        register_vector(conn)
+        with conn.cursor() as cur:
+            cur.executemany(
+                "UPDATE chunks SET embedding = %s WHERE chunk_id = %s",
+                [(emb, chunk.chunk_id) for emb, chunk in zip(embeddings, chunks)],
+            )
 
+            # (Re-)create the IVFFlat ANN index.  The index requires at least
+            # one row and ideally more rows than `lists`; with ~75 chunks,
+            # lists=10 is appropriate.
+            cur.execute(
+                "DROP INDEX IF EXISTS idx_chunks_embedding_ivfflat"
+            )
+            cur.execute(
+                """
+                CREATE INDEX idx_chunks_embedding_ivfflat
+                ON chunks USING ivfflat (embedding vector_cosine_ops)
+                WITH (lists = 10)
+                """
+            )
+
+    elapsed = time.monotonic() - t0
     console.print(
-        f"    [green]✓[/green] {len(chunks)} embeddings ({embeddings.shape[1]}-dim) "
-        f"encoded in {encode_elapsed:.2f}s"
-    )
-    console.print(
-        f"    [green]✓[/green] Index written to [dim]{VECTOR_INDEX_PATH}[/dim] "
-        f"({VECTOR_INDEX_PATH.stat().st_size // 1024} KB)"
+        f"    [green]✓[/green] {len(chunks)} embeddings written and index created "
+        f"in {elapsed:.2f}s"
     )

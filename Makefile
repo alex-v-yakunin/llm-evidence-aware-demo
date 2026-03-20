@@ -23,7 +23,7 @@
         run-visualization run-graph-layout run-observability \
         snapshot restore reset reset-restore \
         evaluate \
-        docker-build docker-up docker-down \
+        docker-build docker-up docker-down docker-reset-db docker-ingest \
         test lint format help
 
 # ── Setup ───────────────────────────────────────────────────
@@ -83,6 +83,17 @@ docker-up:
 docker-down:
 	@echo "==> Stopping Docker services..."
 	docker compose down
+
+docker-reset-db:
+	@echo "==> Resetting PostgreSQL volume (all data will be lost)..."
+	docker compose down -v
+	@echo "==> Run 'make docker-up' and then 'make docker-ingest' to repopulate."
+
+docker-ingest:
+	@echo "==> Running ingestion pipeline inside Docker..."
+	docker compose run --rm backend uv run python -m ingestion.run
+	@echo "==> Building vector embeddings inside Docker..."
+	docker compose run --rm backend uv run python -m vector.run
 
 # ── Test ────────────────────────────────────────────────────
 test: test-backend test-frontend
@@ -159,9 +170,11 @@ help:
 	@echo "  reset              Clear generated data (preserves data/snapshots/)"
 	@echo "  reset-restore      Reset + restore from golden in one step"
 	@echo "  evaluate           Run Phase 17 evaluation (writes artifacts/)"
-	@echo "  docker-build       Build Docker images (backend + frontend)"
+	@echo "  docker-build       Build Docker images (postgres + backend + frontend)"
 	@echo "  docker-up          Start services via Docker Compose"
 	@echo "  docker-down        Stop Docker Compose services"
+	@echo "  docker-reset-db    Destroy postgres volume and stop services"
+	@echo "  docker-ingest      Run ingestion + vector build inside Docker"
 	@echo "  test               Run all tests"
 	@echo "  test-backend       Run backend tests only"
 	@echo "  test-frontend      Run frontend tests only"
