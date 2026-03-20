@@ -438,7 +438,12 @@ def select_evidence(
         )
         all_evidence_links.extend(ev_links)
 
-    answer_text = _select_answer_template(query_id, all_claims)
+    template_text = _select_answer_template(query_id, all_claims)
+
+    from llm.open_query import generate_answer_from_context_llm
+
+    llm_answer = generate_answer_from_context_llm(query, selected_context)
+    answer_text = llm_answer or template_text
 
     return {
         "claims": all_claims,

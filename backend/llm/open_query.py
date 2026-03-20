@@ -19,6 +19,7 @@ from typing import Any
 import httpx
 
 from config.demo_config import LLM_SEED, LLM_TEMPERATURE
+from observability.tracer import get_tracer
 
 # ---------------------------------------------------------------------------
 # Settings (env — see .env.example)
@@ -145,23 +146,52 @@ def generate_answer_from_context_llm(
     if api_key and api_key != "not-needed":
         headers["Authorization"] = f"Bearer {api_key}"
 
-    try:
-        with httpx.Client(timeout=_timeout_seconds()) as client:
-            r = client.post(url, headers=headers, json=payload)
-            r.raise_for_status()
-            data = r.json()
-    except (httpx.HTTPError, json.JSONDecodeError, KeyError, TypeError):
-        return None
+    tracer = get_tracer()
+    # OpenInference LLM span — Phoenix Metrics tab aggregates token usage,
+    # latency and error rate from spans with kind="LLM" and the attributes below.
+    with tracer.start_as_current_span(
+        "llm_call",
+        attributes={
+            "openinference.span.kind": "LLM",
+            "llm.model_name": model,
+            "llm.invocation_parameters": json.dumps(
+                {"temperature": LLM_TEMPERATURE, "seed": LLM_SEED, "max_tokens": 900}
+            ),
+            "input.value": user_msg[:2000],
+            "input.mime_type": "text/plain",
+        },
+    ) as llm_span:
+        try:
+            with httpx.Client(timeout=_timeout_seconds()) as client:
+                r = client.post(url, headers=headers, json=payload)
+                r.raise_for_status()
+                data = r.json()
+        except (httpx.HTTPError, json.JSONDecodeError, KeyError, TypeError):
+            return None
 
-    try:
-        choice = data["choices"][0]
-        msg = choice.get("message") or {}
-        content = (msg.get("content") or "").strip()
-    except (IndexError, KeyError, TypeError):
-        return None
+        try:
+            choice = data["choices"][0]
+            msg = choice.get("message") or {}
+            content = (msg.get("content") or "").strip()
+            usage = data.get("usage") or {}
+            prompt_tokens: int = usage.get("prompt_tokens", 0)
+            completion_tokens: int = usage.get("completion_tokens", 0)
+        except (IndexError, KeyError, TypeError):
+            return None
 
-    if not content:
-        return None
+        if not content:
+            return None
+
+        llm_span.set_attribute("output.value", content[:2000])
+        llm_span.set_attribute("output.mime_type", "text/plain")
+        if prompt_tokens:
+            llm_span.set_attribute("llm.token_count.prompt", prompt_tokens)
+        if completion_tokens:
+            llm_span.set_attribute("llm.token_count.completion", completion_tokens)
+        if prompt_tokens or completion_tokens:
+            llm_span.set_attribute(
+                "llm.token_count.total", prompt_tokens + completion_tokens
+            )
 
     return (
         f"{content}\n\n"
