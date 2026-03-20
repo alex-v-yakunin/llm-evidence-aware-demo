@@ -265,9 +265,16 @@ def run_query(request: QueryRequest) -> QueryResponse:
     selected_context: list[dict] = []
     excluded_relevant_items: list[dict] = []
 
+    # Span name includes mode so Phoenix trace list shows it clearly.
+    # openinference.span.kind is required for Phoenix to display spans in the
+    # Traces tab (without it Phoenix stores them as spanKind="unknown" and
+    # they only appear in the Spans tab).
+    _OI_SPAN_KIND = "openinference.span.kind"
+    span_name = f"query:{request.mode}"
     with tracer.start_as_current_span(
-        "query",
+        span_name,
         attributes={
+            _OI_SPAN_KIND: "CHAIN",
             "query": request.query[:200],
             "mode": request.mode,
             "query_id": _identify_query_id(request.query),
@@ -280,7 +287,8 @@ def run_query(request: QueryRequest) -> QueryResponse:
                 {"query": request.query[:120], "top_k": 10},
             ) as s:
                 with tracer.start_as_current_span(
-                    "vector_search", attributes={"top_k": 10}
+                    "vector_search",
+                    attributes={_OI_SPAN_KIND: "RETRIEVER", "mode": request.mode, "top_k": 10},
                 ):
                     hits = _vector_candidates(request.query, top_k=10)
                 top = hits[0] if hits else {}
@@ -302,7 +310,12 @@ def run_query(request: QueryRequest) -> QueryResponse:
             ) as s:
                 with tracer.start_as_current_span(
                     "graph_expansion",
-                    attributes={"anchor_ids": str(anchors), "max_hops": 2},
+                    attributes={
+                        _OI_SPAN_KIND: "RETRIEVER",
+                        "mode": request.mode,
+                        "anchor_ids": str(anchors),
+                        "max_hops": 2,
+                    },
                 ):
                     hits = _graph_candidates(request.query, max_hops=2)
                 s.set_outputs(
@@ -318,7 +331,8 @@ def run_query(request: QueryRequest) -> QueryResponse:
             from hybrid.orchestrator import run_hybrid
 
             with tracer.start_as_current_span(
-                "hybrid_retrieval", attributes={"use_semantic_model": True}
+                "hybrid_retrieval",
+                attributes={_OI_SPAN_KIND: "RETRIEVER", "mode": request.mode, "use_semantic_model": True},
             ):
                 result = run_hybrid(
                     request.query,
@@ -335,7 +349,8 @@ def run_query(request: QueryRequest) -> QueryResponse:
             from hybrid.orchestrator import run_hybrid
 
             with tracer.start_as_current_span(
-                "hybrid_retrieval", attributes={"use_semantic_model": False}
+                "hybrid_retrieval",
+                attributes={_OI_SPAN_KIND: "RETRIEVER", "mode": request.mode, "use_semantic_model": False},
             ):
                 result = run_hybrid(
                     request.query,
@@ -360,6 +375,7 @@ def run_query(request: QueryRequest) -> QueryResponse:
             with tracer.start_as_current_span(
                 "evidence_selection",
                 attributes={
+                    _OI_SPAN_KIND: "CHAIN",
                     "mode": request.mode,
                     "context_doc_count": len(context_doc_ids),
                 },

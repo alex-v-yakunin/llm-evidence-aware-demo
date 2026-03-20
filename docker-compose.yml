@@ -85,9 +85,12 @@ services:
       dockerfile: docker/backend.Dockerfile
     profiles:
       - observability
-    command: ["uv", "run", "phoenix", "serve", "--host", "0.0.0.0", "--port", "6006"]
+    command: ["uv", "run", "phoenix", "serve"]
     ports:
       - "6006:6006"
+    environment:
+      PHOENIX_HOST: "0.0.0.0"
+      PHOENIX_PORT: "6006"
     env_file:
       - path: .env
         required: false

@@ -6,7 +6,7 @@ import ModeSelector from "./ModeSelector";
 
 export default function QueryBar() {
   const { t } = useTranslation();
-  const { query, mode, isLoading, setQuery, setLoading, setResult, setError } =
+  const { query, isLoading, setQuery, setLoading, setResult, setError } =
     useQueryStore();
   const [showPresets, setShowPresets] = useState(false);
 
@@ -18,7 +18,9 @@ export default function QueryBar() {
     // Yield to the browser so it can paint the skeleton before the fetch fires.
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
     try {
-      const result = await runQuery({ query: query.trim(), mode });
+      // Read mode at request time to avoid stale closure (Zustand getState)
+      const currentMode = useQueryStore.getState().mode;
+      const result = await runQuery({ query: query.trim(), mode: currentMode });
       setResult(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");

@@ -237,28 +237,33 @@ CLAIM-Q2-02 (утверждение в ответе)
 
 ### 8. Обзор компонентов
 
-Система состоит из четырёх основных частей:
+Система состоит из пяти основных частей:
 
 1. **Demo Frontend** (Vite + React + TypeScript, порт 5173) — презентационный UI с шестью панелями для наблюдения за каждым слоем пайплайна
 2. **FastAPI Backend** (Python 3.11, порт 8000) — оркестрирует весь пайплайн: поиск, семантику, evidence, провенанс, lineage, трассировку
-3. **LM Studio** (локальный LLM-сервер, порт 1234) — генерирует финальный ответ на основе отобранного контекста
-4. **Phoenix / OTel** (порт 6006, опционально) — observability: spans и traces для внешнего мониторинга
+3. **PostgreSQL 16** (порт 5432) — единое хранилище данных с двумя OSS-расширениями: **pgvector** (векторный поиск) и **Apache AGE** (граф знаний / Cypher-запросы)
+4. **LM Studio** (локальный LLM-сервер, порт 1234) — генерирует финальный ответ на основе отобранного контекста
+5. **Phoenix / OTel** (порт 6006, опционально) — observability: spans и traces для внешнего мониторинга
 
-Все данные хранятся локально в JSON-файлах — без облачных зависимостей, без внешних API:
+Всё работает локально — без облачных зависимостей и внешних API. Все данные (векторный индекс, граф, провенанс, lineage, трассы) хранятся в одной PostgreSQL-базе:
 
 ```
 Demo Frontend (Vite + React + TypeScript, :5173)
         ↕ POST /query {query, mode}
 FastAPI Backend (Python 3.11, :8000)
         ↕
-┌──────────────────────────────────────────────────┐
-│  Vector Index    │  Graph Store   │ Semantic Model │
-│  sentence-       │  networkx      │  JSON: concepts│
-│  transformers    │  JSON edges    │  aliases rules │
-├──────────────────────────────────────────────────┤
-│  Provenance Store  │  Lineage Store  │ Trace Store  │
-│  (JSON)            │  (JSON)         │ (JSON)       │
-└──────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│           PostgreSQL 16 (:5432)                       │
+│  pgvector extension    │  Apache AGE extension        │
+│  (vector similarity    │  (property graph /           │
+│   search on chunks.    │   Cypher queries;            │
+│   embedding column)    │   named edge traversal)      │
+├──────────────────────────────────────────────────────┤
+│  Provenance tables  │  Lineage tables  │ Trace tables │
+└──────────────────────────────────────────────────────┘
+        ↕ embedding generation
+sentence-transformers (all-MiniLM-L6-v2, in-process)
+        ↕ Semantic Model: concepts / aliases (JSON)
         ↕ prompt + context
 LM Studio (локальный LLM, :1234)
         ↕ spans
@@ -318,9 +323,9 @@ QueryResponse → UI (все шесть панелей)
 
 **Semantic Model** — словарь канонических концепций домена с алиасами и правилами разрешения неоднозначности. Запускается *до* поиска, меняет то, что ищется, а не только то, как ищется. Выдаёт: canonical_concepts (что имеется в виду), resolved_aliases (какие слова на что смаплены), warnings (какие термины амбивалентны в этом корпусе).
 
-**Vector Index** — все документы корпуса разбиты на чанки (фрагменты по ~200–300 слов) и каждый чанк превращён в числовой вектор (embedding). При поиске запрос тоже превращается в вектор, и система находит чанки с минимальным расстоянием. UMAP-проекция позволяет визуализировать это пространство в 2D.
+**Vector Index** — все документы корпуса разбиты на чанки (фрагменты по ~200–300 слов), каждый чанк превращается в числовой вектор с помощью `sentence-transformers` (модель `all-MiniLM-L6-v2`) и сохраняется в колонке `chunks.embedding` в PostgreSQL. Поиск выполняется расширением **pgvector** (оператор косинусного расстояния `<=>` / `<#>`). UMAP-проекция позволяет визуализировать это пространство в 2D.
 
-**Graph Store** — граф знаний с именованными рёбрами. Типы рёбер: `supersedes`, `depends_on`, `affects`, `mitigates`, `approved_by`, `mentions`, `justified_by`, `related_to`, `constrains`, `produced`, `references`. Поиск: BFS/DFS с ограничением числа hops (шагов обхода).
+**Graph Store** — граф знаний с именованными рёбрами, хранится в PostgreSQL через расширение **Apache AGE** (property graph, Cypher-запросы). Типы рёбер: `supersedes`, `depends_on`, `affects`, `mitigates`, `approved_by`, `mentions`, `justified_by`, `related_to`, `constrains`, `produced`, `references`. Поиск: BFS/DFS с ограничением числа hops (шагов обхода), реализованный через Cypher-обход.
 
 **Evidence Model** — для каждого claim в ответе проверяет: есть ли среди найденных документов текст (chunk) или граф-связь (relation), которые его подтверждают? Присваивает уровень поддержки: strong / partial / weak / unsupported. Это и есть «claim-level grounding» — привязка каждого тезиса к конкретному источнику.
 
@@ -823,10 +828,75 @@ Selected Context (5): ADR-011 (top hit, score 0.632), ADR-006, SYS-009 (`graph_r
 
 ## Приложение C. Запуск прототипа
 
+Прототип можно запустить двумя способами: через **Docker Compose** (рекомендуется — PostgreSQL поднимается автоматически) или **вручную** (нужны Python, Node.js и локальный PostgreSQL).
+
+---
+
+### Вариант A: Docker Compose (рекомендуемый)
+
+**Требования:**
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (последняя версия)
+- [LM Studio](https://lmstudio.ai) — загрузить модель и включить Local Server (порт 1234)
+
+```bash
+# 1. Скопировать конфигурацию окружения
+cp .env.example .env
+# Отредактировать .env только если порт LM Studio или имя модели
+# отличаются от значений по умолчанию.
+
+# 2. Собрать образы (первая сборка медленная:
+#    PostgreSQL-расширения компилируются из исходников,
+#    модель sentence-transformers запекается в образ бэкенда)
+docker compose build
+
+# 3. Запустить все сервисы (postgres → backend → frontend)
+docker compose up
+
+# 4. Заполнить базу данных (только при первом запуске)
+docker compose run --rm backend uv run python -m ingestion.run
+docker compose run --rm backend uv run python -m vector.run
+
+# 5. Открыть демо в браузере
+open http://localhost:5173
+
+# 6. Опционально: observability (Phoenix)
+docker compose --profile observability up   # → http://localhost:6006
+```
+
+**Разовые команды пайплайна:**
+
+```bash
+# Повторная загрузка данных (пересоздаёт все таблицы и граф AGE)
+docker compose run --rm backend uv run python -m ingestion.run
+
+# Пересчёт эмбеддингов (заполняет колонку chunks.embedding)
+docker compose run --rm backend uv run python -m vector.run
+
+# UMAP-визуализация (записывает data/visual/umap_coords.json)
+docker compose run --rm backend uv run python -m visual.run
+
+# Предвычисленный layout графа (записывает data/visual/graph_layout.json)
+docker compose run --rm backend uv run python -m visual.graph_layout
+```
+
+**Параметры базы данных:**
+- User: `demo`, Password: `demo`, Database: `evidence_demo`
+- Данные сохраняются в именованном томе Docker (`postgres_data`)
+- Расширения: `pgvector` (векторный поиск) + `Apache AGE` (граф / Cypher)
+- Сброс базы: `docker compose down -v && docker compose up`
+
+**LM Studio и сеть Docker:**
+LM Studio работает на хост-машине (Mac), а не в контейнере. Бэкенд обращается к нему через `host.docker.internal:1234` — на Docker Desktop для Mac это разрешается автоматически. Если LM Studio слушает другой порт, установите `LM_STUDIO_BASE_URL=http://host.docker.internal:<порт>/v1` в `.env`.
+
+---
+
+### Вариант B: Ручной запуск
+
 **Требования:**
 - Python ≥ 3.11
 - Node.js ≥ 20
 - [uv](https://astral.sh/uv) (менеджер Python-зависимостей)
+- PostgreSQL 16 с расширениями `pgvector` и `Apache AGE` (или запустить только PostgreSQL через `docker compose up postgres`)
 - [LM Studio](https://lmstudio.ai) — загрузить модель и включить Local Server
 - GNU Make ≥ 4 (на macOS: `brew install make`, запускать как `gmake`)
 
