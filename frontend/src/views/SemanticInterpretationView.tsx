@@ -68,7 +68,7 @@ export default function SemanticInterpretationView() {
 
   if (si) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" data-tour="semantic-section">
         <div className="flex items-center justify-between">
           <h2 className="text-demo-2xl font-bold text-demo-accent">{t("semantic.title")}</h2>
         </div>

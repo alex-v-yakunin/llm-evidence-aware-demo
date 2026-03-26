@@ -189,7 +189,7 @@ export default function RetrievalView() {
           </div>
 
           {/* Excluded / missed items */}
-          <div className="panel" title={t("retrieval.excludedMissedTitle")}>
+          <div className="panel" data-tour="excluded-panel" title={t("retrieval.excludedMissedTitle")}>
             <p className="panel-title text-demo-accent-red">
               {t("retrieval.excludedMissed")} ({result.excluded_relevant_items.length})
             </p>

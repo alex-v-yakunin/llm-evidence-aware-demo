@@ -18,6 +18,7 @@ export default function CorpusView() {
         <div className="flex gap-2">
           <button
             onClick={() => setViewMode("embedding")}
+            data-tour="corpus-embedding-btn"
             title={t("corpus.embeddingMapTitle")}
             className={[
               "px-4 py-1.5 rounded border text-demo-sm font-medium transition-colors",
@@ -30,6 +31,7 @@ export default function CorpusView() {
           </button>
           <button
             onClick={() => setViewMode("graph")}
+            data-tour="corpus-graph-btn"
             title={t("corpus.graphMapTitle")}
             className={[
               "px-4 py-1.5 rounded border text-demo-sm font-medium transition-colors",
@@ -45,9 +47,13 @@ export default function CorpusView() {
 
       <div className="flex-1 min-h-0 flex flex-col">
         {viewMode === "embedding" ? (
-          <EmbeddingMapPanel result={result} />
+          <div data-tour="corpus-umap" className="flex-1 min-h-0 flex flex-col">
+            <EmbeddingMapPanel result={result} />
+          </div>
         ) : (
-          <GraphMapPanel result={result} />
+          <div data-tour="corpus-graph" className="flex-1 min-h-0 flex flex-col">
+            <GraphMapPanel result={result} />
+          </div>
         )}
       </div>
     </div>

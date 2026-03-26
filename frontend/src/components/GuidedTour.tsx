@@ -22,6 +22,16 @@ async function runVectorQ1() {
   useQueryStore.getState().setResult(result);
 }
 
+async function runGraphQ1() {
+  const store = useQueryStore.getState();
+  store.setQuery(Q1.query);
+  store.setMode("graph");
+  store.setLoading(true);
+  await new Promise<void>((r) => setTimeout(r, 0));
+  const result = await runQuery({ query: Q1.query, mode: "graph", fallback: true });
+  useQueryStore.getState().setResult(result);
+}
+
 async function runHybridQ1() {
   const store = useQueryStore.getState();
   store.setQuery(Q1.query);
@@ -29,6 +39,16 @@ async function runHybridQ1() {
   store.setLoading(true);
   await new Promise<void>((r) => setTimeout(r, 0));
   const result = await runQuery({ query: Q1.query, mode: "hybrid", fallback: true });
+  useQueryStore.getState().setResult(result);
+}
+
+async function runHybridSemanticQ1() {
+  const store = useQueryStore.getState();
+  store.setQuery(Q1.query);
+  store.setMode("hybrid_with_semantic_model");
+  store.setLoading(true);
+  await new Promise<void>((r) => setTimeout(r, 0));
+  const result = await runQuery({ query: Q1.query, mode: "hybrid_with_semantic_model", fallback: true });
   useQueryStore.getState().setResult(result);
 }
 
@@ -81,40 +101,97 @@ export default function GuidedTour() {
       content: t("tour.demoStep4Content"),
       before: () => goTo("/evidence"),
     },
-    // Step 5 — Mode selector: switch to Hybrid and re-run
+    // Step 5 — Corpus UMAP: INC-001 far from the cluster
     {
-      target: '[data-tour="mode-selector"]',
+      target: '[data-tour="corpus-umap"]',
       placement: "bottom" as const,
       title: t("tour.demoStep5Title"),
       content: t("tour.demoStep5Content"),
       before: async () => {
-        await goTo("/retrieval");
-        await runHybridQ1();
+        await goTo("/corpus");
+        const btn = document.querySelector('[data-tour="corpus-embedding-btn"]') as HTMLButtonElement;
+        btn?.click();
+        await new Promise<void>((r) => setTimeout(r, 150));
       },
-      beforeTimeout: 30000,
     },
-    // Step 6 — Retrieval / INC-001 card: graph_recovery
+    // Step 6 — Mode selector: switch to Graph Only + run
     {
-      target: '[data-tour="item-INC-001"]',
-      placement: "right" as const,
+      target: '[data-tour="mode-selector"]',
+      placement: "bottom" as const,
       title: t("tour.demoStep6Title"),
       content: t("tour.demoStep6Content"),
-      targetWaitTimeout: 3000,
+      before: runGraphQ1,
+      beforeTimeout: 30000,
     },
-    // Step 7 — Evidence / CLAIM-Q1-02: now Strong
+    // Step 7 — Retrieval / Selected Context: 12 docs, noisy
+    {
+      target: '[data-tour="selected-context-panel"]',
+      placement: "right" as const,
+      title: t("tour.demoStep7Title"),
+      content: t("tour.demoStep7Content"),
+      before: () => goTo("/retrieval"),
+    },
+    // Step 8 — Corpus Graph: ADR-001 edge visible
+    {
+      target: '[data-tour="corpus-graph"]',
+      placement: "bottom" as const,
+      title: t("tour.demoStep8Title"),
+      content: t("tour.demoStep8Content"),
+      before: async () => {
+        await goTo("/corpus");
+        const btn = document.querySelector('[data-tour="corpus-graph-btn"]') as HTMLButtonElement;
+        btn?.click();
+        await new Promise<void>((r) => setTimeout(r, 150));
+      },
+    },
+    // Step 9 — Mode selector: switch to Hybrid + run
+    {
+      target: '[data-tour="mode-selector"]',
+      placement: "bottom" as const,
+      title: t("tour.demoStep9Title"),
+      content: t("tour.demoStep9Content"),
+      before: runHybridQ1,
+      beforeTimeout: 30000,
+    },
+    // Step 10 — Retrieval / Excluded panel: 7 cut by reranker
+    {
+      target: '[data-tour="excluded-panel"]',
+      placement: "right" as const,
+      title: t("tour.demoStep10Title"),
+      content: t("tour.demoStep10Content"),
+      before: () => goTo("/retrieval"),
+    },
+    // Step 11 — Evidence / CLAIM-Q1-02: now Strong support
     {
       target: '[data-tour="CLAIM-Q1-02"]',
       placement: "top" as const,
-      title: t("tour.demoStep7Title"),
-      content: t("tour.demoStep7Content"),
+      title: t("tour.demoStep11Title"),
+      content: t("tour.demoStep11Content"),
       before: () => goTo("/evidence"),
     },
-    // Step 8 — Answer / Trace
+    // Step 12 — Mode selector: switch to Hybrid + Semantic Model + run
+    {
+      target: '[data-tour="mode-selector"]',
+      placement: "bottom" as const,
+      title: t("tour.demoStep12Title"),
+      content: t("tour.demoStep12Content"),
+      before: runHybridSemanticQ1,
+      beforeTimeout: 30000,
+    },
+    // Step 13 — Semantic tab: aliases and canonical concepts
+    {
+      target: '[data-tour="semantic-section"]',
+      placement: "top" as const,
+      title: t("tour.demoStep13Title"),
+      content: t("tour.demoStep13Content"),
+      before: () => goTo("/semantic"),
+    },
+    // Step 14 — Answer tab: wrap-up
     {
       target: '[data-tour="answer-section"]',
       placement: "top" as const,
-      title: t("tour.demoStep8Title"),
-      content: t("tour.demoStep8Content"),
+      title: t("tour.demoStep14Title"),
+      content: t("tour.demoStep14Content"),
       before: () => goTo("/answer"),
     },
   ];
