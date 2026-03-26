@@ -27,12 +27,14 @@ interface TourState {
   isTourRunning: boolean;
   stepIndex: number;
   hasVisited: boolean;
+  navigate: ((path: string) => void) | null;
 
   setGuidedMode: (value: boolean) => void;
   startTour: () => void;
   setStep: (index: number) => void;
   endTour: () => void;
   markVisited: () => void;
+  setNavigate: (fn: (path: string) => void) => void;
 }
 
 export const useTourStore = create<TourState>((set) => ({
@@ -40,6 +42,7 @@ export const useTourStore = create<TourState>((set) => ({
   isTourRunning: false,
   stepIndex: 0,
   hasVisited: readBool(LS_VISITED, false),
+  navigate: null,
 
   setGuidedMode: (value) => {
     writeBool(LS_GUIDED, value);
@@ -67,5 +70,9 @@ export const useTourStore = create<TourState>((set) => ({
   markVisited: () => {
     writeBool(LS_VISITED, true);
     set({ hasVisited: true });
+  },
+
+  setNavigate: (fn) => {
+    set({ navigate: fn });
   },
 }));

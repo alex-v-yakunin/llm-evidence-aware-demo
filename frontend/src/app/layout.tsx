@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import ErrorBoundary from "../components/ErrorBoundary";
 import GuidedTour from "../components/GuidedTour";
 import LanguageSwitcher from "../components/LanguageSwitcher";
@@ -28,8 +28,13 @@ const NAV_TABS: NavTabConfig[] = [
 
 export default function Layout() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { result, error, isLoading } = useQueryStore();
-  const { hasVisited, markVisited, setGuidedMode, startTour } = useTourStore();
+  const { hasVisited, markVisited, setGuidedMode, startTour, setNavigate } = useTourStore();
+
+  useEffect(() => {
+    setNavigate((path) => navigate(path));
+  }, [navigate, setNavigate]);
 
   useEffect(() => {
     if (!hasVisited) {

@@ -119,7 +119,7 @@ function ClaimCard({
   const linksForClaim = evidenceLinks.filter((l) => l.claim_id === claim.claim_id);
 
   return (
-    <div className="panel border-l-4 border-l-demo-accent-green/50">
+    <div className="panel border-l-4 border-l-demo-accent-green/50" data-tour={claim.claim_id}>
       <div className="flex items-start justify-between gap-3 mb-2">
         <p className="text-demo-base text-demo-text font-medium leading-snug">
           {claim.claim_text}

@@ -47,9 +47,11 @@ function itemText(item: ContextItem): string {
 function CandidateCard({
   item,
   borderClass = "border-demo-border",
+  tourId,
 }: {
   item: ContextItem;
   borderClass?: string;
+  tourId?: string;
 }) {
   const { t } = useTranslation();
   const score = itemScore(item);
@@ -59,6 +61,7 @@ function CandidateCard({
   return (
     <div
       className={`bg-demo-bg/50 rounded p-3 border ${borderClass} space-y-1.5`}
+      data-tour={tourId}
     >
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-xs font-mono text-demo-text-muted shrink-0">
@@ -165,7 +168,7 @@ export default function RetrievalView() {
           </div>
 
           {/* Selected context */}
-          <div className="panel" title={t("retrieval.selectedContextTitle")}>
+          <div className="panel" data-tour="selected-context-panel" title={t("retrieval.selectedContextTitle")}>
             <p className="panel-title text-demo-accent-green">
               {t("retrieval.selectedContext")} ({result.selected_context.length})
             </p>
@@ -178,6 +181,7 @@ export default function RetrievalView() {
                     key={`${itemLabel(c)}-${i}`}
                     item={c}
                     borderClass="border-demo-accent-green/30"
+                    tourId={`item-${itemLabel(c)}`}
                   />
                 ))
               )}

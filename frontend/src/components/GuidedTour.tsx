@@ -1,47 +1,121 @@
 import { Joyride, EVENTS, STATUS, type Controls, type EventData } from "react-joyride";
 import { useTranslation } from "react-i18next";
+import { DEMO_QUERIES, useQueryStore } from "../state/queryStore";
 import { useTourStore } from "../state/tourStore";
+import { runQuery } from "../lib/api";
+
+const Q1 = DEMO_QUERIES.find((q) => q.id === "q1")!;
+
+async function goTo(path: string) {
+  useTourStore.getState().navigate?.(path);
+  // Yield to let React re-render the new route before joyride looks for targets.
+  await new Promise<void>((r) => setTimeout(r, 150));
+}
+
+async function runVectorQ1() {
+  const store = useQueryStore.getState();
+  store.setQuery(Q1.query);
+  store.setMode("vector");
+  store.setLoading(true);
+  await new Promise<void>((r) => setTimeout(r, 0));
+  const result = await runQuery({ query: Q1.query, mode: "vector", fallback: true });
+  useQueryStore.getState().setResult(result);
+}
+
+async function runHybridQ1() {
+  const store = useQueryStore.getState();
+  store.setQuery(Q1.query);
+  store.setMode("hybrid");
+  store.setLoading(true);
+  await new Promise<void>((r) => setTimeout(r, 0));
+  const result = await runQuery({ query: Q1.query, mode: "hybrid", fallback: true });
+  useQueryStore.getState().setResult(result);
+}
 
 export default function GuidedTour() {
   const { t } = useTranslation();
   const { isTourRunning, stepIndex, setStep, endTour } = useTourStore();
 
   const steps = [
+    // Step 0 — Welcome
     {
       target: "body",
       placement: "center" as const,
-      title: t("tour.step0Title"),
-      content: t("tour.step0Content"),
+      title: t("tour.demoStep0Title"),
+      content: t("tour.demoStep0Content"),
     },
+    // Step 1 — Mode selector: tour sets Vector Only + Q1 query
     {
-      target: '[data-tour="tour-toggle"]',
+      target: '[data-tour="mode-selector"]',
       placement: "bottom" as const,
-      title: t("tour.step1Title"),
-      content: t("tour.step1Content"),
+      title: t("tour.demoStep1Title"),
+      content: t("tour.demoStep1Content"),
+      before: async () => {
+        const store = useQueryStore.getState();
+        store.setQuery(Q1.query);
+        store.setMode("vector");
+      },
     },
+    // Step 2 — QueryBar: run the vector query
     {
       target: '[data-tour="query-bar"]',
       placement: "bottom" as const,
-      title: t("tour.step2Title"),
-      content: t("tour.step2Content"),
+      title: t("tour.demoStep2Title"),
+      content: t("tour.demoStep2Content"),
+      before: runVectorQ1,
+      beforeTimeout: 30000,
     },
+    // Step 3 — Retrieval / Selected Context: INC-001 absent
     {
-      target: '[data-tour="presets-btn"]',
-      placement: "bottom" as const,
-      title: t("tour.step3Title"),
-      content: t("tour.step3Content"),
+      target: '[data-tour="selected-context-panel"]',
+      placement: "right" as const,
+      title: t("tour.demoStep3Title"),
+      content: t("tour.demoStep3Content"),
+      before: () => goTo("/retrieval"),
     },
+    // Step 4 — Evidence / CLAIM-Q1-02: Unsupported
     {
-      target: '[data-tour="run-btn"]',
-      placement: "bottom" as const,
-      title: t("tour.step4Title"),
-      content: t("tour.step4Content"),
+      target: '[data-tour="CLAIM-Q1-02"]',
+      placement: "top" as const,
+      title: t("tour.demoStep4Title"),
+      content: t("tour.demoStep4Content"),
+      before: () => goTo("/evidence"),
     },
+    // Step 5 — Mode selector: switch to Hybrid and re-run
     {
-      target: '[data-tour="nav-tabs"]',
+      target: '[data-tour="mode-selector"]',
       placement: "bottom" as const,
-      title: t("tour.step5Title"),
-      content: t("tour.step5Content"),
+      title: t("tour.demoStep5Title"),
+      content: t("tour.demoStep5Content"),
+      before: async () => {
+        await goTo("/retrieval");
+        await runHybridQ1();
+      },
+      beforeTimeout: 30000,
+    },
+    // Step 6 — Retrieval / INC-001 card: graph_recovery
+    {
+      target: '[data-tour="item-INC-001"]',
+      placement: "right" as const,
+      title: t("tour.demoStep6Title"),
+      content: t("tour.demoStep6Content"),
+      targetWaitTimeout: 3000,
+    },
+    // Step 7 — Evidence / CLAIM-Q1-02: now Strong
+    {
+      target: '[data-tour="CLAIM-Q1-02"]',
+      placement: "top" as const,
+      title: t("tour.demoStep7Title"),
+      content: t("tour.demoStep7Content"),
+      before: () => goTo("/evidence"),
+    },
+    // Step 8 — Answer / Trace
+    {
+      target: '[data-tour="answer-section"]',
+      placement: "top" as const,
+      title: t("tour.demoStep8Title"),
+      content: t("tour.demoStep8Content"),
+      before: () => goTo("/answer"),
     },
   ];
 
@@ -70,7 +144,9 @@ export default function GuidedTour() {
         zIndex: 10000,
         showProgress: true,
         skipBeacon: true,
+        blockTargetInteraction: true,
         buttons: ["back", "close", "primary", "skip"],
+        width: 420,
       }}
       locale={{
         back: t("tour.back"),

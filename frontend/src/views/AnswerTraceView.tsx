@@ -143,7 +143,7 @@ export default function AnswerTraceView() {
     const totalMs = result.trace_spans.reduce((acc, s) => acc + s.duration_ms, 0);
 
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" data-tour="answer-section">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <h2 className="text-demo-2xl font-bold text-demo-text" title={t("answer.titleTitle")}>{t("answer.title")}</h2>
           <div className="flex gap-2 flex-wrap">
