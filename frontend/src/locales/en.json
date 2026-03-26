@@ -175,6 +175,29 @@
     "error": "Failed to load knowledge graph.",
     "selectedContext": "Selected context"
   },
+  "tour": {
+    "toggleLabelOn": "Guided Tour",
+    "toggleLabelOff": "Guided Tour",
+    "toggleOnTitle": "Switch to Guided Tour mode (uses curated demo responses)",
+    "toggleOffTitle": "Exit Guided Tour and switch to live LLM mode",
+    "back": "Back",
+    "close": "Close",
+    "next": "Next",
+    "skip": "Skip tour",
+    "finish": "Finish",
+    "step0Title": "Welcome to LLM Evidence-Aware Demo",
+    "step0Content": "This is a Guided Tour — the screen shows curated, pre-computed responses so everything works reliably. You can switch to Live mode at any time to run real LLM queries.",
+    "step1Title": "Guided Tour toggle",
+    "step1Content": "This button switches between Guided Tour (pre-computed responses) and Live mode (real LLM calls). Switching resets the current result.",
+    "step2Title": "Query input",
+    "step2Content": "Type any question here, or pick one of the three curated demo queries. In Guided Tour mode the response comes from a snapshot — fast and reproducible.",
+    "step3Title": "Preset queries",
+    "step3Content": "Three presets are designed to highlight specific pipeline differences: Q1 shows a vector-only failure, Q2 demonstrates alias resolution, Q3 reveals a metric ambiguity.",
+    "step4Title": "Run the query",
+    "step4Content": "Click Run (or press Enter) to submit. Select a preset first, then hit Run to see the full pipeline output across all tabs.",
+    "step5Title": "Result tabs",
+    "step5Content": "Each tab shows a different view of the pipeline: Semantic interpretation → Retrieval candidates → Corpus map → Evidence & claims → Provenance/Lineage → Answer & trace."
+  },
   "placeholder": {
     "thisPanelWillShow": "This panel will show:"
   },

@@ -39,6 +39,7 @@ export function checkHealth(): Promise<HealthResponse> {
 export interface QueryRequest {
   query: string;
   mode: RetrievalMode;
+  fallback?: boolean;
 }
 
 export function runQuery(req: QueryRequest): Promise<QueryResult> {

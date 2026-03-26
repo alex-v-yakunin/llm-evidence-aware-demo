@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DEMO_QUERIES, useQueryStore } from "../state/queryStore";
 import { runQuery } from "../lib/api";
+import { useTourStore } from "../state/tourStore";
 import ModeSelector from "./ModeSelector";
 
 export default function QueryBar() {
   const { t } = useTranslation();
   const { query, isLoading, setQuery, setLoading, setResult, setError } =
     useQueryStore();
+  const isGuidedMode = useTourStore((s) => s.isGuidedMode);
   const [showPresets, setShowPresets] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -20,7 +22,11 @@ export default function QueryBar() {
     try {
       // Read mode at request time to avoid stale closure (Zustand getState)
       const currentMode = useQueryStore.getState().mode;
-      const result = await runQuery({ query: query.trim(), mode: currentMode });
+      const result = await runQuery({
+        query: query.trim(),
+        mode: currentMode,
+        fallback: isGuidedMode,
+      });
       setResult(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unknown error");
@@ -33,9 +39,9 @@ export default function QueryBar() {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3" data-tour="query-bar">
       {/* Mode selector row */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3" data-tour="mode-selector">
         <span
           className="text-demo-sm text-demo-text-muted font-medium whitespace-nowrap"
           title={t("queryBar.modeTitle")}
@@ -69,6 +75,7 @@ export default function QueryBar() {
         <button
           type="button"
           onClick={() => setShowPresets((v) => !v)}
+          data-tour="presets-btn"
           className={[
             "px-3 py-2.5 rounded-lg border text-demo-sm font-medium",
             "bg-demo-surface border-demo-border text-demo-text-muted",
@@ -83,6 +90,7 @@ export default function QueryBar() {
         <button
           type="submit"
           disabled={isLoading || !query.trim()}
+          data-tour="run-btn"
           title={t("queryBar.runTitle")}
           className={[
             "px-5 py-2.5 rounded-lg text-demo-base font-semibold",

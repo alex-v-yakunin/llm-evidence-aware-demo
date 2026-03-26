@@ -1,10 +1,14 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet } from "react-router-dom";
 import ErrorBoundary from "../components/ErrorBoundary";
+import GuidedTour from "../components/GuidedTour";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import QueryBar from "../components/QueryBar";
 import ThemeToggle from "../components/ThemeToggle";
+import TourToggle from "../components/TourToggle";
 import { useQueryStore } from "../state/queryStore";
+import { useTourStore } from "../state/tourStore";
 
 interface NavTabConfig {
   to: string;
@@ -25,6 +29,16 @@ const NAV_TABS: NavTabConfig[] = [
 export default function Layout() {
   const { t } = useTranslation();
   const { result, error, isLoading } = useQueryStore();
+  const { hasVisited, markVisited, setGuidedMode, startTour } = useTourStore();
+
+  useEffect(() => {
+    if (!hasVisited) {
+      markVisited();
+      setGuidedMode(true);
+      startTour();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="flex flex-col h-full min-h-screen bg-demo-bg">
@@ -62,6 +76,7 @@ export default function Layout() {
                 </span>
               )}
               <LanguageSwitcher />
+              <TourToggle />
               <ThemeToggle />
             </div>
           </div>
@@ -72,7 +87,7 @@ export default function Layout() {
       </header>
 
       {/* ── Navigation tabs ─────────────────────────────────────────────── */}
-      <nav className="bg-demo-surface border-b border-demo-border px-6 shrink-0">
+      <nav className="bg-demo-surface border-b border-demo-border px-6 shrink-0" data-tour="nav-tabs">
         <div className="max-w-screen-2xl mx-auto flex gap-0 overflow-x-auto">
           {NAV_TABS.map((tab) => (
             <NavLink
@@ -108,6 +123,8 @@ export default function Layout() {
           <span>{t("common.footerBackend")}</span>
         </div>
       </footer>
+
+      <GuidedTour />
     </div>
   );
 }
