@@ -168,7 +168,7 @@ export default function EvidenceView() {
 
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
+        <div className="flex items-center justify-between flex-wrap gap-2" data-tour="evidence-header">
           <h2 className="text-demo-2xl font-bold text-demo-accent-green" title={t("evidence.titleTitle")}>{t("evidence.title")}</h2>
           <div className="flex items-center gap-2 flex-wrap">
             {strongCount > 0 && (
