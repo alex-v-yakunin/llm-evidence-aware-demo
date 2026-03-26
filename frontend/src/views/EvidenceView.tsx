@@ -26,12 +26,22 @@ function ChunkEvidenceRow({ link }: { link: EvidenceLink }) {
             {link.doc_type}
           </span>
         )}
+        {link.chunk_id && (
+          <span className="font-mono text-xs text-demo-text-muted bg-demo-muted/10 px-1.5 py-0.5 rounded">
+            {link.chunk_id}
+          </span>
+        )}
         {link.final_score != null && (
           <span className="badge badge-amber text-xs ml-auto">
             {link.final_score.toFixed(3)}
           </span>
         )}
       </div>
+      {link.quote && (
+        <p className="text-xs text-demo-accent-cyan italic border-l-2 border-demo-accent-cyan/40 pl-2 leading-relaxed">
+          "{link.quote}"
+        </p>
+      )}
       {link.text_excerpt && (
         <p className="text-xs text-demo-text leading-relaxed line-clamp-3">
           {link.text_excerpt}

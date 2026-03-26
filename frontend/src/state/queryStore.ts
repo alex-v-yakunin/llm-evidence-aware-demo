@@ -89,7 +89,9 @@ export interface EvidenceLink {
   evidence_type: EvidenceType;
   doc_id?: string;
   doc_type?: string;
+  chunk_id?: string;
   text_excerpt?: string;
+  quote?: string;
   source?: string;
   final_score?: number;
   relation_type?: string;

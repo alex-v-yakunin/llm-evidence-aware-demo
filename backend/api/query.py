@@ -379,13 +379,17 @@ def run_query(request: QueryRequest) -> QueryResponse:
                     "mode": request.mode,
                     "context_doc_count": len(context_doc_ids),
                 },
-            ):
+            ) as ev_span:
                 ev = select_evidence(request.query, request.mode, selected_context)
+                ev_span.set_attribute(
+                    "extraction_path", ev.get("_extraction_path", "hardcoded_fallback")
+                )
             claims = ev["claims"]
             support_counts = _count_support(claims)
             s.set_outputs(
                 {
                     "claims_count": len(claims),
+                    "extraction_path": ev.get("_extraction_path", "hardcoded_fallback"),
                     "strong_support": support_counts["strong_support"],
                     "partial_support": support_counts["partial_support"],
                     "unsupported": support_counts["unsupported"],

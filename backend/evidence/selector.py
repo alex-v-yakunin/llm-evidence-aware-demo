@@ -2,18 +2,25 @@
 
 Entry point: ``select_evidence(query, mode, selected_context) → dict``
 
-The selector is the Phase 10 equivalent of the semantic interpreter: fully
-deterministic, registry-driven, and designed to produce visible differences
-across retrieval modes for the demo.
+## Faithful attribution path (primary)
 
-## Support computation
+When the LLM is available, ``select_evidence`` calls
+``extract_claims_with_citations`` which returns structured JSON: answer text +
+claims with chunk-level citations.  ``_ground_llm_claims`` then verifies each
+cited chunk_id against the actual ``selected_context``, deriving support
+strength from grounding:
 
-Support strength is derived entirely from which documents appear in the
-``selected_context`` list returned by the Phase 9 retrieval pipeline:
+  strong_support  — all cited chunk_ids present in selected_context
+  partial_support — some cited chunk_ids present
+  unsupported     — no cited chunk_ids found (potential hallucination)
+
+## Hardcoded fallback path
+
+When the LLM is disabled or unreachable, the original registry-driven logic
+runs.  Support strength is derived from which doc_ids appear in context:
 
   strong_support   — ALL strong_doc_ids present AND no contaminants present
   partial_support  — strong_doc_ids partially present, OR contaminants present
-                     alongside all strong docs, OR partial_doc_ids present
   unsupported      — none of the claim's evidence docs are in context
 
 The contaminant mechanism is used for CLAIM-Q3-01: ADR-011 in context is
@@ -26,21 +33,17 @@ partial_support because the context is misleading rather than authoritative.
 ``evidence_links`` is a flat list of evidence items that can be joined on
 ``claim_id`` by the frontend Evidence panel:
 
-  chunk evidence   — text excerpt from a selected_context chunk
+  chunk evidence   — text excerpt + chunk_id + quote (faithful path),
+                     or doc-level excerpt (fallback path)
   relation evidence — graph edge from selected_context item's ``relations`` list
                      (satisfies SC-E6: at least one query uses relation evidence)
-
-## Answer text
-
-Static, template-based answer text per (query_id, support_profile). This
-keeps the demo deterministic and avoids LLM calls. The text is intended to
-show realistic variation across modes — particularly the "cannot answer"
-phrasing for modes that miss key documents.
+  missing evidence  — explanation when cited/required chunks were not retrieved
 """
 
 from __future__ import annotations
 
 from evidence.claims import CLAIMS_BY_QUERY, ClaimDefinition
+from observability.tracer import get_tracer
 
 # ---------------------------------------------------------------------------
 # Query identification
@@ -359,6 +362,169 @@ def _select_answer_template(
 
 
 # ---------------------------------------------------------------------------
+# Faithful attribution: grounding LLM-extracted claims against retrieved chunks
+# ---------------------------------------------------------------------------
+
+
+def _build_chunk_index(
+    selected_context: list[dict],
+) -> tuple[dict[str, str], dict[str, str], dict[str, str], dict[str, float | None]]:
+    """Build lookup maps from chunk_id to text, doc_id, doc_type, and final_score.
+
+    Handles both doc-level items (hybrid/graph mode, with ``chunks`` list) and
+    chunk-level items (vector mode, with ``chunk_id`` + ``text`` at top level).
+    """
+    text_by_cid: dict[str, str] = {}
+    doc_id_by_cid: dict[str, str] = {}
+    doc_type_by_cid: dict[str, str] = {}
+    score_by_cid: dict[str, float | None] = {}
+
+    for item in selected_context:
+        doc_id = item.get("doc_id", "")
+        doc_type = item.get("doc_type", "")
+        final_score: float | None = item.get("final_score") or item.get("score")
+        chunks = item.get("chunks") or []
+
+        if chunks:
+            for chunk in chunks:
+                cid = chunk.get("chunk_id", "")
+                if not cid:
+                    continue
+                text_by_cid[cid] = chunk.get("text", "")
+                doc_id_by_cid[cid] = doc_id
+                doc_type_by_cid[cid] = doc_type
+                score_by_cid[cid] = final_score
+        else:
+            cid = item.get("chunk_id", "")
+            if not cid:
+                continue
+            text_by_cid[cid] = item.get("text", "")
+            doc_id_by_cid[cid] = doc_id or cid.split(":")[0]
+            doc_type_by_cid[cid] = doc_type
+            score_by_cid[cid] = final_score
+
+    return text_by_cid, doc_id_by_cid, doc_type_by_cid, score_by_cid
+
+
+def _ground_llm_claims(
+    llm_result: dict,
+    selected_context: list[dict],
+) -> dict:
+    """Convert LLM-extracted claims into grounded ClaimStub dicts + evidence_links.
+
+    For each claim the LLM returned, we check its ``supporting_chunk_ids``
+    against the chunks actually present in ``selected_context``:
+
+      strong_support  — every cited chunk_id is in context
+      partial_support — some cited chunk_ids are in context
+      unsupported     — no cited chunk_ids found (potential hallucination)
+
+    Missing chunks get a ``missing`` evidence entry with an explanation.
+    """
+    text_by_cid, doc_id_by_cid, doc_type_by_cid, score_by_cid = _build_chunk_index(
+        selected_context
+    )
+    available: set[str] = set(text_by_cid.keys())
+
+    all_claims: list[dict] = []
+    all_evidence_links: list[dict] = []
+    total_cited = 0
+    total_found = 0
+    total_missing = 0
+
+    tracer = get_tracer()
+    with tracer.start_as_current_span(
+        "claim_grounding",
+        attributes={
+            "openinference.span.kind": "CHAIN",
+            "claims_to_ground": len(llm_result.get("claims", [])),
+            "available_chunks": len(available),
+        },
+    ) as grounding_span:
+        for i, llm_claim in enumerate(llm_result.get("claims", []), start=1):
+            claim_id = f"CLAIM-LLM-{i:02d}"
+            claim_text = llm_claim.get("claim_text", "").strip()
+            cited_ids: list[str] = llm_claim.get("supporting_chunk_ids") or []
+            quote: str = llm_claim.get("quote", "").strip()
+
+            found = [cid for cid in cited_ids if cid in available]
+            missing_ids = [cid for cid in cited_ids if cid not in available]
+
+            total_cited += len(cited_ids)
+            total_found += len(found)
+            total_missing += len(missing_ids)
+
+            if not cited_ids:
+                support = "partial_support"
+            elif len(found) == len(cited_ids):
+                support = "strong_support"
+            elif found:
+                support = "partial_support"
+            else:
+                support = "unsupported"
+
+            evidence_ids: list[str] = []
+
+            for cid in found:
+                ev_id = f"ev:{claim_id}:{cid}"
+                evidence_ids.append(ev_id)
+                raw_text = text_by_cid.get(cid, "")
+                excerpt = raw_text[:300] + "…" if len(raw_text) > 300 else raw_text
+                entry: dict = {
+                    "evidence_id": ev_id,
+                    "claim_id": claim_id,
+                    "doc_id": doc_id_by_cid.get(cid, cid.split(":")[0] if ":" in cid else cid),
+                    "doc_type": doc_type_by_cid.get(cid, ""),
+                    "evidence_type": "chunk",
+                    "chunk_id": cid,
+                    "text_excerpt": excerpt,
+                    "final_score": score_by_cid.get(cid),
+                }
+                if quote:
+                    entry["quote"] = quote
+                all_evidence_links.append({k: v for k, v in entry.items() if v is not None})
+
+            if missing_ids:
+                ev_id = f"ev:{claim_id}:missing"
+                evidence_ids.append(ev_id)
+                all_evidence_links.append(
+                    {
+                        "evidence_id": ev_id,
+                        "claim_id": claim_id,
+                        "evidence_type": "missing",
+                        "reason": (
+                            f"Cited chunk(s) {missing_ids} were not in the retrieved context "
+                            "for this retrieval mode."
+                        ),
+                    }
+                )
+
+            all_claims.append(
+                {
+                    "claim_id": claim_id,
+                    "claim_text": claim_text,
+                    "support_strength": support,
+                    "evidence_ids": evidence_ids,
+                }
+            )
+
+        grounding_span.set_attribute("chunks_cited", total_cited)
+        grounding_span.set_attribute("chunks_found", total_found)
+        grounding_span.set_attribute("chunks_missing", total_missing)
+        grounding_span.set_attribute(
+            "grounding_ratio",
+            round(total_found / total_cited, 3) if total_cited else 1.0,
+        )
+
+    return {
+        "claims": all_claims,
+        "evidence_links": all_evidence_links,
+        "answer_text": llm_result.get("answer", ""),
+        "_extraction_path": "llm_faithful",
+    }
+
+
+# ---------------------------------------------------------------------------
 # Main entry point
 # ---------------------------------------------------------------------------
 
@@ -370,39 +536,42 @@ def select_evidence(
 ) -> dict:
     """Compute claims and evidence bundle for a query + retrieval context.
 
+    Primary path (LLM available): calls ``extract_claims_with_citations`` and
+    grounds the returned claims against the actual retrieved chunks via
+    ``_ground_llm_claims``.
+
+    Fallback path (LLM disabled/unreachable): uses the hardcoded claim registry
+    with deterministic doc-level support computation.
+
     Args:
         query:            Raw query string from the user.
         mode:             Retrieval mode (currently used only for context).
         selected_context: Top-k items from the Phase 9 retrieval pipeline.
-                          Items may be chunk-level dicts (vector mode) or
-                          doc-level dicts (hybrid mode) — both are handled.
 
     Returns:
-        A dict with:
-          "claims"         — list of ClaimStub-compatible dicts (9 fields each)
-          "evidence_links" — flat list of chunk + relation evidence items
-          "answer_text"    — assembled answer string
-
-    SC-E criteria satisfied:
-        SC-E1: always 3 claims for recognised queries; unknown + empty context → 0;
-               unknown + non-empty context → 1 open-query claim (OPEN-01)
-        SC-E2: every claim has a support_strength enum value
-        SC-E3/E4: support varies by what is in selected_context, which varies by mode
-        SC-E5: every claim has evidence_ids (or unsupported reason)
-        SC-E6: relation evidence added for claims with relation_evidence_types
+        A dict with keys ``claims``, ``evidence_links``, ``answer_text``.
     """
+    from llm.open_query import extract_claims_with_citations
+
+    if not selected_context:
+        return {
+            "claims": [],
+            "evidence_links": [],
+            "answer_text": (
+                "No documents were retrieved. "
+                "Try Hybrid mode, rephrase, or use a demo preset (Q1–Q3)."
+            ),
+        }
+
+    # --- Faithful attribution path -------------------------------------------
+    llm_result = extract_claims_with_citations(query, selected_context)
+    if llm_result:
+        return _ground_llm_claims(llm_result, selected_context)
+
+    # --- Fallback: hardcoded registry ----------------------------------------
     query_id = _identify_query(query)
 
     if query_id == "unknown":
-        if not selected_context:
-            return {
-                "claims": [],
-                "evidence_links": [],
-                "answer_text": (
-                    "[Open query] No documents were retrieved. "
-                    "Try Hybrid mode, rephrase, or use a demo preset (Q1–Q3) for the full claim bundle."
-                ),
-            }
         from llm.open_query import (
             build_open_query_claim_and_evidence,
             fallback_answer_without_llm,
@@ -438,12 +607,7 @@ def select_evidence(
         )
         all_evidence_links.extend(ev_links)
 
-    template_text = _select_answer_template(query_id, all_claims)
-
-    from llm.open_query import generate_answer_from_context_llm
-
-    llm_answer = generate_answer_from_context_llm(query, selected_context)
-    answer_text = llm_answer or template_text
+    answer_text = _select_answer_template(query_id, all_claims)
 
     return {
         "claims": all_claims,
