@@ -94,7 +94,14 @@
     "embeddingMap": "Embedding Map (UMAP)",
     "embeddingMapTitle": "2D projection of documents by embeddings; current context highlighted with gold ring",
     "graphMap": "Graph Map",
-    "graphMapTitle": "Knowledge graph: nodes = documents, edges = relations; context nodes highlighted"
+    "graphMapTitle": "Knowledge graph: nodes = documents, edges = relations; context nodes highlighted",
+    "documents": "Documents",
+    "documentsTitle": "Catalog of all 33 source documents in the dataset",
+    "filterAll": "All",
+    "searchPlaceholder": "Search…",
+    "noDocuments": "No documents match the current filter.",
+    "docSystems": "systems",
+    "docRelated": "related"
   },
   "semantic": {
     "title": "Semantic Interpretation",

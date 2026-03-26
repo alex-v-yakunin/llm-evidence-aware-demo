@@ -48,3 +48,20 @@ export function runQuery(req: QueryRequest): Promise<QueryResult> {
     body: JSON.stringify(req),
   });
 }
+
+export interface CorpusDocument {
+  doc_id: string;
+  doc_type: "adr" | "system" | "incident" | "policy" | "committee";
+  title: string;
+  summary: string;
+  date?: string;
+  status?: string;
+  domain?: string;
+  owner?: string;
+  affected_systems?: string[];
+  related?: string[];
+}
+
+export function getCorpusDocuments(): Promise<CorpusDocument[]> {
+  return request<CorpusDocument[]>("/api/corpus/documents");
+}

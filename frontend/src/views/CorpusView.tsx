@@ -1,15 +1,24 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryStore } from "../state/queryStore";
+import CorpusDocumentsPanel from "./CorpusDocumentsPanel";
 import EmbeddingMapPanel from "./EmbeddingMapPanel";
 import GraphMapPanel from "./GraphMapPanel";
 
-type CorpusViewMode = "embedding" | "graph";
+type CorpusViewMode = "embedding" | "graph" | "documents";
 
 export default function CorpusView() {
   const { t } = useTranslation();
   const [viewMode, setViewMode] = useState<CorpusViewMode>("embedding");
   const result = useQueryStore((s) => s.result);
+
+  const tabClass = (active: boolean) =>
+    [
+      "px-4 py-1.5 rounded border text-demo-sm font-medium transition-colors",
+      active
+        ? "bg-demo-accent-cyan/20 text-demo-accent-cyan border-demo-accent-cyan"
+        : "text-demo-text-muted border-demo-border hover:border-demo-muted",
+    ].join(" ");
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -20,12 +29,7 @@ export default function CorpusView() {
             onClick={() => setViewMode("embedding")}
             data-tour="corpus-embedding-btn"
             title={t("corpus.embeddingMapTitle")}
-            className={[
-              "px-4 py-1.5 rounded border text-demo-sm font-medium transition-colors",
-              viewMode === "embedding"
-                ? "bg-demo-accent-cyan/20 text-demo-accent-cyan border-demo-accent-cyan"
-                : "text-demo-text-muted border-demo-border hover:border-demo-muted",
-            ].join(" ")}
+            className={tabClass(viewMode === "embedding")}
           >
             {t("corpus.embeddingMap")}
           </button>
@@ -33,14 +37,16 @@ export default function CorpusView() {
             onClick={() => setViewMode("graph")}
             data-tour="corpus-graph-btn"
             title={t("corpus.graphMapTitle")}
-            className={[
-              "px-4 py-1.5 rounded border text-demo-sm font-medium transition-colors",
-              viewMode === "graph"
-                ? "bg-demo-accent-cyan/20 text-demo-accent-cyan border-demo-accent-cyan"
-                : "text-demo-text-muted border-demo-border hover:border-demo-muted",
-            ].join(" ")}
+            className={tabClass(viewMode === "graph")}
           >
             {t("corpus.graphMap")}
+          </button>
+          <button
+            onClick={() => setViewMode("documents")}
+            title={t("corpus.documentsTitle")}
+            className={tabClass(viewMode === "documents")}
+          >
+            {t("corpus.documents")}
           </button>
         </div>
       </div>
@@ -50,10 +56,12 @@ export default function CorpusView() {
           <div data-tour="corpus-umap" className="flex-1 min-h-0 flex flex-col">
             <EmbeddingMapPanel result={result} />
           </div>
-        ) : (
+        ) : viewMode === "graph" ? (
           <div data-tour="corpus-graph" className="flex-1 min-h-0 flex flex-col">
             <GraphMapPanel result={result} />
           </div>
+        ) : (
+          <CorpusDocumentsPanel />
         )}
       </div>
     </div>
