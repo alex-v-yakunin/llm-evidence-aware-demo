@@ -23,11 +23,44 @@ const TYPE_LABEL: Record<CorpusDocument["doc_type"], string> = {
 
 const ALL_TYPES = ["adr", "system", "incident", "policy", "committee"] as const;
 
+// ── i18n helpers ──────────────────────────────────────────────────────────────
+
+const STATUS_I18N: Record<string, string> = {
+  accepted:   "corpus.docStatusAccepted",
+  superseded: "corpus.docStatusSuperseded",
+  open:       "corpus.docStatusOpen",
+  closed:     "corpus.docStatusClosed",
+  deprecated: "corpus.docStatusDeprecated",
+};
+
+const DOMAIN_I18N: Record<string, string> = {
+  auth:          "corpus.domainAuth",
+  api:           "corpus.domainApi",
+  cdn:           "corpus.domainCdn",
+  notifications: "corpus.domainNotifications",
+  payments:      "corpus.domainPayments",
+  streaming:     "corpus.domainStreaming",
+  users:         "corpus.domainUsers",
+};
+
+function useTranslatedDomain(domain: string | undefined, t: (k: string) => string): string | undefined {
+  if (!domain) return undefined;
+  return domain
+    .split(/[,\s]+/)
+    .filter(Boolean)
+    .map((seg) => (DOMAIN_I18N[seg.trim()] ? t(DOMAIN_I18N[seg.trim()]) : seg.trim()))
+    .join(", ");
+}
+
 // ── Document card ─────────────────────────────────────────────────────────────
 
 function DocCard({ doc }: { doc: CorpusDocument }) {
   const { t } = useTranslation();
   const badgeClass = TYPE_BADGE[doc.doc_type];
+  const translatedDomain = useTranslatedDomain(doc.domain, t);
+  const translatedStatus = doc.status
+    ? (STATUS_I18N[doc.status] ? t(STATUS_I18N[doc.status]) : doc.status)
+    : undefined;
 
   return (
     <div className="panel flex flex-col gap-2">
@@ -58,7 +91,7 @@ function DocCard({ doc }: { doc: CorpusDocument }) {
             {doc.date}
           </span>
         )}
-        {doc.status && (
+        {translatedStatus && (
           <span
             className={`badge text-xs ${
               doc.status === "accepted"
@@ -68,12 +101,12 @@ function DocCard({ doc }: { doc: CorpusDocument }) {
                   : "badge-red"
             }`}
           >
-            {doc.status}
+            {translatedStatus}
           </span>
         )}
-        {doc.domain && (
+        {translatedDomain && (
           <span className="badge bg-demo-muted/20 text-demo-text-muted text-xs">
-            {doc.domain}
+            {translatedDomain}
           </span>
         )}
         {doc.owner && (
@@ -83,7 +116,7 @@ function DocCard({ doc }: { doc: CorpusDocument }) {
         )}
         {doc.affected_systems && doc.affected_systems.length > 0 && (
           <span className="badge badge-cyan text-xs" title={doc.affected_systems.join(", ")}>
-            {doc.affected_systems.length} {t("corpus.docSystems")}
+            {t("corpus.docAffectedSystems", { count: doc.affected_systems.length })}
           </span>
         )}
         {doc.related && doc.related.length > 0 && (
@@ -91,7 +124,7 @@ function DocCard({ doc }: { doc: CorpusDocument }) {
             className="badge bg-demo-muted/20 text-demo-text-muted text-xs"
             title={doc.related.join(", ")}
           >
-            {doc.related.length} {t("corpus.docRelated")}
+            {t("corpus.docRelatedDocs", { count: doc.related.length })}
           </span>
         )}
       </div>

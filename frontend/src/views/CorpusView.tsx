@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryStore } from "../state/queryStore";
 import CorpusDocumentsPanel from "./CorpusDocumentsPanel";
+import CorpusSystemPanel from "./CorpusSystemPanel";
 import EmbeddingMapPanel from "./EmbeddingMapPanel";
 import GraphMapPanel from "./GraphMapPanel";
 
-type CorpusViewMode = "embedding" | "graph" | "documents";
+type CorpusViewMode = "embedding" | "graph" | "documents" | "system";
 
 export default function CorpusView() {
   const { t } = useTranslation();
@@ -48,6 +49,14 @@ export default function CorpusView() {
           >
             {t("corpus.documents")}
           </button>
+          <button
+            onClick={() => setViewMode("system")}
+            data-tour="corpus-system-btn"
+            title={t("corpus.systemTitle")}
+            className={tabClass(viewMode === "system")}
+          >
+            {t("corpus.system")}
+          </button>
         </div>
       </div>
 
@@ -60,8 +69,10 @@ export default function CorpusView() {
           <div data-tour="corpus-graph" className="flex-1 min-h-0 flex flex-col">
             <GraphMapPanel result={result} />
           </div>
-        ) : (
+        ) : viewMode === "documents" ? (
           <CorpusDocumentsPanel />
+        ) : (
+          <CorpusSystemPanel onSwitchToDocuments={() => setViewMode("documents")} />
         )}
       </div>
     </div>
