@@ -23,8 +23,35 @@ const NAV_TABS: NavTabConfig[] = [
   { to: "/corpus", key: "corpus", color: "text-demo-text-muted hover:text-demo-accent-cyan", activeColor: "text-demo-accent-cyan border-b-2 border-demo-accent-cyan" },
   { to: "/evidence", key: "evidence", color: "text-demo-text-muted hover:text-demo-accent-green", activeColor: "text-demo-accent-green border-b-2 border-demo-accent-green" },
   { to: "/provenance", key: "provenance", color: "text-demo-text-muted hover:text-demo-accent-violet", activeColor: "text-demo-accent-violet border-b-2 border-demo-accent-violet" },
-  { to: "/answer", key: "answer", color: "text-demo-text-muted hover:text-demo-text", activeColor: "text-demo-text border-b-2 border-demo-text" },
+  { to: "/answer", key: "answer", color: "text-demo-text-muted hover:text-demo-accent", activeColor: "text-demo-accent border-b-2 border-demo-accent" },
 ];
+
+function MtsLogo({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      width="36"
+      height="36"
+      className={className}
+      aria-label="МТС"
+      role="img"
+    >
+      <rect width="48" height="48" rx="10" fill="#E30611" />
+      <text
+        x="24"
+        y="32"
+        fontFamily="MTS Sans, Roboto, system-ui, sans-serif"
+        fontWeight="700"
+        fontSize="16"
+        fill="#ffffff"
+        textAnchor="middle"
+        letterSpacing="0.5"
+      >
+        МТС
+      </text>
+    </svg>
+  );
+}
 
 export default function Layout() {
   const { t } = useTranslation();
@@ -51,6 +78,7 @@ export default function Layout() {
       <header className="bg-demo-surface border-b border-demo-border px-6 py-4 shrink-0">
         <div className="max-w-screen-2xl mx-auto">
           <div className="flex items-center gap-4 mb-4">
+            <MtsLogo className="shrink-0" />
             <div>
               <h1 className="text-demo-xl font-bold text-demo-text tracking-tight">
                 {t("common.appTitle")}

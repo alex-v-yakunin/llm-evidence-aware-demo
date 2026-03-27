@@ -76,7 +76,7 @@ function MermaidDiagram({ source }: { source: string }) {
       mermaid.initialize({
         startOnLoad: false,
         theme: isDark ? "dark" : "default",
-        fontFamily: "ui-monospace, monospace",
+        fontFamily: "JetBrains Mono, Fira Code, monospace",
         flowchart: { curve: "basis" },
       });
 

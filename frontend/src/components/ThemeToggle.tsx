@@ -10,7 +10,7 @@ function getInitialTheme(): Theme {
   } catch {
     // localStorage unavailable
   }
-  return "light";
+  return "dark";
 }
 
 function applyTheme(theme: Theme) {

@@ -2,6 +2,7 @@ import { Joyride, EVENTS, STATUS, type Controls, type EventData } from "react-jo
 import { useTranslation } from "react-i18next";
 import { DEMO_QUERIES, useQueryStore } from "../state/queryStore";
 import { useTourStore } from "../state/tourStore";
+import { useThemeStore } from "../state/themeStore";
 import { runQuery } from "../lib/api";
 
 const Q1 = DEMO_QUERIES.find((q) => q.id === "q1")!;
@@ -55,6 +56,17 @@ async function runHybridSemanticQ1() {
 export default function GuidedTour() {
   const { t } = useTranslation();
   const { isTourRunning, stepIndex, setStep, endTour } = useTourStore();
+  const { isDark } = useThemeStore();
+
+  const joyrideStyles = {
+    options: {
+      primaryColor:    isDark ? "#FF1E32" : "#E30611",
+      backgroundColor: isDark ? "#1A1A1A" : "#FFFFFF",
+      textColor:       isDark ? "#F0F0F0" : "#141414",
+      arrowColor:      isDark ? "#1A1A1A" : "#FFFFFF",
+      overlayColor:    isDark ? "rgba(0,0,0,0.65)" : "rgba(0,0,0,0.45)",
+    },
+  };
 
   const steps = [
     // Step 0 — Welcome
@@ -251,8 +263,9 @@ export default function GuidedTour() {
       stepIndex={stepIndex}
       continuous
       onEvent={handleEvent}
+      styles={joyrideStyles}
       options={{
-        primaryColor: "#6366f1",
+        primaryColor: isDark ? "#FF1E32" : "#E30611",
         zIndex: 10000,
         showProgress: true,
         skipBeacon: true,

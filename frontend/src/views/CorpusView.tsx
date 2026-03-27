@@ -17,8 +17,8 @@ export default function CorpusView() {
     [
       "px-4 py-1.5 rounded border text-demo-sm font-medium transition-colors",
       active
-        ? "bg-demo-accent-cyan/20 text-demo-accent-cyan border-demo-accent-cyan"
-        : "text-demo-text-muted border-demo-border hover:border-demo-muted",
+        ? "bg-demo-text text-demo-bg border-demo-text"
+        : "bg-demo-surface text-demo-text-muted border-demo-border hover:border-demo-muted hover:text-demo-text",
     ].join(" ");
 
   return (
