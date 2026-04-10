@@ -25,12 +25,15 @@ function writeBool(key: string, value: boolean) {
 interface TourState {
   isGuidedMode: boolean;
   isTourRunning: boolean;
+  isNarrated: boolean;
   stepIndex: number;
   hasVisited: boolean;
   navigate: ((path: string) => void) | null;
 
   setGuidedMode: (value: boolean) => void;
   startTour: () => void;
+  startNarratedTour: () => void;
+  setNarrated: (value: boolean) => void;
   setStep: (index: number) => void;
   endTour: () => void;
   markVisited: () => void;
@@ -40,6 +43,7 @@ interface TourState {
 export const useTourStore = create<TourState>((set) => ({
   isGuidedMode: readBool(LS_GUIDED, false),
   isTourRunning: false,
+  isNarrated: false,
   stepIndex: 0,
   hasVisited: readBool(LS_VISITED, false),
   navigate: null,
@@ -47,7 +51,7 @@ export const useTourStore = create<TourState>((set) => ({
   setGuidedMode: (value) => {
     writeBool(LS_GUIDED, value);
     useQueryStore.getState().reset();
-    set({ isGuidedMode: value, stepIndex: 0 });
+    set({ isGuidedMode: value, isNarrated: false, stepIndex: 0 });
     if (value) {
       set({ isTourRunning: true });
     } else {
@@ -59,12 +63,21 @@ export const useTourStore = create<TourState>((set) => ({
     set({ isTourRunning: true, stepIndex: 0 });
   },
 
+  startNarratedTour: () => {
+    useQueryStore.getState().reset();
+    set({ isGuidedMode: true, isNarrated: true, isTourRunning: true, stepIndex: 0 });
+  },
+
+  setNarrated: (value) => {
+    set({ isNarrated: value });
+  },
+
   setStep: (index) => {
     set({ stepIndex: index });
   },
 
   endTour: () => {
-    set({ isTourRunning: false, stepIndex: 0 });
+    set({ isTourRunning: false, isNarrated: false, stepIndex: 0 });
   },
 
   markVisited: () => {

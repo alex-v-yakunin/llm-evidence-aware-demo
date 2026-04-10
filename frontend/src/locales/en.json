@@ -230,6 +230,8 @@
     "toggleLabelOff": "Guided Tour",
     "toggleOnTitle": "Switch to Guided Tour mode (uses curated demo responses)",
     "toggleOffTitle": "Exit Guided Tour and switch to live LLM mode",
+    "narratedLabel": "Narrated",
+    "narratedTitle": "Start narrated tour with auto-advancing steps and Russian voiceover",
     "back": "Back",
     "close": "Close",
     "next": "Next",

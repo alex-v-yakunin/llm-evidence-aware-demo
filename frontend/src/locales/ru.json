@@ -230,6 +230,8 @@
     "toggleLabelOff": "Guided Tour",
     "toggleOnTitle": "Включить Guided Tour (заранее подготовленные ответы)",
     "toggleOffTitle": "Выйти из Guided Tour и перейти в режим реальных вызовов LLM",
+    "narratedLabel": "С озвучкой",
+    "narratedTitle": "Запустить озвученный тур с автоматическим переключением шагов",
     "back": "Назад",
     "close": "Закрыть",
     "next": "Далее",

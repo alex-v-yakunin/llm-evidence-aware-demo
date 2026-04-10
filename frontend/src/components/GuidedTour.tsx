@@ -1,9 +1,12 @@
+import { useEffect, useRef } from "react";
 import { Joyride, EVENTS, STATUS, type Controls, type EventData } from "react-joyride";
 import { useTranslation } from "react-i18next";
 import { DEMO_QUERIES, useQueryStore } from "../state/queryStore";
 import { useTourStore } from "../state/tourStore";
 import { useThemeStore } from "../state/themeStore";
 import { runQuery } from "../lib/api";
+import { STEP_TIMECODES } from "../data/tourTimecodes";
+import NarrationBar from "./NarrationBar";
 
 const Q1 = DEMO_QUERIES.find((q) => q.id === "q1")!;
 
@@ -55,8 +58,48 @@ async function runHybridSemanticQ1() {
 
 export default function GuidedTour() {
   const { t } = useTranslation();
-  const { isTourRunning, stepIndex, setStep, endTour } = useTourStore();
+  const { isTourRunning, isNarrated, stepIndex, setStep, endTour } = useTourStore();
   const { isDark } = useThemeStore();
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  // Play / pause audio when narrated mode changes
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (isNarrated && isTourRunning) {
+      audio.play().catch(() => {
+        // Autoplay blocked by browser — user must interact first; NarrationBar will show play button
+      });
+    } else {
+      audio.pause();
+    }
+  }, [isNarrated, isTourRunning]);
+
+  // Reset audio when tour ends
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!isTourRunning) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }, [isTourRunning]);
+
+  // Auto-advance steps by audio timecodes
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !isNarrated) return;
+
+    function onTimeUpdate() {
+      const nextTimecode = STEP_TIMECODES[stepIndex + 1];
+      if (nextTimecode !== undefined && audio!.currentTime >= nextTimecode) {
+        setStep(stepIndex + 1);
+      }
+    }
+
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    return () => audio.removeEventListener("timeupdate", onTimeUpdate);
+  }, [isNarrated, stepIndex, setStep]);
 
   const joyrideStyles = {
     options: {
@@ -252,34 +295,46 @@ export default function GuidedTour() {
     }
 
     if (type === EVENTS.STEP_AFTER || type === EVENTS.TARGET_NOT_FOUND) {
-      setStep(index + 1);
+      const nextIndex = index + 1;
+      setStep(nextIndex);
+      // When user manually advances/backs, seek audio to the new step's timecode
+      if (isNarrated && audioRef.current) {
+        const timecode = STEP_TIMECODES[nextIndex];
+        if (timecode !== undefined) {
+          audioRef.current.currentTime = timecode;
+        }
+      }
     }
   }
 
   return (
-    <Joyride
-      steps={steps}
-      run={isTourRunning}
-      stepIndex={stepIndex}
-      continuous
-      onEvent={handleEvent}
-      styles={joyrideStyles}
-      options={{
-        primaryColor: isDark ? "#FF1E32" : "#E30611",
-        zIndex: 10000,
-        showProgress: true,
-        skipBeacon: true,
-        blockTargetInteraction: true,
-        buttons: ["back", "close", "primary", "skip"],
-        width: 420,
-      }}
-      locale={{
-        back: t("tour.back"),
-        close: t("tour.close"),
-        last: t("tour.finish"),
-        next: t("tour.next"),
-        skip: t("tour.skip"),
-      }}
-    />
+    <>
+      <audio ref={audioRef} src="/audio/narration_ru.mp3" preload="auto" />
+      <NarrationBar audioRef={audioRef} />
+      <Joyride
+        steps={steps}
+        run={isTourRunning}
+        stepIndex={stepIndex}
+        continuous
+        onEvent={handleEvent}
+        styles={joyrideStyles}
+        options={{
+          primaryColor: isDark ? "#FF1E32" : "#E30611",
+          zIndex: 10000,
+          showProgress: true,
+          skipBeacon: true,
+          blockTargetInteraction: true,
+          buttons: ["back", "close", "primary", "skip"],
+          width: 420,
+        }}
+        locale={{
+          back: t("tour.back"),
+          close: t("tour.close"),
+          last: t("tour.finish"),
+          next: t("tour.next"),
+          skip: t("tour.skip"),
+        }}
+      />
+    </>
   );
 }
